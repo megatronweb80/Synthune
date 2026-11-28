@@ -27,7 +27,7 @@ export function json(body, status = 200, headers = {}) {
   return Response.json(body, {status, headers: {'Cache-Control':'no-store', ...headers}});
 }
 
-function digest(token) {
+export function digest(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
@@ -75,6 +75,19 @@ async function passwordRecord(password, salt) {
   return result.toString('hex');
 }
 
+export async function encodePassword(password) {
+  const salt = randomBytes(16);
+  return `pbkdf2-sha256$${salt.toString('hex')}$${await passwordRecord(password, salt)}`;
+}
+
+export function accountEmail(rawEmail) {
+  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+  if (email.length > 254 || !/^[^\s@\u0000]+@[^\s@\u0000]+\.[^\s@\u0000]+$/u.test(email)) {
+    throw new ApiError(400, 'Unesi ispravnu adresu e-pošte.');
+  }
+  return email;
+}
+
 async function passwordMatches(password, record) {
   const fields = /^pbkdf2-sha256\$([a-f0-9]{32})\$([a-f0-9]{64})$/.exec(record || '');
   const salt = fields ? Buffer.from(fields[1], 'hex') : Buffer.alloc(16);
@@ -104,10 +117,7 @@ export function avatarUrl(owner, key) {
 
 async function authenticate(query, request, register) {
   const {email: rawEmail, name: rawName, password} = await readJson(request);
-  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
-  if (email.length > 254 || !/^[^\s@\u0000]+@[^\s@\u0000]+\.[^\s@\u0000]+$/u.test(email)) {
-    throw new ApiError(400, 'Unesi ispravnu adresu e-pošte.');
-  }
+  const email = accountEmail(rawEmail);
   if (typeof password !== 'string' || !password.length || password.length > 128) {
     throw new ApiError(400, 'Unesi lozinku do 128 znakova.');
   }
@@ -121,8 +131,7 @@ async function authenticate(query, request, register) {
     if (name.length < 2 || name.length > 60 || name.includes(String.fromCharCode(0)) || password.length < 10) {
       throw new ApiError(400, 'Unesi autorsko ime i lozinku od najmanje 10 znakova.');
     }
-    const salt = randomBytes(16);
-    const record = `pbkdf2-sha256$${salt.toString('hex')}$${await passwordRecord(password, salt)}`;
+    const record = await encodePassword(password);
     [user] = await query(`
       WITH account AS (
         INSERT INTO users (email,name,password_hash) VALUES ($1,$2,$3)
@@ -166,7 +175,7 @@ export function trackRecord({has_cover, review_note, first_published, released, 
   };
 }
 
-export async function listTracks(query, owner, trackId = null, publicAuthor = null) {
+export async function listTracks(query, owner, trackId = null, publicAuthor = null, playlist = null) {
   const rows = await query(`
     SELECT t.id, t.owner AS author_id, u.name AS artist, t.title, t.country, t.region, t.language,
            t.genre, t.note, t.status, COALESCE(t.first_published,t.created_at) AS released,
@@ -175,8 +184,9 @@ export async function listTracks(query, owner, trackId = null, publicAuthor = nu
     WHERE (CASE WHEN $1::text IS NULL THEN t.status='published' ELSE t.owner=$1 END)
       AND ($2::text IS NULL OR t.id=$2)
       AND ($3::text IS NULL OR t.owner=$3)
+      AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM playlist_items WHERE playlist=$4 AND track=t.id))
     ORDER BY released DESC,t.id
-  `, [owner, trackId, publicAuthor]);
+  `, [owner, trackId, publicAuthor, playlist]);
   return rows.map(track => trackRecord(track, Boolean(owner)));
 }
 

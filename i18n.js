@@ -414,6 +414,7 @@ const i18n = (() => {
     'Unesi e-poštu koju koristiš za prijavu na Synthune.': 'Enter the email address you use to sign in to Synthune.',
     'Izaberi novu lozinku sa najmanje 10 znakova.': 'Choose a new password with at least 10 characters.',
     'Pošalji link za oporavak': 'Send reset link',
+    'Slanje linka za oporavak trenutno nije dostupno.': 'Password reset email is currently unavailable.',
     'Nova lozinka': 'New password',
     'Ponovi novu lozinku': 'Confirm new password',
     'Sačuvaj novu lozinku': 'Save new password',

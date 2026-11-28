@@ -1,8 +1,8 @@
 import {ApiError, avatarUrl, currentUser, json, listTracks, readJson} from './accounts.mjs';
 import {uploadId, uploadIdPattern, uploadSpec} from './track-storage.mjs';
 
-async function profileFor(query, owner) {
-  const [row] = await query(`
+async function profiles(query, owner, viewer) {
+  const rows = await query(`
     SELECT u.id,u.name,COALESCE(p.country,(
         SELECT country FROM tracks WHERE owner=u.id AND status='published'
         ORDER BY first_published DESC,id LIMIT 1
@@ -10,11 +10,32 @@ async function profileFor(query, owner) {
       (p.owner IS NOT NULL OR EXISTS(
         SELECT 1 FROM tracks WHERE owner=u.id AND status='published'
       )) AS public
-    FROM users u LEFT JOIN author_profiles p ON p.owner=u.id WHERE u.id=$1
-  `, [owner]);
-  if (!row) return null;
-  const {avatar_key, ...profile} = row;
-  return {...profile, avatar:avatarUrl(owner,avatar_key)};
+    FROM users u LEFT JOIN author_profiles p ON p.owner=u.id
+    WHERE ($1::text IS NOT NULL AND u.id=$1)
+       OR ($1 IS NULL AND EXISTS(SELECT 1 FROM author_follows f WHERE f.follower=$2 AND f.author=u.id))
+    ORDER BY lower(u.name),u.id
+  `, [owner,viewer]);
+  return rows.map(({avatar_key,...profile})=>({...profile,avatar:avatarUrl(profile.id,avatar_key)}));
+}
+
+async function profileFor(query, owner) {
+  const [profile] = await profiles(query,owner,null);
+  return profile;
+}
+
+async function followAuthor(query, user, {author,selected}) {
+  if (typeof author !== 'string' || !uploadIdPattern.test(author) || typeof selected !== 'boolean') {
+    throw new ApiError(400,'Zahtev nije ispravan.');
+  }
+  if (author === user.id) throw new ApiError(403,'Ne možeš da pratiš sopstveni profil.');
+  if (selected) {
+    const profile = await profileFor(query,author);
+    if (!profile?.public) throw new ApiError(404,'Profil autora nije pronađen.');
+    await query('INSERT INTO author_follows (follower,author) VALUES ($1,$2) ON CONFLICT DO NOTHING',[user.id,author]);
+  } else {
+    await query('DELETE FROM author_follows WHERE follower=$1 AND author=$2',[user.id,author]);
+  }
+  return {following:selected};
 }
 
 async function saveProfile(query, storage, user, data) {
@@ -66,7 +87,14 @@ export function createProfilesApi(query, storage) {
       if (author && method === 'GET') {
         const profile = await profileFor(query,author[1]);
         if (!profile?.public) throw new ApiError(404,'Profil autora nije pronađen.');
-        return json({profile,tracks:await listTracks(query,null,null,author[1]),follow:null});
+        const user = await currentUser(query,request);
+        let follow = 'guest';
+        if (user?.id === author[1]) follow = 'own';
+        else if (user) {
+          const [row] = await query('SELECT 1 FROM author_follows WHERE follower=$1 AND author=$2',[user.id,author[1]]);
+          follow = row ? 'following' : 'available';
+        }
+        return json({profile,tracks:await listTracks(query,null,null,author[1]),follow});
       }
       if (avatar && ['GET','HEAD'].includes(method)) {
         const [row] = await query('SELECT avatar_key FROM author_profiles WHERE owner=$1',[avatar[1]]);
@@ -76,11 +104,16 @@ export function createProfilesApi(query, storage) {
           Location:await storage.read(row.avatar_key,method),'Cache-Control':'no-store','Referrer-Policy':'no-referrer'
         }});
       }
-      if (url.pathname === '/api/my-profile' && ['GET','POST'].includes(method)) {
+      if (['/api/my-profile','/api/following'].includes(url.pathname) && ['GET','POST'].includes(method)) {
         if (method === 'POST' && request.headers.get('origin') !== url.origin) {
           throw new ApiError(403,'Zahtev mora da potiče sa sajta Synthune.');
         }
         const user = await currentUser(query,request);
+        if (url.pathname === '/api/following') {
+          if (!user) throw new ApiError(401,'Prijavi se da pratiš autore.');
+          return json(method === 'GET' ? {authors:await profiles(query,null,user.id)}
+            : await followAuthor(query,user,await readJson(request)));
+        }
         if (!user) throw new ApiError(401,'Prijavi se da urediš profil.');
         if (method === 'GET') return json({profile:await profileFor(query,user.id),directAvatarUpload:true});
         return json(await saveProfile(query,storage,user,await readJson(request)));

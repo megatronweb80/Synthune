@@ -134,6 +134,7 @@
   form.onsubmit = async event => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(form));
+    if (mode === 'forgot') fields.language = i18n.locale;
     status.textContent = '';
     if (mode === 'reset') {
       if (!hasResetToken) return;
