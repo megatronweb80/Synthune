@@ -257,6 +257,7 @@ dialog .check input { width:auto; }
 #review-form p,.notice { font-size:.85rem; }
 .studio-author-link,.profile-links a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
 .profile-studio-card { max-width:700px; padding:clamp(15px,3vw,26px); border:1px solid var(--line); border-radius:15px; background:var(--surface); }
+.google-account { margin-top:14px; }
 .profile-studio-header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
 .profile-studio-header h2 { overflow-wrap:anywhere; }
 .profile-studio-header > img,.profile-initial { width:76px; height:76px; flex:0 0 76px; border-radius:14px; object-fit:cover; }

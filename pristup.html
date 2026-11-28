@@ -16,6 +16,10 @@
     <nav class="access-tabs" aria-label="Pristup nalogu"><a id="login" href="?mode=login">Prijava</a><a id="register" href="?mode=register">Registracija</a></nav>
     <h1 id="access-title">Prijava</h1>
     <p id="access-copy"></p>
+    <form id="google-signin" class="google-signin" method="post" action="/api/auth/google/start" hidden>
+      <button type="submit"><img src="google-signin.png" width="32" height="32" alt="">Nastavi sa Google-om</button>
+      <div class="google-separator">ili e-poštom</div>
+    </form>
     <form class="account-form" id="account-form">
       <label id="name-field" hidden>Autorsko ime<input name="name" maxlength="60" autocomplete="nickname"></label>
       <label>E-pošta<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
@@ -76,6 +80,23 @@
   const button = form.querySelector('button');
   const password = document.getElementById('account-password');
   const status = document.getElementById('account-status');
+  if (params.has('google')) {
+    status.textContent = i18n.googleAuthMessage(params.get('google'));
+    params.delete('google');
+    history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+  }
+  if (!recovery) {
+    const googleForm = document.getElementById('google-signin');
+    const googleParams = new URLSearchParams({mode});
+    if (validReturnTrack) {
+      googleParams.set('returnTrack', returnTrack);
+      if (['week','month','year'].includes(returnPeriod)) googleParams.set('period', returnPeriod);
+    } else if (validReturnAuthor) googleParams.set('returnAuthor', returnAuthor);
+    googleForm.action = '/api/auth/google/start?' + googleParams;
+    fetch('/api/auth/google/status').then(response => response.json()).then(({enabled}) => {
+      googleForm.hidden = enabled !== true;
+    }).catch(() => {});
+  }
   const newLink = document.getElementById('request-new-link');
   const invalidLink = 'Link je istekao ili je iskorišćen. Zatraži novi link.';
   const hasResetToken = mode !== 'reset' || /^[A-Za-z0-9_-]{43}$/.test(token || '');

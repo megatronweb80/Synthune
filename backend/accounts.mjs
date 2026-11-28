@@ -31,15 +31,27 @@ function digest(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function sessionHash(request) {
+export function sessionHash(request) {
   const header = request.headers.get('cookie') || '';
   const cookie = header.split(';').map(part => part.trim()).find(part => part.startsWith('frek_session='));
   const token = cookie?.slice('frek_session='.length);
   return token && sessionToken.test(token) ? digest(token) : null;
 }
 
-function sessionCookie(token, maxAge) {
-  return `frek_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+function sessionCookie(token, maxAge, sameSite = 'Strict') {
+  return `frek_session=${token}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
+}
+
+export async function issueGoogleSession(query, owner, previousSession) {
+  const token = randomBytes(32).toString('base64url');
+  await query(`
+    WITH revoked AS (
+      DELETE FROM sessions WHERE token_hash=decode($4,'hex')
+    )
+    INSERT INTO sessions(token_hash,owner,expires_at)
+    VALUES (decode($1,'hex'),$2,$3::timestamptz)
+  `, [digest(token), owner, new Date(Date.now() + sessionAge * 1000).toISOString(), previousSession]);
+  return sessionCookie(token, sessionAge, 'Lax');
 }
 
 async function readJson(request) {

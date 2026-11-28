@@ -41,6 +41,7 @@ let previewUrl;
 let page = 'discover', region = '', queue = tracks, current, toastTimer;
 let authorProfile;
 let profileUnavailable = false;
+let googleAccountLinked;
 let followedAuthors;
 let playlists;
 let activePlaylist;
@@ -463,7 +464,14 @@ function renderProfileEditor() {
         <p id="profile-status" role="status"></p>
       </form>
     </div>`;
-  return `<section class="author-dashboard"><div class="heading"><h1>${t('Moj profil')}</h1></div>${content}</section>`;
+  const googleAccount = googleAccountLinked === undefined ? '' : `
+    <div class="profile-studio-card google-account">
+      ${googleAccountLinked ? `<p>${t('Google nalog je povezan.')}</p>` :
+        `<form action="/api/auth/google/start?intent=link" method="post">
+          <button class="primary" type="submit">${t('Poveži Google nalog')}</button>
+        </form>`}
+    </div>`;
+  return `<section class="author-dashboard"><div class="heading"><h1>${t('Moj profil')}</h1></div>${content}${googleAccount}</section>`;
 }
 
 async function loadProfile() {
@@ -1219,6 +1227,19 @@ async function initializeStudio() {
       return;
     }
     $('[data-page="moderation"]').hidden = !session.user.is_moderator;
+    const params = new URLSearchParams(location.search);
+    if (params.has('google')) {
+      page = 'profile';
+      notify(i18n.googleAuthMessage(params.get('google')));
+      params.delete('google');
+      history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+      loadProfile();
+    }
+    fetch('/api/auth/google/status?link=1').then(response => response.json()).then(({linked}) => {
+      if (typeof linked !== 'boolean') return;
+      googleAccountLinked = linked;
+      if (page === 'profile') render();
+    }).catch(() => {});
     loadNotifications();
     setInterval(() => { if (!document.hidden) loadNotifications(); }, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNotifications(); });

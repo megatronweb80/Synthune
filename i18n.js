@@ -121,6 +121,17 @@ const i18n = (() => {
     'Lozinka': 'Password',
     'Napravi nalog': 'Create account',
     'Prijavi se': 'Sign in',
+    'Nastavi sa Google-om': 'Continue with Google',
+    'ili e-poštom': 'or with email',
+    'Poveži Google nalog': 'Link Google account',
+    'Google nalog je povezan.': 'Google account linked.',
+    'Google prijava trenutno nije dostupna.': 'Google sign-in is currently unavailable.',
+    'Google prijava je prekinuta.': 'Google sign-in was cancelled.',
+    'Pokreni Google prijavu ponovo.': 'Start Google sign-in again.',
+    'Google prijava nije uspela. Pokušaj ponovo.': 'Google sign-in failed. Please try again.',
+    'Google nalog mora da ima potvrđenu adresu e-pošte.': 'Your Google account must have a verified email address.',
+    'Već imaš Synthune nalog sa ovom adresom. Prijavi se lozinkom, pa poveži Google u odeljku Moj profil.': 'You already have a Synthune account with this email. Sign in with your password, then link Google in My profile.',
+    'Povezivanje nije uspelo. Izaberi Google nalog sa istom adresom e-pošte kao na Synthune-u.': 'Could not link the account. Choose a Google account with the same email address as your Synthune account.',
     'Prostor za autore omogućava dodavanje pesama i beleški o nastanku.': 'Publish your tracks and share how you made them.',
     'U prostoru za članove te čekaju katalog, omiljene pesme i plejer.': 'Sign in to browse the catalog, play music, and manage your favorites.',
     'Server trenutno nije dostupan.': 'The server is currently unavailable.',
@@ -425,6 +436,18 @@ const i18n = (() => {
     if (language === 'en' && limit) return text(limit[1]) + ' can be up to ' + limit[2] + ' MB.';
     return text(message || 'Server trenutno nije dostupan.');
   }
+  function googleAuthMessage(code) {
+    const messages = {
+      unavailable:'Google prijava trenutno nije dostupna.',
+      cancelled:'Google prijava je prekinuta.',
+      session:'Pokreni Google prijavu ponovo.',
+      email:'Google nalog mora da ima potvrđenu adresu e-pošte.',
+      existing:'Već imaš Synthune nalog sa ovom adresom. Prijavi se lozinkom, pa poveži Google u odeljku Moj profil.',
+      link:'Povezivanje nije uspelo. Izaberi Google nalog sa istom adresom e-pošte kao na Synthune-u.',
+      linked:'Google nalog je povezan.'
+    };
+    return text(Object.hasOwn(messages, code) ? messages[code] : 'Google prijava nije uspela. Pokušaj ponovo.');
+  }
   function localize(root) {
     if (language === 'sr') return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -453,7 +476,7 @@ const i18n = (() => {
       });
     });
   }
-  return { text, error, locale, setup };
+  return { text, error, googleAuthMessage, locale, setup };
 })();
 const t = i18n.text;
 i18n.setup();
