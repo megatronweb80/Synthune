@@ -801,7 +801,7 @@ async function openNotification(button) {
   }
 }
 
-function saveTrackRequest(track, data, progress) {
+function legacyTrackRequest(track, data, progress) {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', '/api/tracks' + (track ? '/' + track.id : ''));
@@ -816,6 +816,60 @@ function saveTrackRequest(track, data, progress) {
     request.addEventListener('error', () => reject(new Error(t('Server trenutno nije dostupan.'))));
     request.send(data);
   });
+}
+
+async function saveTrackRequest(track, data, progress) {
+  const endpoint = '/api/track-upload';
+  const capability = await fetch(endpoint);
+  if (capability.status === 404) return legacyTrackRequest(track, data, progress);
+  if (!capability.ok) throw new Error(t('Server trenutno nije dostupan.'));
+
+  const payload = Object.fromEntries(data);
+  const files = {audio:payload.file, cover:payload.image};
+  delete payload.file;
+  delete payload.image;
+  if (track) payload.trackId = track.id;
+  const types = {
+    mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', opus:'audio/ogg', m4a:'audio/mp4',
+    mp4:'audio/mp4', flac:'audio/flac', aac:'audio/aac', webm:'audio/webm',
+    png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'
+  };
+  const localFiles = Object.entries(files).filter(([,file])=>file);
+  for (const [kind, file] of localFiles) {
+    const extension = file.name.split('.').pop().toLowerCase();
+    payload[kind] = {size:file.size,type:types[extension] || file.type};
+  }
+  async function send(operation) {
+    const response = await fetch(endpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload,operation})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(i18n.error(result.error));
+    return result;
+  }
+  if (localFiles.length) {
+    const prepared = await send('prepare');
+    if (prepared.track) return prepared.track;
+    payload.token = prepared.token;
+    const total = localFiles.reduce((size,[,file])=>size+file.size,0);
+    let complete = 0;
+    for (const [kind,file] of localFiles) {
+      const {url,type} = prepared.uploads[kind];
+      await new Promise((resolve,reject) => {
+        const upload = new XMLHttpRequest();
+        const fail = () => reject(new Error(t('Otpremanje fajla nije završeno. Pokušaj ponovo.')));
+        upload.open('PUT',url);
+        upload.setRequestHeader('Content-Type',type);
+        upload.upload.addEventListener('progress',event=>progress(Math.floor((complete + event.loaded) / total * 100)));
+        upload.addEventListener('error',fail);
+        upload.addEventListener('load',()=>upload.status >= 200 && upload.status < 300 ? resolve() : fail());
+        upload.send(file);
+      });
+      complete += file.size;
+      progress(Math.floor(complete / total * 100));
+    }
+  }
+  return (await send('save')).track;
 }
 
 function storeTrack(updated) {

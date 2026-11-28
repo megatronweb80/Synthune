@@ -16,14 +16,14 @@ const routes = {
   '/api/my-tracks': 'GET'
 };
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(status, message) {
     super(message);
     this.status = status;
   }
 }
 
-function json(body, status = 200, headers = {}) {
+export function json(body, status = 200, headers = {}) {
   return Response.json(body, {status, headers: {'Cache-Control':'no-store', ...headers}});
 }
 
@@ -54,7 +54,7 @@ export async function issueGoogleSession(query, owner, previousSession) {
   return sessionCookie(token, sessionAge, 'Lax');
 }
 
-async function readJson(request) {
+export async function readJson(request) {
   if (Number(request.headers.get('content-length')) > 4096) throw new ApiError(413, invalidRequest);
   if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
     throw new ApiError(400, invalidRequest);
@@ -83,7 +83,7 @@ async function passwordMatches(password, record) {
   return timingSafeEqual(actual, expected) && Boolean(fields);
 }
 
-async function currentUser(query, request) {
+export async function currentUser(query, request) {
   const hash = sessionHash(request);
   if (!hash) return null;
   const [user] = await query(`
@@ -148,23 +148,27 @@ async function authenticate(query, request, register) {
   return json({user}, 200, {'Set-Cookie': sessionCookie(token, sessionAge)});
 }
 
-async function listTracks(query, owner) {
+export function trackRecord({has_cover, review_note, first_published, released, ...track}, privateFields = false) {
+  return {
+    ...track, released: new Date(released).toISOString(),
+    src: '/media/' + track.id + '/audio',
+    cover: has_cover ? '/media/' + track.id + '/cover' : '',
+    a: '8088d8', b: 'dd95df',
+    ...(privateFields ? {review_note, first_published: first_published && new Date(first_published).toISOString()} : {})
+  };
+}
+
+export async function listTracks(query, owner, trackId = null) {
   const rows = await query(`
     SELECT t.id, t.owner AS author_id, u.name AS artist, t.title, t.country, t.region, t.language,
            t.genre, t.note, t.status, COALESCE(t.first_published,t.created_at) AS released,
            t.cover_key IS NOT NULL AS has_cover, t.review_note, t.first_published
     FROM tracks AS t JOIN users AS u ON u.id=t.owner
-    WHERE CASE WHEN $1::text IS NULL THEN t.status='published' ELSE t.owner=$1 END
+    WHERE (CASE WHEN $1::text IS NULL THEN t.status='published' ELSE t.owner=$1 END)
+      AND ($2::text IS NULL OR t.id=$2)
     ORDER BY released DESC,t.id
-  `, [owner]);
-  const tracks = rows.map(({has_cover, review_note, first_published, released, ...track}) => ({
-    ...track, released: new Date(released).toISOString(),
-    src: '/media/' + track.id + '/audio',
-    cover: has_cover ? '/media/' + track.id + '/cover' : '',
-    a: '8088d8', b: 'dd95df',
-    ...(owner ? {review_note, first_published: first_published && new Date(first_published).toISOString()} : {})
-  }));
-  return json({tracks});
+  `, [owner, trackId]);
+  return rows.map(track => trackRecord(track, Boolean(owner)));
 }
 
 export function createApi(query) {
@@ -186,11 +190,11 @@ export function createApi(query) {
           return json({user:null}, 200, {'Set-Cookie':sessionCookie('', 0)});
         }
         case '/api/session': return json({user:await currentUser(query, request)});
-        case '/api/tracks': return await listTracks(query, null);
+        case '/api/tracks': return json({tracks:await listTracks(query, null)});
         case '/api/my-tracks': {
           const user = await currentUser(query, request);
           if (!user) throw new ApiError(401, 'Prijavi se da vidiš svoje pesme.');
-          return await listTracks(query, user.id);
+          return json({tracks:await listTracks(query, user.id)});
         }
       }
     } catch (error) {

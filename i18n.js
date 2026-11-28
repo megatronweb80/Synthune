@@ -428,7 +428,9 @@ const i18n = (() => {
     'Proveri naslov, zemlju, region, jezik i žanr pesme.': 'Check the title, country, region, language, and genre.',
     'Izaberi region i potvrdi da imaš pravo objavljivanja.': 'Choose a region and confirm your publishing rights.',
     'Izaberi audio fajl.': 'Choose an audio file.',
-    'Format audio fajla ili omota nije podržan.': 'The audio or artwork format is unsupported.'
+    'Format audio fajla ili omota nije podržan.': 'The audio or artwork format is unsupported.',
+    'Otpremanje fajla nije završeno. Pokušaj ponovo.': 'The file upload did not finish. Try again.',
+    'Otpremanje pesama trenutno nije dostupno.': 'Track uploads are currently unavailable.'
   }));
   const text = source => language === 'en' ? english.get(source) ?? source : source;
   function error(message) {
