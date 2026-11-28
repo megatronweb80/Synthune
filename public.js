@@ -1,0 +1,711 @@
+const find = selector => document.querySelector(selector);
+const audio = find('#sample');
+watchPlayback(audio);
+const publicParams = new URLSearchParams(location.search);
+const requestedPlaylist = publicParams.get('plejlista');
+const requestedAuthor = requestedPlaylist === null ? publicParams.get('autor') : null;
+const playlistView = requestedPlaylist !== null;
+const profileView = requestedAuthor !== null;
+const status = find(playlistView ? '#shared-playlist-status' : profileView ? '#author-audio-status' : '#audio-status');
+if (playlistView || profileView) {
+  document.documentElement.classList.add(playlistView ? 'shared-playlist-view' : 'author-view');
+  find(playlistView ? '#shared-playlist-page' : '#author-page').hidden = false;
+  document.querySelectorAll('.topbar nav a[href^="#"], .footer a[href^="#"]').forEach(link => {
+    link.setAttribute('href', 'index.html' + link.getAttribute('href'));
+  });
+}
+const search = find('#catalog-search');
+const region = find('#catalog-region');
+const genre = find('#catalog-genre');
+const country = find('#catalog-country');
+const language = find('#catalog-language');
+const order = find('#catalog-order');
+const releases = find('#release-list');
+const player = find('#public-player');
+const publicSeek = find('#public-seek');
+const radioToggle = find('#radio-toggle');
+const radioTrack = find('#radio-track');
+const radioPlaylist = find('#radio-playlist');
+const radioAuthor = find('#radio-author');
+const radioStatus = find('#radio-status');
+mountWaveform(publicSeek);
+const dialog = find('#track-dialog');
+let catalog = demo.slice();
+let visibleTracks = catalog;
+let queue = demo;
+let current;
+let radio = null;
+let detailTrack;
+const requestedPeriod = new URLSearchParams(location.search).get('period');
+let period = ['week','month','year'].includes(requestedPeriod) ? requestedPeriod : 'week';
+let votingPending = false;
+let voteMessageTimer;
+let voteState = null;
+let followState;
+const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
+  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
+const artwork = track => track.cover || (track.demo ? 'cover-' + track.id + '.jpg' : 'cover-0.jpg');
+const authorLink = track => track.author_id && track.author_id !== requestedAuthor
+  ? `<a class="author-link" href="${safe(authorUrl(track.author_id))}">${safe(track.artist)}</a>` : safe(track.artist);
+const metrics = track => ({
+  released: track.demo ? demoReleaseDates[track.id] : track.released,
+  weekly: listenCounts[track.id]?.weekly ?? 0,
+  total: listenCounts[track.id]?.total ?? 0
+});
+const trackListening = watchListening(audio, trackId => {
+  const count = dialog.querySelector('[data-listen-count]');
+  if (count?.dataset.listenCount === trackId) count.textContent = listenCountLabel(trackId);
+  if (!playlistView && !profileView) renderDiscovery();
+  if (!playlistView && !profileView && order.value !== 'released') renderCatalog();
+  else updatePlayer();
+});
+function ranked(tracks, field) {
+  return tracks.slice().sort((a, b) => {
+    const first = metrics(a)[field];
+    const second = metrics(b)[field];
+    return field === 'released' ? second.localeCompare(first) : second - first;
+  });
+}
+
+function trackCard(track, {caption = track.genre, featured = false, voting = true} = {}) {
+  return `<article class="${featured ? 'release-cover' : 'release-row'}">
+    <img src="${safe(artwork(track))}" width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
+    <div>
+      <h3><button class="track-link" data-track="${track.id}">${safe(track.title)}</button></h3>
+      <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
+      <p class="track-genre">${safe(t(caption))}</p>
+      ${voting ? playlistAddButton(track) : ''}
+    </div>
+    <button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>
+    ${voting ? voteSlot(track) : ''}
+  </article>`;
+}
+
+function renderDiscovery() {
+  const newest = ranked(catalog, 'released');
+  const older = newest.slice(2);
+  const weekNumber = Math.floor(Date.now() / (7 * 86400000));
+  const offset = weekNumber % older.length;
+  const rediscovered = older.slice(offset).concat(older.slice(0, offset));
+  const shelves = [
+    ['Najslušanije ove nedelje', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
+    ['Novo na platformi Synthune', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
+    ['Otkrij ponovo', rediscovered, track => track.genre]
+  ];
+  find('#discovery-shelves').innerHTML = shelves.map(([title, tracks, caption]) =>
+    `<section class="discovery-shelf"><h3>${t(title)}</h3><div class="releases">${tracks.length ? tracks.slice(0, 2).map((track, index) => trackCard(track, {caption:caption(track), featured:index === 0, voting:false})).join('') : `<p>${t('Još nema zabeleženih slušanja ove nedelje.')}</p>`}</div></section>`
+  ).join('');
+}
+
+function renderVotes() {
+  document.querySelectorAll('[data-period]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.period === period));
+  });
+  const entries = voteState?.charts[period] || [];
+  const cards = entries.flatMap(({track, count}) => {
+    const song = catalog.find(item => item.id === track);
+    return song ? [trackCard(song, {caption:count + ' ' + t(count === 1 ? 'glas' : 'glasova')})] : [];
+  });
+  const message = voteState ? t('Još nema glasova za ovaj period.') : t('Top-liste trenutno nisu dostupne.');
+  find('#vote-list').innerHTML = cards.length ? cards.join('') :
+    `<div class="chart-empty"><p class="result-count">${message}</p>
+      ${voteState ? `<a class="vote-button" href="#slusaj">${t('Pronađi pesmu za glasanje')}</a>` : ''}</div>`;
+  updatePlayer();
+}
+
+function signInForTrack(track) {
+  const query = new URLSearchParams({mode:'login', returnTrack:track.id, period});
+  return 'pristup.html?' + query.toString();
+}
+
+function voteControl(track) {
+  if (!voteState) return '<span class="vote-notice">' + t('Glasanje trenutno nije dostupno.') + '</span>';
+  if (!voteState.signedIn) return `<a class="vote-button" href="${safe(signInForTrack(track))}">${t('Prijavi se za glasanje')}</a>`;
+  if (voteState.owned.includes(track.id)) return '<span class="vote-notice">' + t('Sopstvena pesma · glasanje nedostupno') + '</span>';
+  const voted = voteState.voted.includes(track.id);
+  return `<button class="vote-button" data-vote="${safe(track.id)}" aria-pressed="${voted}"
+    aria-label="${safe(t(voted ? 'Povuci glas za' : 'Glasaj za') + ' ' + track.title)}">${voted ? t('Povuci glas') : t('Glasaj')}</button>`;
+}
+function voteSlot(track) {
+  return `<div class="vote-slot" data-vote-slot="${safe(track.id)}">${voteControl(track)}</div>`;
+}
+function showVoteMessage(message, inDialog) {
+  const feedback = inDialog ? dialog.querySelector('#copy-status') : find('#vote-feedback');
+  if (!feedback) return;
+  feedback.textContent = message;
+  if (!inDialog) {
+    clearTimeout(voteMessageTimer);
+    voteMessageTimer = setTimeout(() => feedback.textContent = '', 3800);
+  }
+}
+async function submitVote(button) {
+  if (votingPending || !voteState) return;
+  const id = button.dataset.vote;
+  const inDialog = dialog.contains(button);
+  const fromChart = Boolean(button.closest('#vote-list'));
+  const selected = !voteState.voted.includes(id);
+  votingPending = true;
+  button.disabled = true;
+  try {
+    const {response, result} = await saveVote(id, selected);
+    if (!response.ok) {
+      showVoteMessage(i18n.error(result.error), inDialog);
+      return;
+    }
+    const restoreFocus = document.activeElement === button || document.activeElement === document.body;
+    voteState = result;
+    const slot = button.closest('[data-vote-slot]');
+    renderVotes();
+    document.querySelectorAll('[data-vote-slot]').forEach(element => {
+      const track = catalog.find(item => item.id === id) || detailTrack;
+      if (element.dataset.voteSlot === id && track?.id === id) element.innerHTML = voteControl(track);
+    });
+    if (restoreFocus) {
+      const target = fromChart ? find(`#vote-list [data-vote="${id}"]`) || find('[data-period][aria-pressed="true"]')
+        : slot?.querySelector('[data-vote]');
+      target?.focus({preventScroll:true});
+    }
+    showVoteMessage(t(selected ? 'Glas je sačuvan.' : 'Glas je povučen.'), inDialog);
+  } catch { showVoteMessage(t('Glasanje trenutno nije dostupno.'), inDialog); }
+  finally { votingPending = false; button.disabled = false; }
+}
+
+const reportReasons = {
+  rights: 'Tuđi audio ili omot',
+  voice: 'Glas upotrebljen bez dozvole',
+  misleading: 'Netačni podaci o pesmi',
+  other: 'Drugo'
+};
+function reportControl(track) {
+  if (track.demo) return '';
+  if (!voteState?.signedIn) return `<a class="quiet" href="${safe(signInForTrack(track))}">${t('Prijavi se da prijaviš sadržaj.')}</a>`;
+  return `<details class="report-panel"><summary>${t('Prijavi sadržaj')}</summary>
+    <form id="report-form">
+      <label>${t('Razlog')}<select name="reason">${Object.entries(reportReasons).map(([key, message]) => `<option value="${key}">${t(message)}</option>`).join('')}</select></label>
+      <label>${t('Dodatno objašnjenje')}<textarea name="note" maxlength="500"></textarea></label>
+      <button class="vote-button">${t('Pošalji prijavu')}</button><span class="vote-notice" role="status"></span>
+    </form></details>`;
+}
+async function submitReport(event) {
+  event.preventDefault();
+  const form = event.target;
+  const button = form.querySelector('button');
+  const feedback = form.querySelector('[role=status]');
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/reports', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({track:detailTrack.id,...Object.fromEntries(new FormData(form))})
+    });
+    const result = await response.json();
+    feedback.textContent = response.ok ? t('Prijava je poslata.') : i18n.error(result.error);
+    if (response.ok) form.reset();
+  } catch { feedback.textContent = t('Server trenutno nije dostupan.'); }
+  finally { button.disabled = false; }
+}
+
+function normalize(text) {
+  return text.toLocaleLowerCase('sr-Latn').normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'dj');
+}
+
+function fillFilters() {
+  for (const [select, field] of [[region, 'region'], [genre, 'genre'], [country, 'country'], [language, 'language']]) {
+    const selection = select.value;
+    select.length = 1;
+    const values = [...new Set(catalog.map(track => track[field]))].sort((a,b) => t(a).localeCompare(t(b),i18n.locale));
+    for (const value of values) select.add(new Option(t(value),value));
+    if (values.includes(selection)) select.value = selection;
+  }
+}
+
+function renderCatalog() {
+  const terms = normalize(search.value.trim()).split(/\s+/);
+  visibleTracks = ranked(catalog.filter(track => {
+    const text = normalize([track.title, track.artist, track.country, t(track.country), track.language, t(track.language)].join(' '));
+    return terms.every(term => text.includes(term)) &&
+      (!region.value || track.region === region.value) &&
+      (!genre.value || track.genre === genre.value) &&
+      (!country.value || track.country === country.value) &&
+      (!language.value || track.language === language.value);
+  }), order.value);
+  find('#catalog-count').textContent = visibleTracks.length === 1
+    ? t('1 rezultat') : visibleTracks.length ? visibleTracks.length + ' ' + t('rezultata') : t('Nema pesama za izabrane filtere.');
+  find('#mix').disabled = !visibleTracks.length;
+  releases.innerHTML = visibleTracks.map(track => trackCard(track)).join('');
+  updatePlayer();
+}
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}
+
+function updatePlayer() {
+  document.querySelectorAll('[data-sample]').forEach(button => {
+    const track = catalog.find(item => item.id === button.dataset.sample) ||
+      (current?.id === button.dataset.sample ? current : null);
+    if (!track) return;
+    const playing = track.id === current?.id && !audio.paused && !audio.ended;
+    button.textContent = playing ? 'Ⅱ' : '▶';
+    button.setAttribute('aria-label', t(playing ? 'Pauziraj' : 'Pusti') + ' ' + track.title);
+    button.setAttribute('aria-pressed', String(playing));
+  });
+  const toggle = find('#public-toggle');
+  toggle.textContent = audio.paused ? '▶' : 'Ⅱ';
+  toggle.setAttribute('aria-label', t(audio.paused ? 'Pusti' : 'Pauziraj'));
+  find('#public-elapsed').textContent = formatTime(audio.currentTime);
+  find('#public-total').textContent = formatTime(audio.duration);
+  setWaveformProgress(publicSeek, audio.duration ? 100 * audio.currentTime / audio.duration : 0);
+  updateRadioControls();
+}
+
+async function play(track, autoplay = true) {
+  if (!track) return;
+  if (current !== track) {
+    current = track;
+    trackListening(track.id);
+    audio.src = track.src;
+    find('#now-cover').src = artwork(track);
+    const title = find('#now-title');
+    title.textContent = track.title;
+    title.setAttribute('aria-label', t('Otvori pesmu') + ' ' + track.title);
+    find('#now-artist').innerHTML = authorLink(track);
+  }
+  player.hidden = false;
+  document.body.classList.add('has-player');
+  status.textContent = '';
+  updateRadioControls();
+  if (!autoplay) return;
+  try { await audio.play(); }
+  catch (error) {
+    if (error.name === 'AbortError' || track !== current) return;
+    if (!radio) status.textContent = t('Zvuk nije dostupan. Pokušaj ponovo.');
+    else if (error.name === 'NotAllowedError') {
+      radioStatus.textContent = t('Klikni da nastaviš radio.');
+      updateRadioControls();
+    } else skipRadioError(track);
+  }
+}
+
+function step(direction) {
+  const index = queue.indexOf(current);
+  play(queue[playlistView ? index + direction : (index + direction + queue.length) % queue.length]);
+}
+
+// Each round contains each playable track once. Lower adjacent overlap wins ties after shuffling.
+function makeRadioRound(tracks, previous, failed) {
+  const keys = track => [track.artist, track.country, track.genre].map(value => normalize(value || ''));
+  const pool = tracks.filter(track => !failed.has(track.id)).map(track => ({track, tags:keys(track)}));
+  let previousId = previous?.id;
+  let previousTags = previous ? keys(previous) : null;
+  for (let index = pool.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [pool[index], pool[other]] = [pool[other], pool[index]];
+  }
+  const result = [];
+  while (pool.length) {
+    let choice = 0;
+    let best = Infinity;
+    for (let index = 0; index < pool.length; index++) {
+      const {track, tags} = pool[index];
+      const overlap = previousTags ? (
+        8 * (track.id === previousId) + 4 * (tags[0] === previousTags[0]) +
+        2 * (tags[1] === previousTags[1]) + (tags[2] === previousTags[2])
+      ) : 0;
+      if (overlap < best) {
+        choice = index;
+        best = overlap;
+      }
+      if (best === 0) break;
+    }
+    const {track, tags} = pool.splice(choice, 1)[0];
+    previousId = track.id;
+    previousTags = tags;
+    result.push(track);
+  }
+  return result;
+}
+
+function updateRadioControls() {
+  const playing = Boolean(radio && !audio.paused && !audio.ended);
+  document.body.classList.toggle('is-radio', Boolean(radio));
+  find('#player-radio').hidden = !radio;
+  radioToggle.setAttribute('aria-pressed', String(playing));
+  radioToggle.disabled = Boolean(radio?.loading);
+  const index = playlistView ? queue.indexOf(current) : -1;
+  find('#public-prev').disabled = Boolean(radio?.loading) || (playlistView && index <= 0);
+  find('#public-next').disabled = Boolean(radio?.loading) || (playlistView && index >= queue.length - 1);
+  find('#public-toggle').disabled = Boolean(radio?.loading && audio.paused);
+  radioToggle.textContent = t(radio?.loading ? 'Pripremamo sledeće pesme…'
+    : playing ? 'Pauziraj radio' : radio ? 'Nastavi radio' : 'Pusti radio');
+  radioTrack.hidden = !(radio && current);
+  radioPlaylist.hidden = radioTrack.hidden;
+  if (!radioPlaylist.hidden) radioPlaylist.dataset.playlistTrack = current.id;
+  const author = radio && current?.author_id ? current : null;
+  if (radioAuthor.dataset.author !== author?.author_id) {
+    radioAuthor.dataset.author = author?.author_id || '';
+    radioAuthor.innerHTML = author ? authorLink(author) : '';
+  }
+  radioAuthor.hidden = !author;
+  if (!radioTrack.hidden) {
+    radioTrack.textContent = current.title;
+    radioTrack.setAttribute('aria-label', t('Otvori pesmu') + ' ' + current.title);
+  }
+}
+
+function stopRadio() {
+  radio = null;
+  radioStatus.textContent = '';
+  updateRadioControls();
+}
+
+async function nextRadioTrack() {
+  const station = radio;
+  if (!station || station.loading) return;
+  if (!station.upcoming.length) {
+    station.loading = true;
+    station.pauseRequested = false;
+    updateRadioControls();
+    try {
+      const response = await fetch('/api/tracks', {signal:AbortSignal.timeout?.(5000)});
+      if (response.ok) station.pool = demo.concat((await response.json()).tracks);
+    } catch { /* Keep the last available catalog if the refresh fails. */ }
+    if (radio !== station) return;
+    station.upcoming = makeRadioRound(station.pool, station.last, station.failed);
+    station.loading = false;
+  }
+  const next = station.upcoming.shift();
+  if (!next) {
+    stopRadio();
+    audio.pause();
+    radioStatus.textContent = t('Radio trenutno nema dostupnih pesama.');
+    return;
+  }
+  if (station.last && station.last.id !== next.id && !station.failed.has(station.last.id)) {
+    station.history.push(station.last);
+    if (station.history.length > 30) station.history.shift();
+  }
+  station.last = next;
+  radioStatus.textContent = '';
+  play(next, !station.pauseRequested);
+  station.pauseRequested = false;
+}
+
+function previousRadioTrack() {
+  if (!radio || radio.loading) return;
+  const previous = radio.history.pop();
+  if (!previous) {
+    if (Number.isFinite(audio.duration)) audio.currentTime = 0;
+    return;
+  }
+  if (radio.last && !radio.failed.has(radio.last.id)) radio.upcoming.unshift(radio.last);
+  radio.last = previous;
+  play(previous);
+}
+
+function skipRadioError(track) {
+  if (!radio || !track || track.id !== radio.last?.id || radio.failed.has(track.id)) return;
+  radio.failed.add(track.id);
+  radio.upcoming = radio.upcoming.filter(item => item.id !== track.id);
+  radio.history = radio.history.filter(item => item.id !== track.id);
+  nextRadioTrack();
+}
+
+radioToggle.addEventListener('click', () => {
+  if (radio) {
+    if (audio.paused || audio.ended) {
+      radioStatus.textContent = '';
+      play(current);
+    } else audio.pause();
+    return;
+  }
+  radio = {pool:catalog, upcoming:[], failed:new Set(), history:[], last:null, loading:false};
+  radio.upcoming = makeRadioRound(radio.pool, current, radio.failed);
+  nextRadioTrack();
+});
+for (const button of [radioTrack, find('#now-title')]) {
+  button.addEventListener('click', () => { if (current) showTrack(current); });
+}
+
+function showTrack(track, writeHistory = true) {
+  detailTrack = track;
+  dialog.innerHTML = `
+    <div class="track-dialog-head"><h2 id="track-title">${safe(track.title)}</h2><button class="dialog-close" data-close-track aria-label="${t('Zatvori')}">✕</button></div>
+    <img class="detail-art" src="${safe(artwork(track))}" width="512" height="512" alt="">
+    <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
+    <p>${safe(t(track.genre))} · ${safe(t(track.language))}${track.demo ? ' · ' + t('Demo instrumental') : ''}</p>${track.note ? '<p>'+safe(track.note)+'</p>' : ''}
+    <div class="actions"><button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>${voteSlot(track)}${playlistAddButton(track)}<button class="button" id="copy-track">${t('Kopiraj link')}</button><span id="copy-status" role="status"></span></div>
+    <p data-listen-count="${track.id}" role="status">${listenCountLabel(track.id)}</p>
+    ${reportControl(track)}`;
+  dialog.querySelector('#report-form')?.addEventListener('submit', submitReport);
+  if (writeHistory) {
+    const url = new URL(location.href);
+    url.searchParams.set('pesma', track.id);
+    history.replaceState(null, '', url);
+  }
+  if (!dialog.open) dialog.showModal();
+  updatePlayer();
+}
+
+document.addEventListener('click', async event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.playlistTrack) {
+    openPlaylistPicker(catalog.find(track => track.id === button.dataset.playlistTrack));
+    return;
+  }
+  if (button.hasAttribute('data-play-shared')) {
+    if (!queue.length) return;
+    if (current === queue[0]) audio.currentTime = 0;
+    play(queue[0]);
+    return;
+  }
+  if (button.hasAttribute('data-track')) showTrack(catalog.find(track => track.id === button.dataset.track));
+  if (button.hasAttribute('data-sample')) {
+    const track = catalog.find(item => item.id === button.dataset.sample) ||
+      (current?.id === button.dataset.sample ? current : null);
+    if (current?.id === track?.id && track) {
+      if (audio.paused || audio.ended) play(current);
+      else audio.pause();
+    } else if (track) {
+      stopRadio();
+      queue = visibleTracks.includes(track) ? visibleTracks : catalog;
+      play(track);
+    }
+  }
+  if (button.dataset.period) {
+    period = button.dataset.period;
+    renderVotes();
+  }
+  if (button.dataset.vote) await submitVote(button);
+  if (button.hasAttribute('data-close-track')) dialog.close();
+  if (button.id === 'follow-author') await toggleAuthorFollow(button);
+  if (button.id === 'copy-author') {
+    const feedback = find('#author-copy-status');
+    try {
+      await navigator.clipboard.writeText(new URL(authorUrl(requestedAuthor), location.href).href);
+      feedback.textContent = t('Link je kopiran.');
+    } catch {
+      feedback.textContent = t('Link možeš da kopiraš iz adresne trake.');
+    }
+  }
+  if (button.id === 'copy-track') {
+    const feedback = find('#copy-status');
+    const link = new URL(location.href);
+    link.searchParams.delete('autor');
+    link.searchParams.delete('plejlista');
+    link.hash = '';
+    try {
+      await navigator.clipboard.writeText(link.href);
+      feedback.textContent = t('Link je kopiran.');
+    } catch {
+      feedback.textContent = t('Link možeš da kopiraš iz adresne trake.');
+    }
+  }
+});
+
+dialog.addEventListener('close', () => {
+  const url = new URL(location.href);
+  url.searchParams.delete('pesma');
+  history.replaceState(null, '', url);
+});
+search.addEventListener('input', renderCatalog);
+for (const control of [region, genre, country, language, order]) control.addEventListener('change', renderCatalog);
+find('#mix').addEventListener('click', () => {
+  stopRadio();
+  const byCountry = new Map();
+  for (const track of visibleTracks) {
+    if (!byCountry.has(track.country)) byCountry.set(track.country, []);
+    byCountry.get(track.country).push(track);
+  }
+  queue = [];
+  const groups = [...byCountry.values()];
+  const longest = Math.max(...groups.map(group => group.length));
+  for (let row = 0; row < longest; row++) {
+    for (const group of groups) if (group[row]) queue.push(group[row]);
+  }
+  play(queue[0]);
+});
+find('#public-prev').onclick = () => radio ? previousRadioTrack() : step(-1);
+find('#public-next').onclick = () => radio ? nextRadioTrack() : step(1);
+find('#public-toggle').onclick = () => {
+  if (radio?.loading) {
+    radio.pauseRequested = true;
+    audio.pause();
+  } else if (audio.paused || audio.ended) play(current);
+  else audio.pause();
+};
+find('#public-close').onclick = () => {
+  stopRadio();
+  audio.pause();
+  player.hidden = true;
+  document.body.classList.remove('has-player');
+};
+publicSeek.oninput = event => {
+  if (!Number.isFinite(audio.duration)) return;
+  const progress = Number(event.target.value) / 10;
+  audio.currentTime = audio.duration * progress / 100;
+  setWaveformProgress(publicSeek, progress);
+};
+for (const event of ['play', 'pause', 'loadedmetadata', 'timeupdate', 'ended']) audio.addEventListener(event, updatePlayer);
+audio.addEventListener('error', () => skipRadioError(current));
+audio.addEventListener('ended', () => {
+  if (radio) nextRadioTrack();
+  else if (queue.indexOf(current) < queue.length - 1) step(1);
+});
+async function initializeCatalog() {
+  const path = playlistView ? '/api/shared-playlists/' + encodeURIComponent(requestedPlaylist)
+    : profileView ? '/api/authors/' + encodeURIComponent(requestedAuthor) : '/api/tracks';
+  try {
+    const [tracks, voting] = await Promise.all([
+      fetch(path),
+      fetch('/api/votes').catch(() => null), loadListenCounts()
+    ]);
+    if (voting?.ok) voteState = await voting.json();
+    if (voteState?.signedIn) {
+      const account = find('#public-account');
+      account.href = 'studio.html';
+      account.textContent = t('Moj nalog');
+      find('#public-register').hidden = true;
+    }
+    if (playlistView) {
+      if (tracks.status === 404) {
+        find('#shared-playlist').textContent = t('Ovaj link za plejlistu više nije dostupan.');
+        return;
+      }
+      if (!tracks.ok) throw new Error();
+      const data = await tracks.json();
+      const byId = new Map(demo.concat(data.tracks).map(track => [track.id, track]));
+      catalog = visibleTracks = queue = data.order.map(id => byId.get(id)).filter(Boolean);
+      renderSharedPlaylist(data.name);
+    } else if (profileView) {
+      if (tracks.status === 404) {
+        find('#author-profile').textContent = t('Profil autora nije pronađen.');
+        return;
+      }
+      if (!tracks.ok) throw new Error();
+      const data = await tracks.json();
+      catalog = visibleTracks = queue = data.tracks;
+      followState = data.follow;
+      renderAuthorProfile(data.profile);
+    } else if (tracks.ok) {
+      catalog = demo.concat((await tracks.json()).tracks);
+    }
+  } catch {
+    if (playlistView) {
+      find('#shared-playlist').textContent = t('Deljena plejlista trenutno nije dostupna.');
+      return;
+    }
+    if (profileView) {
+      find('#author-profile').textContent = t('Profil autora trenutno nije dostupan.');
+      return;
+    }
+    status.textContent = t('Javni katalog trenutno nije dostupan.');
+  }
+  if (!playlistView && !profileView) {
+    fillFilters();
+    renderDiscovery();
+    renderCatalog();
+    renderVotes();
+  }
+  const linkedId = new URLSearchParams(location.search).get('pesma');
+  const linkedTrack = catalog.find(track => track.id === linkedId);
+  if (linkedTrack) showTrack(linkedTrack, false);
+  else if (linkedId) status.textContent = t('Pesma nije pronađena.');
+}
+
+function renderSharedPlaylist(name) {
+  document.title = name + ' — Synthune';
+  find('#shared-playlist').innerHTML = `
+    <header class="shared-playlist-header">
+      <h1>${safe(name)}</h1>
+      ${catalog.length ? `<button class="button" type="button" data-play-shared>${t('Pusti plejlistu')}</button>` : ''}
+    </header>
+    ${catalog.length ? `<ol class="releases shared-playlist-tracks">${catalog.map(track => `<li>${trackCard(track)}</li>`).join('')}</ol>`
+      : `<p>${t('Na ovoj plejlisti trenutno nema dostupnih pesama.')}</p>`}`;
+  updatePlayer();
+}
+
+function followControl() {
+  if (followState === 'guest') {
+    const params = new URLSearchParams({mode:'login', returnAuthor:requestedAuthor});
+    return `<a class="button" href="pristup.html?${safe(params.toString())}">${t('Prijavi se da pratiš autora')}</a>`;
+  }
+  if (!followState || followState === 'own') return '';
+  return `<button class="button" id="follow-author" type="button" aria-pressed="${followState === 'following'}">${t(followState === 'following' ? 'Prestani da pratiš' : 'Prati autora')}</button>`;
+}
+
+async function toggleAuthorFollow(button) {
+  if (button.disabled) return;
+  const feedback = find('#author-follow-status');
+  const selected = followState !== 'following';
+  button.disabled = true;
+  feedback.textContent = '';
+  try {
+    const {response, result} = await saveFollowing(requestedAuthor, selected);
+    if (!response.ok) {
+      feedback.textContent = i18n.error(result.error);
+      return;
+    }
+    followState = result.following ? 'following' : 'available';
+    button.setAttribute('aria-pressed', String(result.following));
+    button.textContent = t(result.following ? 'Prestani da pratiš' : 'Prati autora');
+    feedback.textContent = t(result.following ? 'Pratiš ovog autora.' : 'Više ne pratiš ovog autora.');
+  } catch {
+    feedback.textContent = t('Praćenje trenutno nije dostupno.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderAuthorProfile(profile) {
+  document.title = profile.name + ' — Synthune';
+  const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+  find('#author-profile').innerHTML = `
+    <div class="author-header">
+      <div class="author-avatar">${profile.avatar ? `<img src="${safe(profile.avatar)}" alt="" width="176" height="176">`
+        : `<span aria-hidden="true">${safe(initials)}</span>`}</div>
+      <div class="author-info">
+        <h1>${safe(profile.name)}</h1>
+        ${profile.country ? `<p class="author-country">${safe(t(profile.country))}</p>` : ''}
+        ${profile.bio ? `<p class="author-bio">${safe(profile.bio)}</p>` : ''}
+        <div class="author-share">${followControl()}<button class="button" id="copy-author" type="button">${t('Kopiraj link profila')}</button></div>
+        <p class="author-action-status" id="author-follow-status" role="status"></p>
+        <p class="author-action-status" id="author-copy-status" role="status"></p>
+      </div>
+    </div>
+    <div class="author-releases"><h2>${t('Objavljene pesme')}</h2>
+      ${catalog.length ? `<div class="releases">${catalog.map(track => trackCard(track)).join('')}</div>`
+        : `<p>${t('Autor još nema objavljenih pesama.')}</p>`}
+    </div>`;
+  updatePlayer();
+}
+initializeCatalog();
+
+function startHomepageCues() {
+  const profiles = {
+    hero: [10, 20, 40, 22, 62, 88, 46, 72, 96, 63, 39, 79, 50, 30, 16, 24, 12],
+    chart: [14, 24, 32, 44, 39, 58, 48, 72, 66, 89, 77, 98]
+  };
+  document.querySelectorAll('[data-home-signal]').forEach(signal => {
+    profiles[signal.dataset.homeSignal].forEach((height, index) => {
+      const bar = document.createElement('i');
+      bar.style.setProperty('--bar-height', height + '%');
+      bar.style.setProperty('--bar-delay', (signal.dataset.homeSignal === 'chart' ? index * 36 : Math.abs(index - 6) * 62) + 'ms');
+      signal.append(bar);
+    });
+  });
+
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('cue-visible');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .25 });
+  document.querySelectorAll('[data-home-cue]').forEach(cue => observer.observe(cue));
+}
+
+startHomepageCues();

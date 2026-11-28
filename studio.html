@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Katalog — Synthune</title>
+<link rel="icon" type="image/png" href="synthune-icon.png">
+<link rel="stylesheet" href="fonts/geist.css">
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="playlists.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Synthune</span></a>
+    <button class="studio-menu-toggle" id="studio-menu-toggle" type="button" aria-controls="studio-menu" aria-expanded="false">
+      <span><span aria-hidden="true">☰</span> Meni</span><span id="studio-menu-current"></span>
+    </button>
+    <nav id="studio-menu" aria-label="Glavna navigacija">
+      <button data-page="discover"><span aria-hidden="true">◈</span> <span>Otkrij</span></button>
+      <button data-page="charts"><span aria-hidden="true">≡</span> <span>Top-liste</span></button>
+      <button data-page="world"><span aria-hidden="true">◎</span> <span>Oko sveta</span></button>
+      <button data-page="mine"><span aria-hidden="true">♫</span> <span>Moje pesme</span></button>
+      <button data-page="profile"><span aria-hidden="true">◉</span> <span>Moj profil</span></button>
+      <button data-page="following"><span aria-hidden="true">＋</span> <span>Pratim</span></button>
+      <button data-page="notifications"><span class="notification-icon" aria-hidden="true"></span> <span>Obaveštenja</span><span id="unread-notifications" aria-hidden="true" hidden></span></button>
+      <button data-page="moderation" hidden><span aria-hidden="true">◉</span> <span>Moderacija</span></button>
+      <button data-page="saved"><span aria-hidden="true">♡</span> <span>Favoriti</span></button>
+      <button data-page="playlists"><span aria-hidden="true">☷</span> <span>Plejliste</span></button>
+    </nav>
+    <div class="side-account">
+      <select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
+      <a class="exit" href="index.html" id="exit">Odjavi se</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="studio-top">
+      <div class="search-wrap"><input class="search" id="search" type="search" aria-label="Pretraži katalog" placeholder="Pretraži pesme, autore, žanrove…"></div>
+      <button class="primary" id="upload">＋ Nova pesma</button>
+    </header>
+    <div class="studio-content">
+      <div id="view"></div>
+      <aside class="session-panel" id="session-panel" aria-label="Red za reprodukciju" hidden>
+        <section><h2>Trenutno u plejeru</h2><div id="session-track"></div></section>
+        <section class="queue-section"><h2>Sledeće pesme</h2><ol id="queue-list"></ol></section>
+      </aside>
+    </div>
+  </main>
+</div>
+<footer class="player" aria-label="Muzički plejer">
+  <div class="playing" id="playing"></div>
+  <div class="player-center">
+    <div class="controls">
+      <button id="prev" aria-label="Prethodna pesma">⏮</button>
+      <button class="primary" id="toggle" aria-label="Pusti">▶</button>
+      <button id="next" aria-label="Sledeća pesma">⏭</button>
+    </div>
+    <div class="seek"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="100" value="0" aria-label="Pozicija u pesmi"><span id="total">0:00</span></div>
+  </div>
+  <div class="volume">♬ <input id="volume" type="range" min="0" max="1" step=".01" value=".7" aria-label="Jačina zvuka"></div>
+</footer>
+<dialog id="dialog"></dialog>
+<dialog id="playlist-picker" aria-labelledby="playlist-picker-title"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="metadata"></audio>
+<script src="i18n.js"></script>
+<script src="catalog.js"></script>
+<script src="playback-motion.js"></script>
+<script src="playlists.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

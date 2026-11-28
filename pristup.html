@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="synthune-icon.png">
+<link rel="stylesheet" href="fonts/geist.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pristup — Synthune</title>
+<link rel="stylesheet" href="public.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body class="access">
+<header class="header"><div class="shell topbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a><div class="entry"><select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select><a class="quiet" href="index.html">Početna</a></div></div></header>
+<main class="shell access-layout">
+  <section class="access-panel">
+    <nav class="access-tabs" aria-label="Pristup nalogu"><a id="login" href="?mode=login">Prijava</a><a id="register" href="?mode=register">Registracija</a></nav>
+    <h1 id="access-title">Prijava</h1>
+    <p id="access-copy"></p>
+    <form class="account-form" id="account-form">
+      <label id="name-field" hidden>Autorsko ime<input name="name" maxlength="60" autocomplete="nickname"></label>
+      <label>E-pošta<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Lozinka<input name="password" type="password" required maxlength="128" id="account-password"></label>
+      <a class="account-help" id="forgot-password" href="?mode=forgot">Zaboravljena lozinka?</a>
+      <button class="button" id="enter">Prijavi se</button>
+    </form>
+    <form class="account-form" id="forgot-form" hidden>
+      <label>E-pošta<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+      <button class="button">Pošalji link za oporavak</button>
+    </form>
+    <form class="account-form" id="reset-form" hidden>
+      <label>Nova lozinka<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+      <label>Ponovi novu lozinku<input name="confirmation" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+      <button class="button">Sačuvaj novu lozinku</button>
+    </form>
+    <p role="status" id="account-status"></p>
+    <a class="account-help" id="request-new-link" href="?mode=forgot" hidden>Zatraži novi link</a>
+    <a class="button" id="reset-sign-in" href="?mode=login" hidden>Idi na prijavu</a>
+  </section>
+  <figure class="access-image"><img src="cover-1.jpg" alt="" width="512" height="512"></figure>
+</main>
+<script src="i18n.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const requestedMode = params.get('mode');
+  const mode = ['register', 'forgot', 'reset'].includes(requestedMode) ? requestedMode : 'login';
+  const registration = mode === 'register';
+  const recovery = mode === 'forgot' || mode === 'reset';
+  const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  const returnTrack = params.get('returnTrack') || '';
+  const returnAuthor = params.get('returnAuthor') || '';
+  const returnPeriod = params.get('period');
+  const validReturnTrack = /^(?:[0-5]|[a-f0-9]{32})$/.test(returnTrack);
+  const validReturnAuthor = /^[a-f0-9]{32}$/.test(returnAuthor);
+  if (validReturnTrack || validReturnAuthor) {
+    for (const action of ['login','register']) {
+      const target = new URLSearchParams({mode:action});
+      if (validReturnTrack) {
+        target.set('returnTrack', returnTrack);
+        if (['week','month','year'].includes(returnPeriod)) target.set('period', returnPeriod);
+      } else target.set('returnAuthor', returnAuthor);
+      document.getElementById(action).href = '?' + target;
+    }
+  }
+  const headings = {login:'Prijavi se', register:'Napravi nalog', forgot:'Zaboravljena lozinka?', reset:'Postavi novu lozinku'};
+  const descriptions = {
+    login:'U prostoru za članove te čekaju katalog, omiljene pesme i plejer.',
+    register:'Prostor za autore omogućava dodavanje pesama i beleški o nastanku.',
+    forgot:'Unesi e-poštu koju koristiš za prijavu na Synthune.',
+    reset:'Izaberi novu lozinku sa najmanje 10 znakova.'
+  };
+  if (!recovery) document.getElementById(mode).setAttribute('aria-current', 'page');
+  document.getElementById('access-title').textContent = t(headings[mode]);
+  document.getElementById('access-copy').textContent = t(descriptions[mode]);
+  const accountForm = document.getElementById('account-form');
+  const form = recovery ? document.getElementById(mode + '-form') : accountForm;
+  const button = form.querySelector('button');
+  const password = document.getElementById('account-password');
+  const status = document.getElementById('account-status');
+  const newLink = document.getElementById('request-new-link');
+  const invalidLink = 'Link je istekao ili je iskorišćen. Zatraži novi link.';
+  const hasResetToken = mode !== 'reset' || /^[A-Za-z0-9_-]{43}$/.test(token || '');
+  accountForm.hidden = recovery;
+  form.hidden = !hasResetToken;
+  document.getElementById('forgot-password').hidden = registration;
+  if (!hasResetToken) {
+    status.textContent = t(invalidLink);
+    newLink.hidden = false;
+  }
+  password.autocomplete = registration ? 'new-password' : 'current-password';
+  if (registration) {
+    document.getElementById('name-field').hidden = false;
+    form.elements.name.required = true;
+    form.elements.name.minLength = 2;
+    password.minLength = 10;
+    button.textContent = t('Napravi nalog');
+  }
+  const endpoints = {login:'/api/login', register:'/api/register', forgot:'/api/password-reset/request', reset:'/api/password-reset/complete'};
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    status.textContent = '';
+    if (mode === 'reset') {
+      if (!hasResetToken) return;
+      if (fields.password !== fields.confirmation) {
+        status.textContent = t('Lozinke se ne podudaraju.');
+        return;
+      }
+      delete fields.confirmation;
+      fields.token = token;
+    }
+    button.disabled = true;
+    try {
+      const response = await fetch(endpoints[mode], {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(fields)
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        status.textContent = i18n.error(data.error);
+        if (mode === 'reset' && data.error === invalidLink) {
+          form.reset();
+          form.hidden = true;
+          newLink.hidden = false;
+        }
+        return;
+      }
+      if (mode === 'forgot') {
+        status.textContent = t('Ako je e-pošta povezana sa nalogom, link za oporavak biće poslat na tu adresu.');
+        return;
+      }
+      if (mode === 'reset') {
+        form.reset();
+        form.hidden = true;
+        history.replaceState(null, '', location.pathname + location.search);
+        document.getElementById('access-copy').hidden = true;
+        status.textContent = t('Lozinka je promenjena. Prijavi se novom lozinkom.');
+        document.getElementById('reset-sign-in').hidden = false;
+        return;
+      }
+      if (validReturnTrack) {
+        const target = new URLSearchParams({pesma:returnTrack});
+        if (['week','month','year'].includes(returnPeriod)) target.set('period', returnPeriod);
+        location.assign('index.html?' + target + '#top-liste');
+      } else if (validReturnAuthor) {
+        location.assign('index.html?' + new URLSearchParams({autor:returnAuthor}));
+      } else location.assign('studio.html');
+    } catch { status.textContent = t('Server trenutno nije dostupan.'); }
+    finally { button.disabled = false; }
+  };
+</script>
+</body></html>
