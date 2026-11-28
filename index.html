@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="public.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="playlists.css">
+<link rel="stylesheet" href="account-menu.css">
 </head>
 <body class="homepage">
 <a class="skip" href="#main">Pređi na sadržaj</a>
@@ -17,7 +18,14 @@
   <div class="shell topbar">
     <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a>
     <nav aria-label="Glavna navigacija"><a href="#slusaj">Slušaj</a><a href="#radio">Radio</a><a href="#autori">Za autore</a><a href="#top-liste">Top-liste</a></nav>
-    <div class="entry"><select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select><a id="public-account" href="pristup.html?mode=login">Prijava</a><a id="public-register" class="button compact" href="pristup.html?mode=register">Registracija</a></div>
+    <div class="entry">
+      <select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
+      <div class="guest-account" data-guest-account hidden>
+        <a href="pristup.html?mode=login">Prijava</a>
+        <a class="button compact" href="pristup.html?mode=register">Registracija</a>
+      </div>
+      <div data-account-menu hidden></div>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -87,7 +95,10 @@
     </div>
   </section>
   <section class="shell authors" id="autori">
-    <div><h2>Od ideje do objave</h2><p>Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.</p><a class="button" href="pristup.html?mode=register">Napravi nalog za autore</a></div>
+    <div><h2>Od ideje do objave</h2><p>Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.</p>
+      <a class="button" href="pristup.html?mode=register" data-guest-account hidden>Napravi nalog za autore</a>
+      <a class="button" href="studio.html?view=mine" data-signed-in-account hidden>Moje pesme</a>
+    </div>
     <ol class="steps" data-home-cue>
       <li><span class="step-number" aria-hidden="true">1</span><strong>Dodaj pesmu i omot</strong><span>Koristi fajlove za koje imaš pravo objavljivanja.</span></li>
       <li><span class="step-number" aria-hidden="true">2</span><strong>Unesi podatke za katalog</strong><span>Dodaj naslov, autorsko ime, zemlju, jezik i žanr.</span></li>
@@ -127,6 +138,7 @@
 <dialog id="track-dialog" aria-labelledby="track-title"></dialog>
 <dialog id="playlist-picker" aria-labelledby="playlist-picker-title"></dialog>
 <script src="i18n.js"></script>
+<script src="account-menu.js"></script>
 <script src="catalog.js"></script>
 <script src="playback-motion.js"></script>
 <script src="playlists.js"></script>

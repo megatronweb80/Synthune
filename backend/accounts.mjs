@@ -87,11 +87,19 @@ export async function currentUser(query, request) {
   const hash = sessionHash(request);
   if (!hash) return null;
   const [user] = await query(`
-    SELECT u.id, u.name, u.is_moderator, u.uploads_blocked
+    SELECT u.id, u.name, u.is_moderator, u.uploads_blocked, p.avatar_key
     FROM sessions AS s JOIN users AS u ON u.id=s.owner
+    LEFT JOIN author_profiles AS p ON p.owner=u.id
     WHERE s.token_hash=decode($1,'hex') AND s.expires_at>now()
   `, [hash]);
-  return user || null;
+  if (!user) return null;
+  const {avatar_key, ...account} = user;
+  return {...account, avatar:avatarUrl(user.id, avatar_key)};
+}
+
+export function avatarUrl(owner, key) {
+  if (!key) return '';
+  return '/media/authors/' + owner + '/avatar?v=' + encodeURIComponent(key.split('/').at(-2) || '1');
 }
 
 async function authenticate(query, request, register) {
@@ -158,7 +166,7 @@ export function trackRecord({has_cover, review_note, first_published, released, 
   };
 }
 
-export async function listTracks(query, owner, trackId = null) {
+export async function listTracks(query, owner, trackId = null, publicAuthor = null) {
   const rows = await query(`
     SELECT t.id, t.owner AS author_id, u.name AS artist, t.title, t.country, t.region, t.language,
            t.genre, t.note, t.status, COALESCE(t.first_published,t.created_at) AS released,
@@ -166,8 +174,9 @@ export async function listTracks(query, owner, trackId = null) {
     FROM tracks AS t JOIN users AS u ON u.id=t.owner
     WHERE (CASE WHEN $1::text IS NULL THEN t.status='published' ELSE t.owner=$1 END)
       AND ($2::text IS NULL OR t.id=$2)
+      AND ($3::text IS NULL OR t.owner=$3)
     ORDER BY released DESC,t.id
-  `, [owner, trackId]);
+  `, [owner, trackId, publicAuthor]);
   return rows.map(track => trackRecord(track, Boolean(owner)));
 }
 

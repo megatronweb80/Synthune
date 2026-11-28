@@ -178,7 +178,7 @@ const reportReasons = {
 };
 function reportControl(track) {
   if (track.demo) return '';
-  if (!voteState?.signedIn) return `<a class="quiet" href="${safe(signInForTrack(track))}">${t('Prijavi se da prijaviš sadržaj.')}</a>`;
+  if (!accountMenu.user) return `<a class="quiet" href="${safe(signInForTrack(track))}">${t('Prijavi se da prijaviš sadržaj.')}</a>`;
   return `<details class="report-panel"><summary>${t('Prijavi sadržaj')}</summary>
     <form id="report-form">
       <label>${t('Razlog')}<select name="reason">${Object.entries(reportReasons).map(([key, message]) => `<option value="${key}">${t(message)}</option>`).join('')}</select></label>
@@ -560,15 +560,9 @@ async function initializeCatalog() {
   try {
     const [tracks, voting] = await Promise.all([
       fetch(path),
-      fetch('/api/votes').catch(() => null), loadListenCounts()
+      fetch('/api/votes').catch(() => null), loadListenCounts(), accountMenu.ready
     ]);
     if (voting?.ok) voteState = await voting.json();
-    if (voteState?.signedIn) {
-      const account = find('#public-account');
-      account.href = 'studio.html';
-      account.textContent = t('Moj nalog');
-      find('#public-register').hidden = true;
-    }
     if (playlistView) {
       if (tracks.status === 404) {
         find('#shared-playlist').textContent = t('Ovaj link za plejlistu više nije dostupan.');

@@ -15,12 +15,14 @@ export const uploadId = () => randomUUID().replaceAll('-', '');
 export function uploadSpec(kind, input) {
   if (input == null) return null;
   const audio = kind === 'audio';
-  const limit = audio ? 256 : 32;
+  const avatar = kind === 'avatar';
+  const limit = audio ? 256 : avatar ? 5 : 32;
+  const label = audio ? 'Audio fajl' : avatar ? 'Profilna slika' : 'Omot';
   const {type, size} = input;
-  if (!Number.isSafeInteger(size) || size < 1 || !(audio ? audioTypes : imageTypes).has(type)) {
-    throw new ApiError(400, 'Format audio fajla ili omota nije podržan.');
+  if (!Number.isSafeInteger(size) || size < 1 || !(audio ? audioTypes : imageTypes).has(type) || (avatar && type === 'image/gif')) {
+    throw new ApiError(400, avatar ? 'Profilna slika nije ispravna ili format ne odgovara fajlu.' : 'Format audio fajla ili omota nije podržan.');
   }
-  if (size > limit * 1024 * 1024) throw new ApiError(413, (audio ? 'Audio fajl' : 'Omot') + ' može imati do ' + limit + ' MB.');
+  if (size > limit * 1024 * 1024) throw new ApiError(413, label + ' može imati do ' + limit + ' MB.');
   return {type,size};
 }
 
@@ -127,7 +129,9 @@ export function createTrackStorage(env = process.env) {
           hash?.update(chunk);
         }
         if (!matchesFormat(header,file.type) || (audio && size !== file.size)) {
-          throw new ApiError(400, audio ? 'Audio fajl nije ispravan ili format ne odgovara fajlu.' : 'Format audio fajla ili omota nije podržan.');
+          throw new ApiError(400, audio ? 'Audio fajl nije ispravan ili format ne odgovara fajlu.'
+            : kind === 'avatar' ? 'Profilna slika nije ispravna ili format ne odgovara fajlu.'
+            : 'Format audio fajla ili omota nije podržan.');
         }
         return {key,type:file.type,hash:hash?.digest('hex')};
       } catch (error) {

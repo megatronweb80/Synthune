@@ -231,6 +231,7 @@ const i18n = (() => {
     'Plejlista nije pronađena.': 'Playlist not found.',
     'Unesi naziv plejliste do 80 znakova.': 'Enter a playlist name up to 80 characters.',
     'Moj nalog': 'My account',
+    'Otvori dashboard': 'Open dashboard',
     'Pratim': 'Following',
     'Prati autora': 'Follow artist',
     'Prestani da pratiš': 'Unfollow',
@@ -429,6 +430,8 @@ const i18n = (() => {
     'Izaberi region i potvrdi da imaš pravo objavljivanja.': 'Choose a region and confirm your publishing rights.',
     'Izaberi audio fajl.': 'Choose an audio file.',
     'Format audio fajla ili omota nije podržan.': 'The audio or artwork format is unsupported.',
+    'Otpremanje profilne slike trenutno nije dostupno.': 'Profile photo uploads are currently unavailable.',
+    'Profil je u međuvremenu izmenjen. Osveži stranicu i pokušaj ponovo.': 'Your profile changed. Refresh the page and try again.',
     'Otpremanje fajla nije završeno. Pokušaj ponovo.': 'The file upload did not finish. Try again.',
     'Otpremanje pesama trenutno nije dostupno.': 'Track uploads are currently unavailable.'
   }));

@@ -228,7 +228,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/session' and not head:
             with database(self.server.db) as connection:
                 user = self.current_user(connection)
-            self.send_json({'user': dict(user) if user else None})
+                profile = author_profile(connection, user['id']) if user else None
+            self.send_json({'user': {**dict(user), 'avatar': profile['avatar']} if user else None})
             return
         if path == '/api/votes' and not head:
             with database(self.server.db) as connection:
@@ -375,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if path == '/':
             path = '/index.html'
-        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists)\.css|(?:public|app|catalog|i18n|playback-motion|playlists)\.js|(?:cover-[0-5]|hero-listeners)\.jpg|demo-[0-5]\.wav|synthune-icon\.png|fonts/(?:geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
+        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists|account-menu)\.css|(?:public|app|catalog|i18n|playback-motion|playlists|account-menu)\.js|(?:cover-[0-5]|hero-listeners)\.jpg|demo-[0-5]\.wav|(?:synthune-icon|google-signin)\.png|fonts/(?:geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
         if valid_asset:
             file = ROOT / path[1:]
             if file.is_file():

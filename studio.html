@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="design.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="playlists.css">
+<link rel="stylesheet" href="account-menu.css">
 </head>
 <body>
 <div class="layout">
@@ -31,13 +32,15 @@
     </nav>
     <div class="side-account">
       <select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
-      <a class="exit" href="index.html" id="exit">Odjavi se</a>
     </div>
   </aside>
   <main class="main">
     <header class="studio-top">
       <div class="search-wrap"><input class="search" id="search" type="search" aria-label="Pretraži katalog" placeholder="Pretraži pesme, autore, žanrove…"></div>
-      <button class="primary" id="upload">＋ Nova pesma</button>
+      <div class="studio-account-actions">
+        <button class="primary" id="upload">＋ Nova pesma</button>
+        <div data-account-menu data-account-protected hidden></div>
+      </div>
     </header>
     <div class="studio-content">
       <div id="view"></div>
@@ -65,6 +68,7 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="i18n.js"></script>
+<script src="account-menu.js"></script>
 <script src="catalog.js"></script>
 <script src="playback-motion.js"></script>
 <script src="playlists.js"></script>

@@ -1,14 +1,6 @@
 const $ = selector => document.querySelector(selector);
 
 const regions = ['Evropa','Azija','Afrika','Severna Amerika','Južna Amerika','Okeanija','Antarktik'];
-$('#exit').addEventListener('click', async event => {
-  event.preventDefault();
-  try {
-    const response = await fetch('/api/logout', {method:'POST'});
-    if (!response.ok) throw new Error();
-    location.replace('index.html');
-  } catch { notify(t('Odjava nije uspela. Pokušaj ponovo.')); }
-});
 const audio = $('#audio');
 watchPlayback(audio, syncCardPlayback);
 const trackListening = watchListening(audio, trackId => {
@@ -41,6 +33,7 @@ let previewUrl;
 let page = 'discover', region = '', queue = tracks, current, toastTimer;
 let authorProfile;
 let profileUnavailable = false;
+let directAvatarUpload = false;
 let googleAccountLinked;
 let followedAuthors;
 let playlists;
@@ -478,7 +471,9 @@ async function loadProfile() {
   try {
     const response = await fetch('/api/my-profile');
     if (!response.ok) throw new Error();
-    authorProfile = (await response.json()).profile;
+    const data = await response.json();
+    authorProfile = data.profile;
+    directAvatarUpload = data.directAvatarUpload === true;
     profileUnavailable = false;
   } catch {
     profileUnavailable = true;
@@ -495,20 +490,31 @@ async function saveAuthorProfile(event) {
   submit.disabled = true;
   feedback.textContent = '';
   try {
-    const response = await fetch('/api/my-profile', {method:'POST', body:new FormData(form)});
-    const data = await response.json();
-    if (!response.ok) {
-      feedback.textContent = i18n.error(data.error);
-      return;
+    const fields = new FormData(form);
+    if (directAvatarUpload) {
+      const {country,bio,avatar,remove_avatar:removeAvatar} = Object.fromEntries(fields);
+      const payload = {country,bio,removeAvatar};
+      if (avatar?.size) {
+        payload.avatar = {size:avatar.size,type:uploadFileType(avatar)};
+        const {token,upload} = await sendUploadMetadata('/api/my-profile',payload,'prepare');
+        await uploadFile(avatar,upload);
+        payload.token = token;
+      }
+      authorProfile = (await sendUploadMetadata('/api/my-profile',payload,'save')).profile;
+    } else {
+      const response = await fetch('/api/my-profile', {method:'POST',body:fields});
+      const data = await response.json();
+      if (!response.ok) throw new Error(i18n.error(data.error));
+      authorProfile = data.profile;
     }
-    authorProfile = data.profile;
+    accountMenu.refresh();
     if (form.isConnected) {
       render();
       $('#profile-form button[type="submit"]')?.focus({preventScroll:true});
     }
     notify(t('Profil je sačuvan.'));
-  } catch {
-    feedback.textContent = t('Profil autora trenutno nije dostupan.');
+  } catch (error) {
+    feedback.textContent = error instanceof SyntaxError ? t('Profil autora trenutno nije dostupan.') : error.message;
   } finally {
     submit.disabled = false;
   }
@@ -818,6 +824,38 @@ function legacyTrackRequest(track, data, progress) {
   });
 }
 
+function uploadFileType(file) {
+  const types = {
+    mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', opus:'audio/ogg', m4a:'audio/mp4',
+    mp4:'audio/mp4', flac:'audio/flac', aac:'audio/aac', webm:'audio/webm',
+    png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'
+  };
+  const extension = file.name.split('.').pop().toLowerCase();
+  return types[extension] || file.type;
+}
+
+async function sendUploadMetadata(endpoint, payload, operation) {
+  const response = await fetch(endpoint, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload,operation})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(i18n.error(result.error));
+  return result;
+}
+
+function uploadFile(file, {url,type}, progress) {
+  return new Promise((resolve,reject) => {
+    const upload = new XMLHttpRequest();
+    const fail = () => reject(new Error(t('Otpremanje fajla nije završeno. Pokušaj ponovo.')));
+    upload.open('PUT',url);
+    upload.setRequestHeader('Content-Type',type);
+    if (progress) upload.upload.addEventListener('progress',event=>progress(event.loaded));
+    upload.addEventListener('error',fail);
+    upload.addEventListener('load',()=>upload.status >= 200 && upload.status < 300 ? resolve() : fail());
+    upload.send(file);
+  });
+}
+
 async function saveTrackRequest(track, data, progress) {
   const endpoint = '/api/track-upload';
   const capability = await fetch(endpoint);
@@ -829,47 +867,21 @@ async function saveTrackRequest(track, data, progress) {
   delete payload.file;
   delete payload.image;
   if (track) payload.trackId = track.id;
-  const types = {
-    mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', opus:'audio/ogg', m4a:'audio/mp4',
-    mp4:'audio/mp4', flac:'audio/flac', aac:'audio/aac', webm:'audio/webm',
-    png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'
-  };
   const localFiles = Object.entries(files).filter(([,file])=>file);
-  for (const [kind, file] of localFiles) {
-    const extension = file.name.split('.').pop().toLowerCase();
-    payload[kind] = {size:file.size,type:types[extension] || file.type};
-  }
-  async function send(operation) {
-    const response = await fetch(endpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...payload,operation})
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(i18n.error(result.error));
-    return result;
-  }
+  for (const [kind,file] of localFiles) payload[kind] = {size:file.size,type:uploadFileType(file)};
   if (localFiles.length) {
-    const prepared = await send('prepare');
+    const prepared = await sendUploadMetadata(endpoint,payload,'prepare');
     if (prepared.track) return prepared.track;
     payload.token = prepared.token;
     const total = localFiles.reduce((size,[,file])=>size+file.size,0);
     let complete = 0;
     for (const [kind,file] of localFiles) {
-      const {url,type} = prepared.uploads[kind];
-      await new Promise((resolve,reject) => {
-        const upload = new XMLHttpRequest();
-        const fail = () => reject(new Error(t('Otpremanje fajla nije završeno. Pokušaj ponovo.')));
-        upload.open('PUT',url);
-        upload.setRequestHeader('Content-Type',type);
-        upload.upload.addEventListener('progress',event=>progress(Math.floor((complete + event.loaded) / total * 100)));
-        upload.addEventListener('error',fail);
-        upload.addEventListener('load',()=>upload.status >= 200 && upload.status < 300 ? resolve() : fail());
-        upload.send(file);
-      });
+      await uploadFile(file,prepared.uploads[kind],loaded=>progress(Math.floor((complete + loaded) / total * 100)));
       complete += file.size;
       progress(Math.floor(complete / total * 100));
     }
   }
-  return (await send('save')).track;
+  return (await sendUploadMetadata(endpoint,payload,'save')).track;
 }
 
 function storeTrack(updated) {
@@ -1275,20 +1287,22 @@ document.addEventListener('click',event=>{
 });
 async function initializeStudio() {
   try {
-    const session = await fetch('/api/session').then(response => response.json());
-    if (!session.user) {
+    const user = await accountMenu.ready;
+    if (!user) {
       location.replace('pristup.html?mode=login');
       return;
     }
-    $('[data-page="moderation"]').hidden = !session.user.is_moderator;
+    $('[data-page="moderation"]').hidden = !user.is_moderator;
     const params = new URLSearchParams(location.search);
+    const view = params.get('view');
+    if (view === 'profile' || view === 'mine') page = view;
     if (params.has('google')) {
       page = 'profile';
       notify(i18n.googleAuthMessage(params.get('google')));
       params.delete('google');
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
-      loadProfile();
     }
+    if (page === 'profile') loadProfile();
     fetch('/api/auth/google/status?link=1').then(response => response.json()).then(({linked}) => {
       if (typeof linked !== 'boolean') return;
       googleAccountLinked = linked;
