@@ -5,8 +5,10 @@
 <link rel="icon" type="image/png" href="synthune-icon.png">
 <link rel="stylesheet" href="fonts/geist.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- cms:seo -->
 <meta name="description" content="Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.">
 <title>Synthune — AI muzika iz celog sveta</title>
+<!-- /cms:seo -->
 <link rel="stylesheet" href="public.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="playlists.css">
@@ -14,10 +16,11 @@
 </head>
 <body class="homepage">
 <a class="skip" href="#main">Pređi na sadržaj</a>
+<!-- cms:header -->
 <header class="header">
   <div class="shell topbar">
     <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a>
-    <nav aria-label="Glavna navigacija"><a href="#slusaj">Slušaj</a><a href="#radio">Radio</a><a href="#autori">Za autore</a><a href="#top-liste">Top-liste</a></nav>
+    <nav aria-label="Glavna navigacija" data-cms-rendered><a href="#slusaj">Slušaj</a><a href="#radio">Radio</a><a href="#autori">Za autore</a><a href="#top-liste">Top-liste</a></nav>
     <div class="entry">
       <select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
       <div class="guest-account" data-guest-account hidden>
@@ -28,6 +31,7 @@
     </div>
   </div>
 </header>
+<!-- /cms:header -->
 <main id="main">
   <section class="shell author-page" id="author-page" hidden>
     <a class="author-back" href="index.html#slusaj">← Katalog</a>
@@ -39,6 +43,7 @@
     <div id="shared-playlist"><p role="status">Učitavanje…</p></div>
     <p id="shared-playlist-status" role="status"></p>
   </section>
+  <!-- cms:hero -->
   <section class="hero shell">
     <div class="intro">
       <h1>AI muzika<br>iz celog <em>sveta.</em></h1>
@@ -51,6 +56,8 @@
       <figcaption><div><strong>Neon posle kiše</strong><span>Luma Circuit · Srbija</span></div><button class="play" type="button" data-sample="0" aria-label="Pusti Neon posle kiše" aria-pressed="false">▶</button></figcaption>
     </figure>
   </section>
+  <!-- /cms:hero -->
+<!-- cms:radio -->
   <section class="shell radio-section" id="radio" aria-labelledby="radio-heading">
     <div class="radio-card">
       <div class="radio-copy">
@@ -72,11 +79,15 @@
       </div>
     </div>
   </section>
+<!-- /cms:radio -->
+<!-- cms:discovery -->
   <section class="shell discovery" id="otkrij" aria-labelledby="discovery-title">
     <div class="section-head"><h2 id="discovery-title">Otkrij muziku</h2></div>
     <div class="discovery-record" data-home-cue aria-hidden="true"></div>
     <div class="discovery-shelves" id="discovery-shelves"></div>
   </section>
+<!-- /cms:discovery -->
+<!-- cms:award -->
   <section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title">
     <div class="award-panel">
       <div class="award-intro">
@@ -89,6 +100,8 @@
       <div class="award-result" id="monthly-award-result" aria-live="polite"><p>Učitavanje rezultata…</p></div>
     </div>
   </section>
+<!-- /cms:award -->
+<!-- cms:catalog -->
   <section class="listen" id="slusaj">
     <div class="shell">
       <div class="section-head"><h2>Istraži katalog</h2><p>Slušanje bez naloga</p></div>
@@ -106,6 +119,8 @@
       <p id="audio-status" role="status"></p><audio id="sample" preload="none"></audio>
     </div>
   </section>
+<!-- /cms:catalog -->
+<!-- cms:authors -->
   <section class="shell authors" id="autori">
     <div><h2>Od ideje do objave</h2><p>Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.</p>
       <a class="button" href="pristup.html?mode=register" data-guest-account hidden>Napravi nalog za autore</a>
@@ -117,6 +132,8 @@
       <li><span class="step-number" aria-hidden="true">3</span><strong>Pošalji na pregled</strong><span>Opiši svoj doprinos i kako si koristio AI. Pesma je javna tek posle odobrenja.</span></li>
     </ol>
   </section>
+<!-- /cms:authors -->
+<!-- cms:plans -->
   <section class="shell plans" id="paketi" aria-labelledby="plans-title">
     <div class="section-head"><h2 id="plans-title">Paketi za autore</h2></div>
     <div class="plans-grid">
@@ -125,6 +142,8 @@
     </div>
     <p class="plan-rules">Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa.</p>
   </section>
+<!-- /cms:plans -->
+<!-- cms:charts -->
   <section class="charts-info" id="top-liste">
     <div class="shell charts-layout">
       <div class="charts-intro"><div class="section-head"><h2>Top-liste publike</h2><p>Izbor publike po glasovima</p></div>
@@ -139,6 +158,8 @@
       <div class="releases" id="vote-list"></div></div>
     </div>
   </section>
+<!-- /cms:charts -->
+  <!-- cms:faq -->
   <section class="shell help" id="pravila">
     <div><h2>Česta pitanja i pravila</h2><div class="faq-rings" data-home-cue aria-hidden="true"><i></i><i></i><i></i></div></div><div class="faq-list">
     <details><summary>Šta ovde spada u AI muziku?</summary><p>AI može da učestvuje u stvaranju vokala, instrumentala ili produkcije. U opisu navedi kako je korišćen i šta je tvoj doprinos.</p></details>
@@ -146,14 +167,17 @@
     <details><summary>Kako radi pregled pesama?</summary><p>Moderator preslušava pesmu pre objave. Dok je na pregledu, pesma je privatna. U „Moje pesme“ vidiš odluku i obrazloženje za traženu izmenu ili odbijanje. Na čekanju možeš imati do tri pesme.</p></details>
     <details><summary>Treba li mi nalog za slušanje?</summary><p>Javni katalog možeš da slušaš bez naloga. Za objavljivanje je potreban nalog. Objavljene pesme dostupne su posetiocima koji mogu da pristupe istom serveru.</p></details></div>
   </section>
+  <!-- /cms:faq -->
 </main>
-<footer class="footer"><div class="footer-pulse" data-home-cue aria-hidden="true"></div><div class="shell"><strong>Synthune</strong><a href="#slusaj">Slušaj</a><a href="#pravila">Pravila zajednice</a></div></footer>
+<footer class="footer"><div class="footer-pulse" data-home-cue aria-hidden="true"></div><!-- cms:footer --><div class="shell"><strong>Synthune</strong><a href="#slusaj">Slušaj</a><a href="#pravila">Pravila zajednice</a></div><!-- /cms:footer --></footer>
+<!-- cms:player -->
 <aside class="public-player" id="public-player" aria-label="Muzički plejer" hidden>
   <div class="now"><img id="now-cover" src="cover-0.jpg" alt="" width="42" height="42"><div><button id="now-title" type="button"></button><span id="now-artist"></span></div></div>
   <div class="transport"><div class="transport-buttons"><span id="player-radio" class="player-radio" hidden>Radio</span><button id="public-prev" aria-label="Prethodna pesma">⏮</button><button id="public-toggle" aria-label="Pusti">▶</button><button id="public-next" aria-label="Sledeća pesma">⏭</button></div>
   <div class="timeline"><span id="public-elapsed">0:00</span><input id="public-seek" type="range" min="0" max="1000" value="0" aria-label="Pozicija u pesmi"><span id="public-total">0:00</span></div></div>
   <button class="player-close" id="public-close" aria-label="Zatvori plejer">✕</button>
 </aside>
+<!-- /cms:player -->
 <div id="vote-feedback" role="status"></div>
 <dialog id="track-dialog" aria-labelledby="track-title"></dialog>
 <dialog id="playlist-picker" aria-labelledby="playlist-picker-title"></dialog>
@@ -162,5 +186,6 @@
 <script src="catalog.js"></script>
 <script src="playback-motion.js"></script>
 <script src="playlists.js"></script>
+<!-- cms:home-copy --><!-- /cms:home-copy -->
 <script src="public.js"></script>
 </body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>CMS — Synthune</title>
+<link rel="icon" href="/synthune-icon.png" type="image/png">
+<link rel="stylesheet" href="/fonts/geist.css">
+<link rel="stylesheet" href="/cms.css">
+</head>
+<body>
+<header class="cms-topbar">
+  <div class="cms-brand">
+    <img src="/synthune-icon.png" width="34" height="34" alt="">
+    <div><strong>Synthune</strong><span>CMS</span></div>
+    <a href="/studio.html">Dashboard</a>
+  </div>
+  <div class="cms-top-actions" id="cms-actions" hidden>
+    <span class="save-state" id="save-state"></span>
+    <button class="control" type="button" id="save-draft">Sačuvaj izmene</button>
+    <button class="control primary" type="button" id="publish">Objavi</button>
+  </div>
+</header>
+<div class="cms-message" id="cms-message" role="status"><p>Učitavanje CMS-a…</p></div>
+<main class="cms-workspace" id="workspace" hidden>
+  <nav class="cms-navigation" aria-label="Sekcije CMS-a">
+    <p>Početna</p>
+    <button type="button" data-section="header"><span aria-hidden="true">≡</span> Glavni meni</button>
+    <button type="button" data-section="hero"><span aria-hidden="true">◈</span> Hero</button>
+    <button type="button" data-section="radio"><span aria-hidden="true">◉</span> Synthune Radio</button>
+    <button type="button" data-section="discovery"><span aria-hidden="true">◇</span> Otkrij muziku</button>
+    <button type="button" data-section="award"><span aria-hidden="true">✧</span> Pesma meseca</button>
+    <button type="button" data-section="catalog"><span aria-hidden="true">⌕</span> Katalog</button>
+    <button type="button" data-section="authors"><span aria-hidden="true">＋</span> Za autore</button>
+    <button type="button" data-section="plans"><span aria-hidden="true">▥</span> Paketi za autore</button>
+    <button type="button" data-section="charts"><span aria-hidden="true">≋</span> Top-liste publike</button>
+    <button type="button" data-section="faq"><span aria-hidden="true">?</span> FAQ</button>
+    <button type="button" data-section="footer"><span aria-hidden="true">▤</span> Footer</button>
+    <button type="button" data-section="player"><span aria-hidden="true">▷</span> Javni plejer</button>
+    <button type="button" data-section="seo"><span aria-hidden="true">⌕</span> SEO</button>
+    <button type="button" data-section="history"><span aria-hidden="true">↶</span> Istorija objava</button>
+  </nav>
+  <section class="cms-editor" aria-labelledby="section-title">
+    <div class="editor-heading">
+      <h1 id="section-title" tabindex="-1">Hero</h1>
+      <div class="segmented" role="group" aria-label="Jezik sadržaja">
+        <button type="button" data-locale="sr" aria-pressed="true">Srpski</button>
+        <button type="button" data-locale="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <div id="fields"></div>
+  </section>
+  <aside class="preview" aria-labelledby="preview-title">
+    <div class="preview-heading"><h2 id="preview-title">Pregled nacrta</h2>
+      <div class="segmented" role="group" aria-label="Širina pregleda" id="preview-sizes">
+        <button type="button" data-width="1120" aria-pressed="true">Računar</button>
+        <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+        <button type="button" data-width="390" aria-pressed="false">Telefon</button>
+      </div>
+    </div>
+    <label class="field preview-state" id="preview-state" hidden>Stanje sekcije <select id="preview-mode"></select></label>
+    <p id="preview-error" class="editor-note" hidden></p>
+    <div class="preview-stage" id="preview-stage">
+      <iframe id="preview-frame" title="Pregled sekcije na sajtu" sandbox="allow-same-origin"></iframe>
+    </div>
+    <div id="seo-preview" hidden></div>
+  </aside>
+</main>
+<dialog id="media-dialog" aria-labelledby="media-title">
+  <header class="dialog-heading"><h2 id="media-title">Biblioteka slika</h2><button type="button" class="control" data-close-dialog>Zatvori</button></header>
+  <div id="media-grid" class="media-grid"></div>
+</dialog>
+<dialog id="link-dialog" aria-labelledby="link-title">
+  <form id="link-form">
+    <header class="dialog-heading"><h2 id="link-title">Uredi link</h2><button type="button" class="control" data-close-dialog>Zatvori</button></header>
+    <label class="field">Odredište<input id="link-url" placeholder="#radio ili https://…" required></label>
+    <p id="link-error" role="status"></p>
+    <div class="dialog-actions"><button class="control" id="remove-link" type="button">Ukloni link</button><button class="control primary" type="submit">Primeni</button></div>
+  </form>
+</dialog>
+<dialog id="publish-dialog" aria-labelledby="publish-title">
+  <header class="dialog-heading"><h2 id="publish-title">Objavi sačuvani nacrt</h2></header>
+  <p>Izmene ulaze u jedan GitHub commit. Netlify zatim objavljuje sajt.</p>
+  <ul id="publish-changes"></ul>
+  <div class="dialog-actions"><button type="button" class="control" data-close-dialog>Otkaži</button><button type="button" class="control primary" id="confirm-publish">Objavi na sajtu</button></div>
+</dialog>
+<datalist id="site-targets">
+  <option value="/">Početna</option><option value="#radio">Synthune Radio</option>
+  <option value="#otkrij">Otkrij muziku</option><option value="#pesma-meseca">Pesma meseca</option>
+  <option value="#slusaj">Katalog</option><option value="#autori">Za autore</option>
+  <option value="#paketi">Paketi</option><option value="#top-liste">Top-liste</option><option value="#pravila">Pravila i FAQ</option>
+  <option value="/pristup.html?mode=login">Prijava</option><option value="/pristup.html?mode=register">Registracija</option>
+  <option value="/studio.html">Dashboard</option>
+</datalist>
+<script src="/catalog.js"></script>
+<script type="module" src="/cms-editor.js"></script>
+</body>
+</html>

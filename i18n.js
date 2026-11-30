@@ -5,8 +5,10 @@ const i18n = (() => {
   let preference;
   try { preference = localStorage.getItem(storageKey); } catch {}
   const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
-  const language = supported.includes(preference) ? preference
+  const preferred = supported.includes(preference) ? preference
     : browserLanguages.map(languageOf).find(code => supported.includes(code)) || 'en';
+  const pageLocale = document.documentElement.dataset.cmsLocale;
+  const language = supported.includes(pageLocale) ? pageLocale : preferred;
   const locale = language === 'sr' ? 'sr-Latn' : 'en';
   const english = new Map(Object.entries({
     'Synthune — AI muzika iz celog sveta': 'Synthune — AI music from around the world',
@@ -492,18 +494,24 @@ const i18n = (() => {
     if (language === 'sr') return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (node.parentElement?.closest('script, style, [data-language-picker]')) continue;
+      if (node.parentElement?.closest('script, style, [data-language-picker]') ||
+        (pageLocale && node.parentElement?.closest('[data-cms-rendered]'))) continue;
       const source = node.data.trim();
       if (english.has(source)) node.data = node.data.replace(source, text(source));
     }
     for (const element of root.querySelectorAll('[aria-label], [placeholder], [alt], meta[name="description"]')) {
+      if (pageLocale && element.closest('[data-cms-rendered]') && !element.matches('nav[data-cms-rendered]')) continue;
       for (const attribute of ['aria-label', 'placeholder', 'alt', 'content']) {
         const source = element.getAttribute(attribute);
         if (english.has(source)) element.setAttribute(attribute, text(source));
       }
     }
   }
+  function goToLanguage(code) {
+    location.replace((code === 'en' ? '/index-en.html' : '/') + location.search + location.hash);
+  }
   function setup() {
+    if (pageLocale === 'sr' && preferred === 'en') goToLanguage('en');
     document.documentElement.lang = locale;
     localize(document);
     document.querySelectorAll('[data-language-picker]').forEach(select => {
@@ -512,7 +520,8 @@ const i18n = (() => {
       select.addEventListener('change', () => {
         try { localStorage.setItem(storageKey, select.value); }
         catch { select.value = language; return; }
-        location.reload();
+        if (pageLocale) goToLanguage(select.value);
+        else location.reload();
       });
     });
   }

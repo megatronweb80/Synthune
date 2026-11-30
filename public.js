@@ -1,4 +1,6 @@
 const find = selector => document.querySelector(selector);
+const homepageCopy = JSON.parse(find('#cms-home-copy')?.textContent || '{}');
+const homeText = (section,key,fallback) => homepageCopy[section]?.[key] ?? t(fallback);
 const audio = find('#sample');
 watchPlayback(audio);
 const publicParams = new URLSearchParams(location.search);
@@ -11,7 +13,8 @@ if (playlistView || profileView) {
   document.documentElement.classList.add(playlistView ? 'shared-playlist-view' : 'author-view');
   find(playlistView ? '#shared-playlist-page' : '#author-page').hidden = false;
   document.querySelectorAll('.topbar nav a[href^="#"], .footer a[href^="#"]').forEach(link => {
-    link.setAttribute('href', 'index.html' + link.getAttribute('href'));
+    const home = document.documentElement.dataset.cmsLocale === 'en' ? 'index-en.html' : 'index.html';
+    link.setAttribute('href', home + link.getAttribute('href'));
   });
 }
 const search = find('#catalog-search');
@@ -75,26 +78,26 @@ function formatAwardMonth() {
 
 function awardBadge(track) {
   if (!monthlyAward?.winners.some(winner => winner.track === track.id)) return '';
-  return `<p class="monthly-award-badge">${t('Najslušanija pesma meseca')} · ${safe(formatAwardMonth())}</p>`;
+  return `<p class="monthly-award-badge">${safe(homeText('award','badge','Najslušanija pesma meseca'))} · ${safe(formatAwardMonth())}</p>`;
 }
 
 function renderMonthlyAward() {
   const result = find('#monthly-award-result');
   if (!monthlyAward) {
-    result.innerHTML = `<p>${t('Rezultat trenutno nije dostupan.')}</p>`;
+    result.innerHTML = `<p>${safe(homeText('award','unavailable','Rezultat trenutno nije dostupan.'))}</p>`;
     return;
   }
   const number = new Intl.NumberFormat(i18n.locale);
   const cards = monthlyAward.winners.flatMap(winner => {
     const track = catalog.find(item => item.id === winner.track);
     if (!track) return [];
-    const caption = t('Jedinstveni slušaoci u ovom mesecu: {count}').replace('{count}',number.format(winner.listeners));
+    const caption = homeText('award','listeners','Jedinstveni slušaoci u ovom mesecu: {count}').replaceAll('{count}',number.format(winner.listeners));
     return [trackCard(track, {caption,voting:false,showAward:false})];
   });
-  const empty = monthlyAward.winners.length ? 'Rezultat trenutno nije dostupan.'
-    : 'Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.';
+  const empty = monthlyAward.winners.length ? homeText('award','unavailable','Rezultat trenutno nije dostupan.')
+    : homeText('award','empty','Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.');
   result.innerHTML = `<h3>${safe(formatAwardMonth())}</h3>${cards.length
-    ? `<div class="releases">${cards.join('')}</div>` : `<p>${t(empty)}</p>`}`;
+    ? `<div class="releases">${cards.join('')}</div>` : `<p>${safe(empty)}</p>`}`;
 }
 
 async function loadMonthlyAward() {
@@ -116,7 +119,7 @@ function trackCard(track, {caption = track.genre, featured = false, voting = tru
       ${showAward ? awardBadge(track) : ''}
       ${voting ? playlistAddButton(track) : ''}
     </div>
-    <button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>
+    <button class="play" data-sample="${track.id}" aria-label="${safe(homeText('player','play','Pusti'))} ${safe(track.title)}" aria-pressed="false">▶</button>
     ${voting ? voteSlot(track) : ''}
   </article>`;
 }
@@ -128,12 +131,12 @@ function renderDiscovery() {
   const offset = weekNumber % older.length;
   const rediscovered = older.slice(offset).concat(older.slice(0, offset));
   const shelves = [
-    ['Najslušanije ove nedelje', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
-    ['Novo na platformi Synthune', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
-    ['Otkrij ponovo', rediscovered, track => track.genre]
+    ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
+    ['latest','Novo na platformi Synthune','Još nema novih pesama.', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
+    ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => track.genre]
   ];
-  find('#discovery-shelves').innerHTML = shelves.map(([title, tracks, caption]) =>
-    `<section class="discovery-shelf"><h3>${t(title)}</h3><div class="releases">${tracks.length ? tracks.slice(0, 2).map((track, index) => trackCard(track, {caption:caption(track), featured:index === 0, voting:false})).join('') : `<p>${t('Još nema zabeleženih slušanja ove nedelje.')}</p>`}</div></section>`
+  find('#discovery-shelves').innerHTML = shelves.map(([key,title,empty,tracks,caption]) =>
+    `<section class="discovery-shelf"><h3>${safe(homeText('discovery',key,title))}</h3><div class="releases">${tracks.length ? tracks.slice(0, 2).map((track, index) => trackCard(track, {caption:caption(track), featured:index === 0, voting:false})).join('') : `<p>${safe(homeText('discovery',key+'Empty',empty))}</p>`}</div></section>`
   ).join('');
 }
 
@@ -144,12 +147,13 @@ function renderVotes() {
   const entries = voteState?.charts[period] || [];
   const cards = entries.flatMap(({track, count}) => {
     const song = catalog.find(item => item.id === track);
-    return song ? [trackCard(song, {caption:count + ' ' + t(count === 1 ? 'glas' : 'glasova')})] : [];
+    const unit = count === 1 ? homeText('charts','one','glas') : homeText('charts','many','glasova');
+    return song ? [trackCard(song, {caption:count + ' ' + unit})] : [];
   });
-  const message = voteState ? t('Još nema glasova za ovaj period.') : t('Top-liste trenutno nisu dostupne.');
+  const message = voteState ? homeText('charts','empty','Još nema glasova za ovaj period.') : homeText('charts','unavailable','Top-liste trenutno nisu dostupne.');
   find('#vote-list').innerHTML = cards.length ? cards.join('') :
-    `<div class="chart-empty"><p class="result-count">${message}</p>
-      ${voteState ? `<a class="vote-button" href="#slusaj">${t('Pronađi pesmu za glasanje')}</a>` : ''}</div>`;
+    `<div class="chart-empty"><p class="result-count">${safe(message)}</p>
+      ${voteState ? `<a class="vote-button" href="#slusaj">${safe(homeText('charts','find','Pronađi pesmu za glasanje'))}</a>` : ''}</div>`;
   updatePlayer();
 }
 
@@ -159,12 +163,13 @@ function signInForTrack(track) {
 }
 
 function voteControl(track) {
-  if (!voteState) return '<span class="vote-notice">' + t('Glasanje trenutno nije dostupno.') + '</span>';
-  if (!voteState.signedIn) return `<a class="vote-button" href="${safe(signInForTrack(track))}">${t('Prijavi se za glasanje')}</a>`;
-  if (voteState.owned.includes(track.id)) return '<span class="vote-notice">' + t('Sopstvena pesma · glasanje nedostupno') + '</span>';
+  if (!voteState) return '<span class="vote-notice">' + safe(homeText('charts','voteUnavailable','Glasanje trenutno nije dostupno.')) + '</span>';
+  if (!voteState.signedIn) return `<a class="vote-button" href="${safe(signInForTrack(track))}">${safe(homeText('charts','signIn','Prijavi se za glasanje'))}</a>`;
+  if (voteState.owned.includes(track.id)) return '<span class="vote-notice">' + safe(homeText('charts','ownTrack','Sopstvena pesma · glasanje nedostupno')) + '</span>';
   const voted = voteState.voted.includes(track.id);
+  const label = homeText('charts',voted?'withdraw':'vote',voted?'Povuci glas':'Glasaj');
   return `<button class="vote-button" data-vote="${safe(track.id)}" aria-pressed="${voted}"
-    aria-label="${safe(t(voted ? 'Povuci glas za' : 'Glasaj za') + ' ' + track.title)}">${voted ? t('Povuci glas') : t('Glasaj')}</button>`;
+    aria-label="${safe(label + ' · ' + track.title)}">${safe(label)}</button>`;
 }
 function voteSlot(track) {
   return `<div class="vote-slot" data-vote-slot="${safe(track.id)}">${voteControl(track)}</div>`;
@@ -205,8 +210,8 @@ async function submitVote(button) {
         : slot?.querySelector('[data-vote]');
       target?.focus({preventScroll:true});
     }
-    showVoteMessage(t(selected ? 'Glas je sačuvan.' : 'Glas je povučen.'), inDialog);
-  } catch { showVoteMessage(t('Glasanje trenutno nije dostupno.'), inDialog); }
+    showVoteMessage(homeText('charts',selected?'voteSaved':'voteRemoved',selected?'Glas je sačuvan.':'Glas je povučen.'), inDialog);
+  } catch { showVoteMessage(homeText('charts','voteUnavailable','Glasanje trenutno nije dostupno.'), inDialog); }
   finally { votingPending = false; button.disabled = false; }
 }
 
@@ -269,8 +274,10 @@ function renderCatalog() {
       (!country.value || track.country === country.value) &&
       (!language.value || track.language === language.value);
   }), order.value);
-  find('#catalog-count').textContent = visibleTracks.length === 1
-    ? t('1 rezultat') : visibleTracks.length ? visibleTracks.length + ' ' + t('rezultata') : t('Nema pesama za izabrane filtere.');
+  const count = new Intl.NumberFormat(i18n.locale).format(visibleTracks.length);
+  find('#catalog-count').textContent = visibleTracks.length === 1 ? homeText('catalog','one','1 rezultat')
+    : visibleTracks.length ? homeText('catalog','many','{count} ' + t('rezultata')).replaceAll('{count}',count)
+      : homeText('catalog','empty','Nema pesama za izabrane filtere.');
   find('#mix').disabled = !visibleTracks.length;
   releases.innerHTML = visibleTracks.map(track => trackCard(track)).join('');
   updatePlayer();
@@ -288,12 +295,12 @@ function updatePlayer() {
     if (!track) return;
     const playing = track.id === current?.id && !audio.paused && !audio.ended;
     button.textContent = playing ? 'Ⅱ' : '▶';
-    button.setAttribute('aria-label', t(playing ? 'Pauziraj' : 'Pusti') + ' ' + track.title);
+    button.setAttribute('aria-label', homeText('player',playing?'pause':'play',playing?'Pauziraj':'Pusti') + ' ' + track.title);
     button.setAttribute('aria-pressed', String(playing));
   });
   const toggle = find('#public-toggle');
   toggle.textContent = audio.paused ? '▶' : 'Ⅱ';
-  toggle.setAttribute('aria-label', t(audio.paused ? 'Pusti' : 'Pauziraj'));
+  toggle.setAttribute('aria-label', homeText('player',audio.paused?'play':'pause',audio.paused?'Pusti':'Pauziraj'));
   find('#public-elapsed').textContent = formatTime(audio.currentTime);
   find('#public-total').textContent = formatTime(audio.duration);
   setWaveformProgress(publicSeek, audio.duration ? 100 * audio.currentTime / audio.duration : 0);
@@ -309,7 +316,7 @@ async function play(track, autoplay = true) {
     find('#now-cover').src = artwork(track);
     const title = find('#now-title');
     title.textContent = track.title;
-    title.setAttribute('aria-label', t('Otvori pesmu') + ' ' + track.title);
+    title.setAttribute('aria-label', homeText('player','open','Otvori pesmu') + ' ' + track.title);
     find('#now-artist').innerHTML = authorLink(track);
   }
   player.hidden = false;
@@ -320,9 +327,9 @@ async function play(track, autoplay = true) {
   try { await audio.play(); }
   catch (error) {
     if (error.name === 'AbortError' || track !== current) return;
-    if (!radio) status.textContent = t('Zvuk nije dostupan. Pokušaj ponovo.');
+    if (!radio) status.textContent = homeText('catalog','audioError','Zvuk nije dostupan. Pokušaj ponovo.');
     else if (error.name === 'NotAllowedError') {
-      radioStatus.textContent = t('Klikni da nastaviš radio.');
+      radioStatus.textContent = homeText('radio','blocked','Klikni da nastaviš radio.');
       updateRadioControls();
     } else skipRadioError(track);
   }
@@ -377,8 +384,8 @@ function updateRadioControls() {
   find('#public-prev').disabled = Boolean(radio?.loading) || (playlistView && index <= 0);
   find('#public-next').disabled = Boolean(radio?.loading) || (playlistView && index >= queue.length - 1);
   find('#public-toggle').disabled = Boolean(radio?.loading && audio.paused);
-  radioToggle.textContent = t(radio?.loading ? 'Pripremamo sledeće pesme…'
-    : playing ? 'Pauziraj radio' : radio ? 'Nastavi radio' : 'Pusti radio');
+  radioToggle.textContent = homeText('radio',radio?.loading?'loading':playing?'pause':radio?'resume':'play',
+    radio?.loading?'Pripremamo sledeće pesme…':playing?'Pauziraj radio':radio?'Nastavi radio':'Pusti radio');
   radioTrack.hidden = !(radio && current);
   radioPlaylist.hidden = radioTrack.hidden;
   if (!radioPlaylist.hidden) radioPlaylist.dataset.playlistTrack = current.id;
@@ -390,7 +397,7 @@ function updateRadioControls() {
   radioAuthor.hidden = !author;
   if (!radioTrack.hidden) {
     radioTrack.textContent = current.title;
-    radioTrack.setAttribute('aria-label', t('Otvori pesmu') + ' ' + current.title);
+    radioTrack.setAttribute('aria-label', homeText('radio','openTrack','Otvori pesmu') + ' ' + current.title);
   }
 }
 
@@ -419,7 +426,7 @@ async function nextRadioTrack() {
   if (!next) {
     stopRadio();
     audio.pause();
-    radioStatus.textContent = t('Radio trenutno nema dostupnih pesama.');
+    radioStatus.textContent = homeText('radio','empty','Radio trenutno nema dostupnih pesama.');
     return;
   }
   if (station.last && station.last.id !== next.id && !station.failed.has(station.last.id)) {
@@ -636,9 +643,11 @@ async function initializeCatalog() {
       find('#author-profile').textContent = t('Profil autora trenutno nije dostupan.');
       return;
     }
-    status.textContent = t('Javni katalog trenutno nije dostupan.');
+    status.textContent = homeText('catalog','unavailable','Javni katalog trenutno nije dostupan.');
   }
   if (!playlistView && !profileView) {
+    const featured = find('[data-hero-track]');
+    if (featured) featured.hidden = !catalog.some(track => track.id === featured.dataset.heroTrack);
     fillFilters();
     renderDiscovery();
     renderMonthlyAward();

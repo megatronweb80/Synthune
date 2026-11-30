@@ -1,5 +1,6 @@
 import { createHash, pbkdf2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import {cmsRole} from './cms-roles.mjs';
 
 const hashPassword = promisify(pbkdf2);
 const sessionAge = 7 * 24 * 60 * 60;
@@ -208,7 +209,10 @@ export function createApi(query) {
           if (hash) await query("DELETE FROM sessions WHERE token_hash=decode($1,'hex')", [hash]);
           return json({user:null}, 200, {'Set-Cookie':sessionCookie('', 0)});
         }
-        case '/api/session': return json({user:await currentUser(query, request)});
+        case '/api/session': {
+          const user = await currentUser(query,request);
+          return json({user:user && {...user,cms_role:cmsRole(user.id)}});
+        }
         case '/api/tracks': return json({tracks:await listTracks(query, null)});
         case '/api/my-tracks': {
           const user = await currentUser(query, request);

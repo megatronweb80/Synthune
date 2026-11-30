@@ -17,6 +17,7 @@ const accountMenu = (() => {
       <a href="studio.html">${t('Otvori dashboard')}</a>
       <a href="studio.html?view=profile">${t('Moj profil')}</a>
       <a href="studio.html?view=plans">${t('Paketi i naplata')}</a>
+      <a href="cms.html" data-cms-access hidden>CMS</a>
       <button type="button" data-account-logout>${t('Odjavi se')}</button>
       <p class="account-menu-feedback" role="status"></p>
     </div>`;
@@ -34,6 +35,7 @@ const accountMenu = (() => {
   }
   function show(account) {
     user = account;
+    panel.querySelector('[data-cms-access]').hidden = !user?.cms_role;
     if (user) {
       const name = user.name || t('Moj nalog');
       container.querySelector('.account-menu-name').textContent = name;

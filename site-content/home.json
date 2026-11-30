@@ -1,0 +1,1034 @@
+{
+  "release": "initial",
+  "document": {
+    "radio": {
+      "heading": {
+        "sr": "Synthune Radio",
+        "en": "Synthune Radio"
+      },
+      "station": {
+        "sr": "Global Mix",
+        "en": "Global Mix"
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AI muzika iz celog kataloga, pesma za pesmom. Pokreni radio i nastavi da istražuješ."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AI music from across the catalog, one track after another. Start the radio and keep exploring."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "play": {
+        "sr": "Pusti radio",
+        "en": "Play radio"
+      },
+      "pause": {
+        "sr": "Pauziraj radio",
+        "en": "Pause radio"
+      },
+      "resume": {
+        "sr": "Nastavi radio",
+        "en": "Resume radio"
+      },
+      "playlist": {
+        "sr": "Dodaj u plejlistu",
+        "en": "Add to playlist"
+      },
+      "openTrack": {
+        "sr": "Otvori pesmu",
+        "en": "Open track"
+      },
+      "colors": {
+        "background": "#82dfd0",
+        "foreground": "#0b2327"
+      },
+      "loading": {
+        "sr": "Pripremamo sledeće pesme…",
+        "en": "Finding the next tracks…"
+      },
+      "empty": {
+        "sr": "Radio trenutno nema dostupnih pesama.",
+        "en": "Radio has no playable tracks right now."
+      },
+      "blocked": {
+        "sr": "Klikni da nastaviš radio.",
+        "en": "Click to resume the radio."
+      },
+      "disc": true,
+      "orbit": true,
+      "equalizer": true
+    },
+    "discovery": {
+      "heading": {
+        "sr": "Otkrij muziku",
+        "en": "Discover music"
+      },
+      "record": true,
+      "weekly": {
+        "sr": "Najslušanije ove nedelje",
+        "en": "Most listened to this week"
+      },
+      "weeklyEmpty": {
+        "sr": "Još nema zabeleženih slušanja ove nedelje.",
+        "en": "No listens have been recorded this week yet."
+      },
+      "latest": {
+        "sr": "Novo na platformi Synthune",
+        "en": "New on Synthune"
+      },
+      "latestEmpty": {
+        "sr": "Još nema novih pesama.",
+        "en": "No new tracks yet."
+      },
+      "rediscover": {
+        "sr": "Otkrij ponovo",
+        "en": "Rediscover"
+      },
+      "rediscoverEmpty": {
+        "sr": "Još nema pesama za ponovno otkrivanje.",
+        "en": "There are no tracks to rediscover yet."
+      }
+    },
+    "award": {
+      "heading": {
+        "sr": "Najslušanija pesma meseca",
+        "en": "Most listened to track of the month"
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Priznanje za najviše jedinstvenih slušalaca u završenom kalendarskom mesecu. Svaki slušalac računa se jednom po pesmi."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This award goes to the track with the most unique listeners in the last completed calendar month. Each listener counts once per track."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "rulesTitle": {
+        "sr": "Kako se bira pesma meseca?",
+        "en": "How is the track of the month chosen?"
+      },
+      "rules": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "U izbor ulaze javno objavljene pesme autora. Slušanje sa naloga autora ne računa se za njegovu pesmu. Kod izjednačenja pesme dele priznanje. Mesec se računa po vremenu u Beogradu. Pravila važe za sve pakete."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Published tracks by artists are eligible. Plays from the artist’s own account do not count toward their track. Tied tracks share the award. The calendar month follows Belgrade time. The same rules apply to all plans."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "badge": {
+        "sr": "Najslušanija pesma meseca",
+        "en": "Most listened to track of the month"
+      },
+      "listeners": {
+        "sr": "Jedinstveni slušaoci u ovom mesecu: {count}",
+        "en": "Unique listeners this month: {count}"
+      },
+      "loading": {
+        "sr": "Učitavanje rezultata…",
+        "en": "Loading results…"
+      },
+      "empty": {
+        "sr": "Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.",
+        "en": "No eligible tracks recorded any listens for this month."
+      },
+      "unavailable": {
+        "sr": "Rezultat trenutno nije dostupan.",
+        "en": "The result is temporarily unavailable."
+      }
+    },
+    "catalog": {
+      "heading": {
+        "sr": "Istraži katalog",
+        "en": "Browse the catalog"
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Slušanje bez naloga"
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Listen without an account"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "search": {
+        "sr": "Pretraga",
+        "en": "Search"
+      },
+      "placeholder": {
+        "sr": "Pesma, autor, zemlja ili jezik",
+        "en": "Track, artist, country, or language"
+      },
+      "region": {
+        "sr": "Region",
+        "en": "Region"
+      },
+      "allRegions": {
+        "sr": "Svi regioni",
+        "en": "All regions"
+      },
+      "genre": {
+        "sr": "Žanr",
+        "en": "Genre"
+      },
+      "allGenres": {
+        "sr": "Svi žanrovi",
+        "en": "All genres"
+      },
+      "country": {
+        "sr": "Zemlja",
+        "en": "Country"
+      },
+      "allCountries": {
+        "sr": "Sve zemlje",
+        "en": "All countries"
+      },
+      "language": {
+        "sr": "Jezik",
+        "en": "Language"
+      },
+      "allLanguages": {
+        "sr": "Svi jezici",
+        "en": "All languages"
+      },
+      "order": {
+        "sr": "Redosled",
+        "en": "Sort by"
+      },
+      "newest": {
+        "sr": "Najnovije",
+        "en": "Newest"
+      },
+      "weekly": {
+        "sr": "Najslušanije ove nedelje",
+        "en": "Most listened to this week"
+      },
+      "total": {
+        "sr": "Najslušanije ukupno",
+        "en": "Most listened to overall"
+      },
+      "mix": {
+        "sr": "Oko sveta",
+        "en": "Around the world"
+      },
+      "colors": {
+        "background": "#82dfd0",
+        "foreground": "#0b2327"
+      },
+      "one": {
+        "sr": "1 rezultat",
+        "en": "1 result"
+      },
+      "many": {
+        "sr": "{count} rezultata",
+        "en": "{count} results"
+      },
+      "empty": {
+        "sr": "Nema pesama za izabrane filtere.",
+        "en": "No tracks match the selected filters."
+      },
+      "unavailable": {
+        "sr": "Javni katalog trenutno nije dostupan.",
+        "en": "The public catalog is currently unavailable."
+      },
+      "audioError": {
+        "sr": "Zvuk nije dostupan. Pokušaj ponovo.",
+        "en": "Audio is unavailable. Try again."
+      }
+    },
+    "authors": {
+      "heading": {
+        "sr": "Od ideje do objave",
+        "en": "From idea to release"
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Upload your audio, artwork, and the story behind the track. Listeners can find your music by your country or by the language of the song."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "step1": {
+        "sr": "Dodaj pesmu i omot",
+        "en": "Add your track and artwork"
+      },
+      "stepCopy1": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Koristi fajlove za koje imaš pravo objavljivanja."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Use files you have permission to publish."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "step2": {
+        "sr": "Unesi podatke za katalog",
+        "en": "Fill in the track details"
+      },
+      "stepCopy2": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Dodaj naslov, autorsko ime, zemlju, jezik i žanr."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Add a title, artist name, country, language, and genre."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "step3": {
+        "sr": "Pošalji na pregled",
+        "en": "Submit for review"
+      },
+      "stepCopy3": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Opiši svoj doprinos i kako si koristio AI. Pesma je javna tek posle odobrenja."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe your contribution and how you used AI. Your track becomes public after approval."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "guest": {
+        "label": {
+          "sr": "Napravi nalog za autore",
+          "en": "Create an artist account"
+        },
+        "href": "/pristup.html?mode=register",
+        "background": "#82dfd0",
+        "foreground": "#0b2327"
+      },
+      "member": {
+        "label": {
+          "sr": "Moje pesme",
+          "en": "My tracks"
+        },
+        "href": "/studio.html?view=mine",
+        "background": "#82dfd0",
+        "foreground": "#0b2327"
+      }
+    },
+    "plans": {
+      "heading": {
+        "sr": "Paketi za autore",
+        "en": "Plans for artists"
+      },
+      "free": {
+        "sr": "Besplatni",
+        "en": "Free"
+      },
+      "pro": {
+        "sr": "Synthune Pro",
+        "en": "Synthune Pro"
+      },
+      "proStatus": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Pro pretplata je u pripremi."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Pro subscriptions are coming later."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "rules": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Drafts, tracks under review, and published tracks take up space while their files are stored. Voting and moderation follow the same rules on both plans."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "charts": {
+      "heading": {
+        "sr": "Top-liste publike",
+        "en": "Listener charts"
+      },
+      "subtitle": {
+        "sr": "Izbor publike po glasovima",
+        "en": "Listeners’ choice by votes"
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Prijavi se i klikni na „Glasaj“ uz pesmu u katalogu ili na top-listi. Autori ne mogu da glasaju za pesme koje su objavili. U listu ulaze glasovi dati u izabranom periodu. Isti glas ulazi u sve periode kojima pripada."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sign in and click Vote next to any eligible track in the catalog or charts. Artists cannot vote for their own tracks. Each chart includes votes cast within its time period."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "equalizer": true,
+      "period": {
+        "sr": "Period top-liste",
+        "en": "Chart period"
+      },
+      "week": {
+        "sr": "Nedeljna",
+        "en": "Weekly"
+      },
+      "month": {
+        "sr": "Mesečna",
+        "en": "Monthly"
+      },
+      "year": {
+        "sr": "Godišnja",
+        "en": "Yearly"
+      },
+      "find": {
+        "sr": "Pronađi pesmu za glasanje",
+        "en": "Find a track to vote for"
+      },
+      "vote": {
+        "sr": "Glasaj",
+        "en": "Vote"
+      },
+      "withdraw": {
+        "sr": "Povuci glas",
+        "en": "Remove vote"
+      },
+      "signIn": {
+        "sr": "Prijavi se za glasanje",
+        "en": "Sign in to vote"
+      },
+      "colors": {
+        "background": "#1b3240",
+        "foreground": "#f8f6ee"
+      },
+      "one": {
+        "sr": "glas",
+        "en": "vote"
+      },
+      "many": {
+        "sr": "glasova",
+        "en": "votes"
+      },
+      "empty": {
+        "sr": "Još nema glasova za ovaj period.",
+        "en": "There are no votes for this period yet."
+      },
+      "unavailable": {
+        "sr": "Top-liste trenutno nisu dostupne.",
+        "en": "Charts are currently unavailable."
+      },
+      "ownTrack": {
+        "sr": "Sopstvena pesma · glasanje nedostupno",
+        "en": "Your track · voting unavailable"
+      },
+      "voteUnavailable": {
+        "sr": "Glasanje trenutno nije dostupno.",
+        "en": "Voting is currently unavailable."
+      },
+      "voteSaved": {
+        "sr": "Glas je sačuvan.",
+        "en": "Vote saved."
+      },
+      "voteRemoved": {
+        "sr": "Glas je povučen.",
+        "en": "Vote removed."
+      }
+    },
+    "player": {
+      "label": {
+        "sr": "Muzički plejer",
+        "en": "Music player"
+      },
+      "radio": {
+        "sr": "Radio",
+        "en": "Radio"
+      },
+      "open": {
+        "sr": "Otvori pesmu",
+        "en": "Open track"
+      },
+      "play": {
+        "sr": "Pusti",
+        "en": "Play"
+      },
+      "pause": {
+        "sr": "Pauziraj",
+        "en": "Pause"
+      },
+      "prev": {
+        "sr": "Prethodna pesma",
+        "en": "Previous track"
+      },
+      "next": {
+        "sr": "Sledeća pesma",
+        "en": "Next track"
+      },
+      "seek": {
+        "sr": "Pozicija u pesmi",
+        "en": "Playback position"
+      },
+      "close": {
+        "sr": "Zatvori plejer",
+        "en": "Close player"
+      }
+    },
+    "hero": {
+      "headline": {
+        "sr": "AI muzika",
+        "en": "AI music"
+      },
+      "secondLine": {
+        "sr": "iz celog",
+        "en": "without"
+      },
+      "accent": {
+        "sr": "sveta.",
+        "en": "borders."
+      },
+      "description": {
+        "sr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI."
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Discover tracks from different countries or share the music you made with AI."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "image": {
+        "file": "hero-listeners.jpg",
+        "alt": {
+          "sr": "Troje mladih prijatelja uživa u muzici pod plavim i tirkiznim svetlima",
+          "en": "Three young friends enjoying music under blue and teal lights"
+        },
+        "x": 62,
+        "y": 48
+      },
+      "equalizer": true,
+      "featured": {
+        "id": "0",
+        "title": "Neon posle kiše",
+        "artist": {
+          "sr": "Luma Circuit · Srbija",
+          "en": "Luma Circuit · Serbia"
+        }
+      },
+      "primary": {
+        "label": {
+          "sr": "Preslušaj izbor",
+          "en": "Explore the music"
+        },
+        "href": "#slusaj",
+        "background": "#96eee7",
+        "foreground": "#081619"
+      },
+      "secondary": {
+        "label": {
+          "sr": "Kako se objavljuje",
+          "en": "How to publish"
+        },
+        "href": "#autori",
+        "background": "",
+        "foreground": "#b5e6e7"
+      }
+    },
+    "header": {
+      "brand": {
+        "sr": "Synthune",
+        "en": "Synthune"
+      },
+      "login": {
+        "sr": "Prijava",
+        "en": "Sign in"
+      },
+      "register": {
+        "sr": "Registracija",
+        "en": "Sign up"
+      },
+      "registerColors": {
+        "background": "#82dfd0",
+        "foreground": "#0b2327"
+      },
+      "links": [
+        {
+          "label": {
+            "sr": "Slušaj",
+            "en": "Listen"
+          },
+          "href": "#slusaj",
+          "visible": true
+        },
+        {
+          "label": {
+            "sr": "Radio",
+            "en": "Radio"
+          },
+          "href": "#radio",
+          "visible": true
+        },
+        {
+          "label": {
+            "sr": "Za autore",
+            "en": "For artists"
+          },
+          "href": "#autori",
+          "visible": true
+        },
+        {
+          "label": {
+            "sr": "Top-liste",
+            "en": "Charts"
+          },
+          "href": "#top-liste",
+          "visible": true
+        }
+      ]
+    },
+    "footer": {
+      "brand": {
+        "sr": "Synthune",
+        "en": "Synthune"
+      },
+      "links": [
+        {
+          "label": {
+            "sr": "Slušaj",
+            "en": "Listen"
+          },
+          "href": "#slusaj",
+          "visible": true
+        },
+        {
+          "label": {
+            "sr": "Pravila zajednice",
+            "en": "Community rules"
+          },
+          "href": "#pravila",
+          "visible": true
+        }
+      ]
+    },
+    "faq": {
+      "heading": {
+        "sr": "Česta pitanja i pravila",
+        "en": "FAQ and community rules"
+      },
+      "items": [
+        {
+          "question": {
+            "sr": "Šta ovde spada u AI muziku?",
+            "en": "What counts as AI music?"
+          },
+          "answer": {
+            "sr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AI može da učestvuje u stvaranju vokala, instrumentala ili produkcije. U opisu navedi kako je korišćen i šta je tvoj doprinos."
+                    }
+                  ]
+                }
+              ]
+            },
+            "en": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AI can help create vocals, instrumentals, or production. Use the track description to explain how you used it and what you contributed."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "question": {
+            "sr": "Šta smem da objavim?",
+            "en": "What can I publish?"
+          },
+          "answer": {
+            "sr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Objavljuj samo muziku nastalu uz pomoć AI, sa tačnim podacima i ispravnim zvukom. Moraš imati dozvolu za audio, omot i korišćenje tuđeg prepoznatljivog glasa. Spam, lažno predstavljanje i uznemiravanje nisu dozvoljeni."
+                    }
+                  ]
+                }
+              ]
+            },
+            "en": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Publish music made with AI, with accurate information and playable audio. You need permission for the audio, artwork, and recognizable voices. Spam, impersonation, and harassment are prohibited."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "question": {
+            "sr": "Kako radi pregled pesama?",
+            "en": "How does track review work?"
+          },
+          "answer": {
+            "sr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Moderator preslušava pesmu pre objave. Dok je na pregledu, pesma je privatna. U „Moje pesme“ vidiš odluku i obrazloženje za traženu izmenu ili odbijanje. Na čekanju možeš imati do tri pesme."
+                    }
+                  ]
+                }
+              ]
+            },
+            "en": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A moderator listens to every track before publication. Tracks under review are private. My tracks shows the decision and feedback on requested changes or rejections. You can have up to three tracks pending."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "question": {
+            "sr": "Treba li mi nalog za slušanje?",
+            "en": "Do I need an account to listen?"
+          },
+          "answer": {
+            "sr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Javni katalog možeš da slušaš bez naloga. Za objavljivanje je potreban nalog. Objavljene pesme dostupne su posetiocima koji mogu da pristupe istom serveru."
+                    }
+                  ]
+                }
+              ]
+            },
+            "en": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Anyone can listen to the public catalog. You need an account to publish. Published tracks are available to visitors who can reach this server."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "seo": {
+      "title": {
+        "sr": "Synthune — AI muzika iz celog sveta",
+        "en": "Synthune — AI music from around the world"
+      },
+      "description": {
+        "sr": "Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.",
+        "en": "Discover and publish music made with AI from around the world on Synthune."
+      },
+      "canonical": {
+        "sr": "",
+        "en": ""
+      },
+      "socialTitle": {
+        "sr": "Synthune — AI muzika iz celog sveta",
+        "en": "Synthune — AI music from around the world"
+      },
+      "socialDescription": {
+        "sr": "Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.",
+        "en": "Discover and publish music made with AI from around the world on Synthune."
+      },
+      "socialImage": "hero-listeners.jpg",
+      "indexable": true
+    }
+  }
+}

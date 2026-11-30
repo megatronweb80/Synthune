@@ -12,5 +12,11 @@
     "@aws-sdk/s3-request-presigner": "3.1179.0",
     "@neondatabase/serverless": "1.2.2",
     "jose": "6.2.18"
+  },
+  "devDependencies": {
+    "@tiptap/core": "3.31.3",
+    "@tiptap/pm": "3.31.3",
+    "@tiptap/starter-kit": "3.31.3",
+    "esbuild": "0.28.2"
   }
 }
