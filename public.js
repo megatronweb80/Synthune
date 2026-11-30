@@ -42,6 +42,7 @@ let votingPending = false;
 let voteMessageTimer;
 let voteState = null;
 let followState;
+let monthlyAward;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
 const artwork = track => track.cover || (track.demo ? 'cover-' + track.id + '.jpg' : 'cover-0.jpg');
@@ -67,13 +68,52 @@ function ranked(tracks, field) {
   });
 }
 
-function trackCard(track, {caption = track.genre, featured = false, voting = true} = {}) {
+function formatAwardMonth() {
+  return new Intl.DateTimeFormat(i18n.locale, {month:'long', year:'numeric', timeZone:'UTC'})
+    .format(new Date(`${monthlyAward.month}-01T00:00:00Z`));
+}
+
+function awardBadge(track) {
+  if (!monthlyAward?.winners.some(winner => winner.track === track.id)) return '';
+  return `<p class="monthly-award-badge">${t('Najslušanija pesma meseca')} · ${safe(formatAwardMonth())}</p>`;
+}
+
+function renderMonthlyAward() {
+  const result = find('#monthly-award-result');
+  if (!monthlyAward) {
+    result.innerHTML = `<p>${t('Rezultat trenutno nije dostupan.')}</p>`;
+    return;
+  }
+  const number = new Intl.NumberFormat(i18n.locale);
+  const cards = monthlyAward.winners.flatMap(winner => {
+    const track = catalog.find(item => item.id === winner.track);
+    if (!track) return [];
+    const caption = t('Jedinstveni slušaoci u ovom mesecu: {count}').replace('{count}',number.format(winner.listeners));
+    return [trackCard(track, {caption,voting:false,showAward:false})];
+  });
+  const empty = monthlyAward.winners.length ? 'Rezultat trenutno nije dostupan.'
+    : 'Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.';
+  result.innerHTML = `<h3>${safe(formatAwardMonth())}</h3>${cards.length
+    ? `<div class="releases">${cards.join('')}</div>` : `<p>${t(empty)}</p>`}`;
+}
+
+async function loadMonthlyAward() {
+  try {
+    const response = await fetch('/api/listens?award=month', {signal:AbortSignal.timeout(6000)});
+    if (!response.ok) return;
+    const result = await response.json();
+    if (/^\d{4}-(?:0[1-9]|1[0-2])$/.test(result.month) && Array.isArray(result.winners)) monthlyAward = result;
+  } catch {}
+}
+
+function trackCard(track, {caption = track.genre, featured = false, voting = true, showAward = true} = {}) {
   return `<article class="${featured ? 'release-cover' : 'release-row'}">
     <img src="${safe(artwork(track))}" width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
     <div>
       <h3><button class="track-link" data-track="${track.id}">${safe(track.title)}</button></h3>
       <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
       <p class="track-genre">${safe(t(caption))}</p>
+      ${showAward ? awardBadge(track) : ''}
       ${voting ? playlistAddButton(track) : ''}
     </div>
     <button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>
@@ -432,6 +472,7 @@ function showTrack(track, writeHistory = true) {
   detailTrack = track;
   dialog.innerHTML = `
     <div class="track-dialog-head"><h2 id="track-title">${safe(track.title)}</h2><button class="dialog-close" data-close-track aria-label="${t('Zatvori')}">✕</button></div>
+    ${awardBadge(track)}
     <img class="detail-art" src="${safe(artwork(track))}" width="512" height="512" alt="">
     <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
     <p>${safe(t(track.genre))} · ${safe(t(track.language))}${track.demo ? ' · ' + t('Demo instrumental') : ''}</p>${track.note ? '<p>'+safe(track.note)+'</p>' : ''}
@@ -560,7 +601,7 @@ async function initializeCatalog() {
   try {
     const [tracks, voting] = await Promise.all([
       fetch(path),
-      fetch('/api/votes').catch(() => null), loadListenCounts(), accountMenu.ready
+      fetch('/api/votes').catch(() => null), loadListenCounts(), accountMenu.ready, loadMonthlyAward()
     ]);
     if (voting?.ok) voteState = await voting.json();
     if (playlistView) {
@@ -600,6 +641,7 @@ async function initializeCatalog() {
   if (!playlistView && !profileView) {
     fillFilters();
     renderDiscovery();
+    renderMonthlyAward();
     renderCatalog();
     renderVotes();
   }
@@ -694,11 +736,9 @@ function startHomepageCues() {
   if (!('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('cue-visible');
-      observer.unobserve(entry.target);
+      entry.target.classList.toggle('cue-outside', !entry.isIntersecting);
     }
-  }, { threshold: .25 });
+  });
   document.querySelectorAll('[data-home-cue]').forEach(cue => observer.observe(cue));
 }
 

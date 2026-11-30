@@ -65,7 +65,7 @@
         </div>
         <p id="radio-status" role="status"></p>
       </div>
-      <div class="radio-art" aria-hidden="true">
+      <div class="radio-art" data-home-cue aria-hidden="true">
         <div class="radio-orbit"></div>
         <div class="radio-disc"></div>
         <div class="radio-meter"><i></i><i></i><i></i><i></i><i></i></div>
@@ -76,6 +76,18 @@
     <div class="section-head"><h2 id="discovery-title">Otkrij muziku</h2></div>
     <div class="discovery-record" data-home-cue aria-hidden="true"></div>
     <div class="discovery-shelves" id="discovery-shelves"></div>
+  </section>
+  <section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title">
+    <div class="award-panel">
+      <div class="award-intro">
+        <h2 id="monthly-award-title">Najslušanija pesma meseca</h2>
+        <p>Priznanje za najviše jedinstvenih slušalaca u završenom kalendarskom mesecu. Svaki slušalac računa se jednom po pesmi.</p>
+        <details><summary>Kako se bira pesma meseca?</summary>
+          <p>U izbor ulaze javno objavljene pesme autora. Slušanje sa naloga autora ne računa se za njegovu pesmu. Kod izjednačenja pesme dele priznanje. Mesec se računa po vremenu u Beogradu. Pravila važe za sve pakete.</p>
+        </details>
+      </div>
+      <div class="award-result" id="monthly-award-result" aria-live="polite"><p>Učitavanje rezultata…</p></div>
+    </div>
   </section>
   <section class="listen" id="slusaj">
     <div class="shell">
@@ -115,7 +127,7 @@
   </section>
   <section class="charts-info" id="top-liste">
     <div class="shell charts-layout">
-      <div class="charts-intro"><div class="section-head"><h2>Top-liste publike</h2><p>Jedan glas po nalogu za svaku pesmu</p></div>
+      <div class="charts-intro"><div class="section-head"><h2>Top-liste publike</h2><p>Izbor publike po glasovima</p></div>
       <p class="chart-method">Prijavi se i klikni na „Glasaj“ uz pesmu u katalogu ili na top-listi. Autori ne mogu da glasaju za pesme koje su objavili. U listu ulaze glasovi dati u izabranom periodu. Isti glas ulazi u sve periode kojima pripada.</p>
       <div class="home-signal chart-signal" data-home-signal="chart" data-home-cue aria-hidden="true"></div></div>
       <div class="chart-board">

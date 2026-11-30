@@ -24,6 +24,8 @@ const studioDateFormat = new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium
 let tracks = demo.slice();
 let myTracks = [];
 let authorQuota = null;
+let quotaUnavailable = false;
+let quotaRequest;
 let moderationTracks = [];
 let moderationHistory = [];
 let moderationState = 'idle';
@@ -225,6 +227,8 @@ function render() {
     html += renderPlaylists();
   } else if(page==='mine'){
     html += renderMyTracks();
+  } else if (page === 'plans') {
+    html += renderPlans();
   } else if(page==='charts'){
     html += renderCharts();
   } else {
@@ -358,17 +362,87 @@ function quotaLabel() {
 }
 
 async function refreshTrackQuota() {
+  quotaRequest?.abort();
+  const request = quotaRequest = new AbortController();
+  quotaUnavailable = false;
+  updateQuotaDisplay();
   try {
-    const response = await fetch('/api/track-upload?quota=1');
-    if (!response.ok) return;
-    authorQuota = (await response.json()).quota;
-    for (const element of document.querySelectorAll('[data-track-quota]')) {
-      element.textContent = quotaLabel();
-      element.hidden = !authorQuota;
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(15000)]);
+    const response = await fetch('/api/track-upload?quota=1', {cache:'no-store', signal});
+    if (!response.ok) throw new Error();
+    const {quota} = await response.json();
+    if (!quota) throw new Error();
+    if (quotaRequest === request) authorQuota = quota;
+  } catch {
+    if (quotaRequest === request) {
+      authorQuota = null;
+      quotaUnavailable = true;
     }
-    const remove = $('#uploadForm [value="delete"]');
-    if (remove) remove.hidden = false;
-  } catch {}
+  } finally {
+    if (quotaRequest === request) {
+      quotaRequest = undefined;
+      updateQuotaDisplay();
+    }
+  }
+}
+
+function updateQuotaDisplay() {
+  const usage = $('[data-plan-usage]');
+  if (usage) usage.innerHTML = renderPlanUsage();
+  for (const element of document.querySelectorAll('[data-track-quota]')) {
+    element.textContent = quotaLabel();
+    element.hidden = !authorQuota;
+  }
+  const remove = $('#uploadForm [value="delete"]');
+  if (remove && authorQuota) remove.hidden = false;
+}
+
+function renderPlanUsage() {
+  if (quotaUnavailable) {
+    return `<p role="status">${t('Potrošnja paketa trenutno nije dostupna.')}</p>
+      <button type="button" data-retry-quota>${t('Pokušaj ponovo')}</button>`;
+  }
+  if (!authorQuota) return `<p role="status">${t('Učitavanje potrošnje…')}</p>`;
+
+  const {plan,tracks,trackLimit,bytes,byteLimit} = authorQuota;
+  const number = new Intl.NumberFormat(i18n.locale,{maximumFractionDigits:1});
+  const size = amount => amount === 1000000000 ? '1 GB' : `${number.format(amount / 1000000)} MB`;
+  const metric = (label, value, max, used, limit) => `<div class="plan-metric">
+    <label><span>${t(label)}</span><strong>${used} / ${limit}</strong>
+      <meter min="0" max="${max}" value="${Math.min(value,max)}"></meter>
+    </label></div>`;
+  return `<p class="plan-name">${plan === 'pro' ? 'Synthune Pro' : t('Besplatni')}</p>
+    <div class="plan-metrics">
+      ${metric('Pesme',tracks,trackLimit,number.format(tracks),number.format(trackLimit))}
+      ${metric('Prostor za audio i omote',bytes,byteLimit,size(bytes),size(byteLimit))}
+    </div>`;
+}
+
+function planUsagePanel(showLink = false) {
+  return `<section class="plan-panel" aria-labelledby="current-plan-title">
+    <div class="plan-panel-header"><h2 id="current-plan-title">${t('Tvoj paket')}</h2>
+      ${showLink ? `<button type="button" data-page="plans">${t('Paketi i naplata')}</button>` : ''}</div>
+    <div class="plan-usage" data-plan-usage>${renderPlanUsage()}</div></section>`;
+}
+
+function renderPlans() {
+  return `<section class="author-dashboard artist-plans">
+    <div class="heading"><h1 tabindex="-1">${t('Paketi i naplata')}</h1></div>
+    ${planUsagePanel()}
+    <section aria-labelledby="studio-plans-title">
+      <h2 id="studio-plans-title">${t('Paketi za autore')}</h2>
+      <div class="studio-plan-grid">
+        <article class="plan-panel"><h3>${t('Besplatni')}</h3><p class="plan-price">0 €</p>
+          <p>${t('Do 3 pesme ukupno i 150 MB za audio i omote.')}</p></article>
+        <article class="plan-panel studio-plan-pro"><h3>Synthune Pro</h3><p class="plan-price">${t('7 € mesečno')}</p>
+          <p>${t('Do 20 pesama ukupno i 1 GB za audio i omote.')}</p></article>
+      </div>
+      <p>${t('Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa.')}</p>
+    </section>
+    <section class="plan-panel" aria-labelledby="studio-billing-title">
+      <h2 id="studio-billing-title">${t('Naplata')}</h2><p>${t('Pro pretplata i plaćanje još nisu dostupni.')}</p>
+    </section>
+  </section>`;
 }
 
 function renderMyTracks() {
@@ -385,7 +459,7 @@ function renderMyTracks() {
     </div></article>`).join('');
   return `<section class="author-dashboard"><div class="heading"><h1>${t('Moje pesme')}</h1>
     <button class="primary" data-new-track>${t('Nova pesma')}</button></div>
-    <p class="notice" data-track-quota ${authorQuota ? '' : 'hidden'}>${escape(quotaLabel())}</p>
+    ${planUsagePanel(true)}
     ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</section>`;
 }
 
@@ -1241,6 +1315,10 @@ document.addEventListener('click',event=>{
     loadNotifications();
     return;
   }
+  if (button.hasAttribute('data-retry-quota')) {
+    refreshTrackQuota();
+    return;
+  }
   if (button.dataset.moderationView) {
     moderationView = button.dataset.moderationView;
     render();
@@ -1310,6 +1388,10 @@ document.addEventListener('click',event=>{
     else if (page === 'mine') {
       render();
       refreshTracks().catch(() => notify(t('Katalog trenutno nije dostupan.')));
+    } else if (page === 'plans') {
+      render();
+      if (!button.closest('#studio-menu')) $('.artist-plans h1').focus();
+      if (!quotaRequest) refreshTrackQuota();
     } else render();
   }
   if(filter!==undefined){region=filter;render();}
@@ -1345,7 +1427,7 @@ async function initializeStudio() {
     $('[data-page="moderation"]').hidden = !user.is_moderator;
     const params = new URLSearchParams(location.search);
     const view = params.get('view');
-    if (view === 'profile' || view === 'mine') page = view;
+    if (view === 'profile' || view === 'mine' || view === 'plans') page = view;
     if (params.has('google')) {
       page = 'profile';
       notify(i18n.googleAuthMessage(params.get('google')));
@@ -1361,7 +1443,8 @@ async function initializeStudio() {
     loadNotifications();
     setInterval(() => { if (!document.hidden) loadNotifications(); }, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNotifications(); });
-    await refreshTracks();
+    if (page === 'plans') render();
+    try { await refreshTracks(); } catch (error) { if (page !== 'plans') throw error; }
     setTrack(tracks[0]);
     render();
   } catch {

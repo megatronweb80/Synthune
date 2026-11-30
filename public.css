@@ -53,6 +53,18 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist,system-ui,sans-serif; letter-sp
 .authors { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; padding-block: 64px; }
 .authors p { margin-block: 12px 19px; }
 .plans { padding-block: 10px clamp(40px,6vw,72px); }
+.monthly-award { padding-bottom:clamp(30px,5vw,68px); }
+.award-panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
+  align-items:center; gap:clamp(18px,4vw,54px); padding:clamp(17px,4vw,42px);
+  border:1px solid #3a6166; border-radius:20px;
+  background:radial-gradient(ellipse at 100% 0%,#22484c,transparent 72%),#10212a; }
+.award-intro h2 { font-size:clamp(1.55rem,3.5vw,2.65rem); line-height:1.08; letter-spacing:-.05em; }
+.award-intro p,.award-result > p { color:var(--muted); margin-top:10px; line-height:1.55; }
+.award-intro details { margin-top:12px; font-size:.87rem; }
+.award-intro summary { color:var(--accent); cursor:pointer; }
+.award-result > h3 { margin:0 0 9px; color:var(--accent); text-transform:capitalize; }
+.award-result .release-row > div { overflow-wrap:anywhere; }
+.releases .monthly-award-badge,#track-dialog .monthly-award-badge { color:var(--accent); font-size:.8rem; font-weight:700; margin-top:5px; }
 .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
 .plans-grid article { padding:clamp(17px,3vw,28px); border:1px solid var(--rule); border-radius:14px; background:#10212a; }
 .plans-grid article + article { border-color:#42636a; }
@@ -454,10 +466,6 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist, system-ui, sans-serif; letter-
 .radio-meter i { background: #9ce9d8; width: 3px; height: 8px; border-radius: 3px; opacity: .6; }
 .radio-meter i:nth-child(2n) { height: 14px; }
 .radio-meter i:nth-child(3) { height: 21px; }
-.is-radio.is-playing .radio-disc { animation: radio-spin 8s linear infinite; }
-.is-radio.is-playing .radio-meter i { animation: home-beat 620ms ease-in-out infinite alternate; }
-.radio-meter i:nth-child(2n) { animation-delay: -220ms !important; }
-@keyframes radio-spin { to { transform: rotate(1turn); } }
 
 #now-title { display: block; color: var(--ink); border: 0; background: transparent; padding: 0; width: 100%; text-align: left; font-size: .9rem; font-weight: 680; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .author-link { color:inherit; text-decoration:underline; text-decoration-color:#8cdccc80; text-underline-offset:3px; }
@@ -494,9 +502,6 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist, system-ui, sans-serif; letter-
   .radio-meter { right: 22%; }
   #now-title { font-size: .78rem; }
   .player-radio:not([hidden]) { padding-inline: 3px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .is-radio.is-playing .radio-disc, .is-radio.is-playing .radio-meter i { animation: none; }
 }
 
 @media (max-width: 690px) {

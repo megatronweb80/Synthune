@@ -1,4 +1,4 @@
-/* Motion is tied to playback or a user interaction. */
+/* Playback, interaction, and decorative motion. */
 .brand-icon {
   display: inline-grid;
   grid-template-columns: repeat(3, 3px);
@@ -132,7 +132,8 @@
   }
 }
 
-/* Short musical cues for the public home. Each cue runs once when it comes into view. */
+/* Decorative loops pause outside the viewport and resume at the same point. */
+[data-home-cue].cue-outside { --cue-state: paused; }
 .home-signal {
   color: #96eee7;
   height: 28px;
@@ -259,15 +260,23 @@
 .faq-rings i:nth-child(3) { margin-left: 20px; opacity: .18; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-signal.cue-visible i { animation: home-beat 660ms var(--bar-delay) ease-in-out 3 alternate both; }
-  .discovery-record.cue-visible::before { animation: record-turn 1600ms ease-out both; }
-  .chart-signal.cue-visible i { animation: chart-rise 450ms var(--bar-delay) cubic-bezier(.22,.72,.24,1) both; }
-  .footer-pulse.cue-visible::after { animation: footer-travel 1250ms ease-in-out both; }
-  .homepage .catalog-controls.cue-visible::before { animation: home-scan 850ms ease-out; }
+  .hero-signal i { animation: home-beat 1100ms var(--bar-delay) ease-in-out infinite alternate; }
+  .radio-disc { animation: record-turn 10s linear infinite; }
+  .radio-meter i { animation: home-beat 1450ms ease-in-out infinite alternate; }
+  .is-radio.is-playing .radio-meter i { animation-duration: 620ms; }
+  .radio-meter i:nth-child(2n) { animation-delay: -220ms; }
+  .radio-meter i:nth-child(3) { animation-delay: -430ms; }
+  .discovery-record::before { animation: record-turn 5s linear infinite; }
+  .chart-signal i { animation: chart-rise 1550ms var(--bar-delay) ease-in-out infinite alternate; }
+  .footer-pulse::after { animation: footer-travel 4s ease-in-out infinite; }
+  .homepage .catalog-controls::before { animation: home-scan 3800ms ease-in-out infinite alternate; }
   .homepage .catalog-controls:focus-within::before { opacity: .65; }
-  .homepage .steps.cue-visible li::after { animation: home-beat-step 760ms var(--step-delay, 0ms) ease-out both; }
-  .faq-rings.cue-visible i:nth-child(2) { animation: home-ring 740ms 90ms ease-out both; }
-  .faq-rings.cue-visible i:nth-child(3) { animation: home-ring 740ms 240ms ease-out both; }
+  .homepage .steps li::after { animation: home-beat-step 2300ms var(--step-delay, 0ms) ease-in-out infinite alternate; }
+  .faq-rings i:nth-child(2) { animation: home-ring 2100ms 90ms ease-in-out infinite alternate; }
+  .faq-rings i:nth-child(3) { animation: home-ring 2100ms 380ms ease-in-out infinite alternate; }
+  :is(.hero-signal i, .radio-disc, .radio-meter i, .chart-signal i, .faq-rings i:nth-child(n+2)),
+  :is(.discovery-record, .homepage .catalog-controls)::before,
+  :is(.footer-pulse, .homepage .steps li)::after { animation-play-state: var(--cue-state, running); }
   .homepage .faq-list details[open] > p { animation: home-faq-in 240ms ease-out both; }
   .homepage .faq-list summary::after { transition: transform 180ms ease; }
   .homepage .faq-list details[open] summary::after { transform: rotate(180deg); }
@@ -281,14 +290,13 @@
   to { transform: rotate(360deg); }
 }
 @keyframes chart-rise {
-  from { transform: scaleY(.16); opacity: .2; }
-  65% { opacity: .95; }
-  to { transform: scaleY(1); opacity: .54; }
+  from { transform: scaleY(.38); opacity: .35; }
+  to { transform: scaleY(1); opacity: .82; }
 }
 @keyframes footer-travel {
   from { opacity: 0; transform: translateX(-100%); }
-  22%, 77% { opacity: 1; }
-  to { opacity: 0; transform: translateX(100%); }
+  14%, 42% { opacity: .85; }
+  57%, 100% { opacity: 0; transform: translateX(100%); }
 }
 @keyframes home-scan {
   0% { opacity: 0; transform: scaleX(.08); }

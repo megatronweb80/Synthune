@@ -16,6 +16,7 @@ const accountMenu = (() => {
       <span class="account-menu-label"></span>
       <a href="studio.html">${t('Otvori dashboard')}</a>
       <a href="studio.html?view=profile">${t('Moj profil')}</a>
+      <a href="studio.html?view=plans">${t('Paketi i naplata')}</a>
       <button type="button" data-account-logout>${t('Odjavi se')}</button>
       <p class="account-menu-feedback" role="status"></p>
     </div>`;

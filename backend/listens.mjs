@@ -23,12 +23,37 @@ async function listenCounts(query, track = null) {
   }]));
 }
 
+async function monthlyAward(query) {
+  const rows = await query(`
+    WITH period AS (
+      SELECT date_trunc('month', ${today}::timestamp)::date AS end_date
+    ), results AS (
+      SELECT t.id AS track, count(DISTINCT l.listener) AS listeners
+      FROM period p
+      JOIN listens l ON l.day >= (p.end_date - interval '1 month')::date AND l.day < p.end_date
+      JOIN tracks t ON t.id=l.track AND t.status='published'
+      WHERE l.listener <> 'user:' || t.owner
+      GROUP BY t.id
+    )
+    SELECT to_char(p.end_date - interval '1 month', 'YYYY-MM') AS month, r.track, r.listeners
+    FROM period p LEFT JOIN results r ON r.listeners=(SELECT max(listeners) FROM results)
+    ORDER BY r.track
+  `, []);
+  return {month:rows[0].month, winners:rows.filter(row => row.track).map(row => ({
+    track:row.track, listeners:Number(row.listeners)
+  }))};
+}
+
 export function createListensApi(query) {
   return async request => {
     try {
-      if (request.method === 'GET') return json(await listenCounts(query));
+      const url = new URL(request.url);
+      if (request.method === 'GET') {
+        return json(url.searchParams.get('award') === 'month'
+          ? await monthlyAward(query) : await listenCounts(query));
+      }
       if (request.method !== 'POST') return json({error:'Zahtev nije ispravan.'}, 405, {Allow:'GET, POST'});
-      if (request.headers.get('origin') !== new URL(request.url).origin) {
+      if (request.headers.get('origin') !== url.origin) {
         throw new ApiError(403, 'Zahtev mora da potiče sa sajta Synthune.');
       }
       const {track, browser, elapsed, duration} = await readJson(request);
