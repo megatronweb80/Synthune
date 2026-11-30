@@ -23,6 +23,7 @@ studioMenuToggle.closest('.side').addEventListener('keydown', event => {
 const studioDateFormat = new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeStyle:'short', timeZone:'Europe/Belgrade'});
 let tracks = demo.slice();
 let myTracks = [];
+let authorQuota = null;
 let moderationTracks = [];
 let moderationHistory = [];
 let moderationState = 'idle';
@@ -345,6 +346,31 @@ const guidelines = [
   'Pesma ostaje privatna do odobrenja. Možeš imati najviše tri pesme na čekanju.'
 ];
 
+function quotaLabel() {
+  if (!authorQuota) return '';
+  const quota = authorQuota;
+  const number = new Intl.NumberFormat(i18n.locale,{maximumFractionDigits:1});
+  const space = quota.byteLimit === 1000000000 ? '1 GB' : number.format(quota.byteLimit / 1000000) + ' MB';
+  return t('{plan} · {count} od {limit} mesta · {used} od {space}')
+    .replace('{plan}',quota.plan === 'pro' ? 'Synthune Pro' : t('Besplatni'))
+    .replace('{count}',number.format(quota.tracks)).replace('{limit}',number.format(quota.trackLimit))
+    .replace('{used}',number.format(quota.bytes / 1000000) + ' MB').replace('{space}',space);
+}
+
+async function refreshTrackQuota() {
+  try {
+    const response = await fetch('/api/track-upload?quota=1');
+    if (!response.ok) return;
+    authorQuota = (await response.json()).quota;
+    for (const element of document.querySelectorAll('[data-track-quota]')) {
+      element.textContent = quotaLabel();
+      element.hidden = !authorQuota;
+    }
+    const remove = $('#uploadForm [value="delete"]');
+    if (remove) remove.hidden = false;
+  } catch {}
+}
+
 function renderMyTracks() {
   const items = myTracks.map(track => `<article class="my-track">
     <div class="my-cover">${covers(track)}</div>
@@ -359,6 +385,7 @@ function renderMyTracks() {
     </div></article>`).join('');
   return `<section class="author-dashboard"><div class="heading"><h1>${t('Moje pesme')}</h1>
     <button class="primary" data-new-track>${t('Nova pesma')}</button></div>
+    <p class="notice" data-track-quota ${authorQuota ? '' : 'hidden'}>${escape(quotaLabel())}</p>
     ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</section>`;
 }
 
@@ -884,16 +911,18 @@ async function saveTrackRequest(track, data, progress) {
   return (await sendUploadMetadata(endpoint,payload,'save')).track;
 }
 
-function storeTrack(updated) {
-  myTracks = [updated, ...myTracks.filter(track => track.id !== updated.id)];
+function storeTrack(updated, removed = false) {
+  myTracks = myTracks.filter(track => track.id !== updated.id);
+  if (!removed) myTracks.unshift(updated);
+  const published = !removed && updated.status === 'published';
   const index = tracks.findIndex(track => track.id === updated.id);
   if (index >= 0) tracks.splice(index, 1);
-  if (updated.status === 'published') tracks.unshift(updated);
+  if (published) tracks.unshift(updated);
   if (queue !== tracks) {
-    queue = queue.flatMap(track => track.id !== updated.id ? [track] : updated.status === 'published' ? [updated] : []);
+    queue = queue.flatMap(track => track.id !== updated.id ? [track] : published ? [updated] : []);
   }
   if (current?.id === updated.id) {
-    if (updated.status === 'published') {
+    if (published) {
       current = updated;
       $('#playing').querySelector('strong').textContent = updated.title;
       renderSession();
@@ -916,6 +945,7 @@ function openTrackEditor(track) {
   const requestId = track ? '' : crypto.randomUUID().replaceAll('-', '');
   openDialog(`<div class="heading"><h2>${t(track ? editable ? 'Uredi pesmu' : 'Pregled pesme' : 'Nova pesma')}</h2>${closeButton()}</div>
     ${track ? `<p>${t(trackStatuses[track.status])}${track.review_note ? ' · ' + escape(track.review_note) : ''}</p>` : ''}
+    <p class="notice" data-track-quota ${authorQuota ? '' : 'hidden'}>${escape(quotaLabel())}</p>
     ${editable ? `<section class="upload-guidelines"><h3>${t('Smernice pre slanja')}</h3>
       <ul>${guidelines.map(line => `<li>${t(line)}</li>`).join('')}</ul>
       <a href="index.html#pravila" target="_blank" rel="noopener">${t('Pravila zajednice')}</a></section>` : ''}
@@ -941,11 +971,13 @@ function openTrackEditor(track) {
         <button class="primary" name="action" value="submit">${t('Pošalji na pregled')}</button>` : ''}
         ${track?.status === 'published' ? `<button name="action" value="withdraw">${t('Povuci iz kataloga')}</button>` : ''}
         ${track?.status === 'pending' ? `<button name="action" value="cancel-review">${t('Povuci sa pregleda')}</button>` : ''}
+        ${track ? `<button type="submit" name="action" value="delete" formnovalidate ${authorQuota ? '' : 'hidden'}>${t('Trajno ukloni pesmu')}</button>` : ''}
       </div>
       <progress id="upload-progress" max="100" aria-label="${t('Napredak otpremanja')}" hidden></progress>
       <span role="status" id="formStatus"></span>
     </form>`);
   const form = $('#uploadForm');
+  refreshTrackQuota();
   const preview = $('#track-preview');
   preview.addEventListener('play', () => audio.pause());
   form.elements.file?.addEventListener('change', event => {
@@ -959,6 +991,22 @@ function openTrackEditor(track) {
     event.preventDefault();
     const action = event.submitter?.value || (editable ? track ? 'edit' : 'draft' : '');
     if (!action) return;
+    if (action === 'delete') {
+      if (!confirm(t('Trajno ukloni pesmu, audio, omot i njenu statistiku?'))) return;
+      event.submitter.disabled = true;
+      try {
+        await sendUploadMetadata('/api/track-upload',{trackId:track.id,confirmed:true},'delete');
+        if (dialog.contains(form)) dialog.close();
+        storeTrack(track,true);
+        refreshTrackQuota();
+        notify(t('Pesma je trajno uklonjena.'));
+      } catch (error) {
+        form.querySelector('#formStatus').textContent = error.message;
+      } finally {
+        event.submitter.disabled = false;
+      }
+      return;
+    }
     const data = new FormData(form);
     data.set('action', action);
     if (requestId) data.set('requestId', requestId);
@@ -985,6 +1033,7 @@ function openTrackEditor(track) {
       });
       const formIsOpen = dialog.open && dialog.contains(form);
       storeTrack(updated);
+      refreshTrackQuota();
       if (formIsOpen) dialog.close();
       const message = {submit:'Pesma je poslata na pregled.',withdraw:'Pesma je povučena.', 'cancel-review':'Pesma je vraćena u nacrte.'};
       notify(t(message[action] || 'Izmene su sačuvane.'));
@@ -1123,6 +1172,7 @@ function openTrackReview(track) {
 }
 
 async function refreshTracks() {
+  refreshTrackQuota();
   const previousVotes = studioVotes;
   const [catalogResponse, mineResponse] = await Promise.all([
     fetch('/api/tracks'), fetch('/api/my-tracks'), loadListenCounts(),

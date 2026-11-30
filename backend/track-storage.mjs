@@ -87,12 +87,12 @@ export function createTrackStorage(env = process.env) {
   }
 
   return {
-    async upload(owner, id, kind, file) {
+    async upload(owner, id, kind, file, expiresIn = 900) {
       cors ??= ensureCors().catch(error=>{ cors = undefined; throw error; });
       await cors;
       const url = await getSignedUrl(client, new PutObjectCommand({
         ...object(stagingKey(owner,id,kind)), ContentLength:file.size, ContentType:file.type
-      }), {expiresIn:900, signableHeaders:new Set(['content-length','content-type'])});
+      }), {expiresIn, signableHeaders:new Set(['content-length','content-type'])});
       return {url,type:file.type};
     },
 
@@ -144,6 +144,14 @@ export function createTrackStorage(env = process.env) {
     },
 
     remove,
+    removeStaged(owner,id,kind) {
+      return remove(stagingKey(owner,id,kind));
+    },
+    async size(key) {
+      const metadata = await client.send(new HeadObjectCommand(object(key)), {abortSignal:AbortSignal.timeout(5000)});
+      if (!Number.isSafeInteger(metadata.ContentLength) || metadata.ContentLength < 0) throw new Error('Missing object size');
+      return metadata.ContentLength;
+    },
     read(key, method) {
       const command = method === 'HEAD' ? new HeadObjectCommand(object(key)) : new GetObjectCommand(object(key));
       return getSignedUrl(client, command, {expiresIn:300});

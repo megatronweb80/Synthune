@@ -1,5 +1,6 @@
 import {ApiError, currentUser, json, listTracks, readJson, trackRecord} from './accounts.mjs';
-import {uploadId, uploadIdPattern, uploadSpec} from './track-storage.mjs';
+import {uploadIdPattern, uploadSpec} from './track-storage.mjs';
+import {finishTrackUpload, removeTrack, reserveTrackUpload, startTrackUpload, storageLimitReached, trackLimitReached, trackQuota} from './track-plans.mjs';
 
 const invalid = 'Zahtev nije ispravan.';
 const blocked = 'Otpremanje i slanje na pregled su blokirani za ovaj nalog.';
@@ -77,12 +78,24 @@ async function saveTrack(db, storage, user, data) {
   if (entries.length && !storage) throw new ApiError(503, 'Otpremanje pesama trenutno nije dostupno.');
   if (operation === 'prepare') {
     if (!entries.length) throw new ApiError(400, invalid);
-    const batch = uploadId();
-    const urls = await Promise.all(entries.map(async ([kind,file])=>[kind,await storage.upload(user.id,batch,kind,file)]));
-    return {token:batch, uploads:Object.fromEntries(urls)};
+    const hold = await reserveTrackUpload(db,storage,user.id,id,files);
+    const urls = await Promise.all(entries.map(async ([kind,file])=>[kind,await storage.upload(user.id,hold.token,kind,file,hold.seconds)]));
+    return {token:hold.token, uploads:Object.fromEntries(urls)};
   }
-  if (entries.length && !validId(token)) throw new ApiError(400, invalid);
+  if (!entries.length) return commitTrack(db,storage,user,id,trackId,files,fields,submit,previous,token);
+  if (!validId(token)) throw new ApiError(400, invalid);
+  await startTrackUpload(db.query,user.id,id,token,files);
+  try {
+    return await commitTrack(db,storage,user,id,trackId,files,fields,submit,previous,token);
+  } finally {
+    await finishTrackUpload(db.query,user.id,token).catch(error=>{
+      console.error('Synthune upload reservation finalization failed',{code:error.code || error.name || 'internal'});
+    });
+  }
+}
 
+async function commitTrack(db,storage,user,id,trackId,files,fields,submit,previous,token) {
+  const entries = Object.entries(files).filter(([,file])=>file);
   const results = await Promise.allSettled(entries.map(async ([kind,file])=>[kind,await storage.commit(user.id,token,kind,file)]));
   const media = Object.fromEntries(results.filter(item=>item.status === 'fulfilled').map(item=>item.value));
   const failed = results.find(item=>item.status === 'rejected');
@@ -94,10 +107,16 @@ async function saveTrack(db, storage, user, data) {
   const hash = media.audio?.hash || previous?.audio_hash;
   const status = submit ? 'pending' : previous?.status || 'draft';
   const values = [id,user.id,...Object.values(fields),status,media.audio?.key,media.audio?.type,hash,
-    media.cover?.key,media.cover?.type,previous?.revision || null];
+    media.cover?.key,media.cover?.type,previous?.revision || null,files.audio?.size,files.cover?.size];
   const [result] = await db.locked(`
-    WITH checks AS (
+    WITH quota AS (SELECT * FROM synthune_track_quota($2)), previous AS (
+      SELECT audio_bytes,cover_bytes,audio_key,cover_key FROM tracks WHERE id=$1 AND owner=$2
+    ), checks AS (
       SELECT
+        ($15::text IS NOT NULL OR quota.tracks < quota.track_limit) AS places,
+        (($16::bigint IS NULL AND $17::bigint IS NULL) OR (quota.unknown=0 AND
+          quota.bytes + COALESCE($16-(SELECT COALESCE(audio_bytes,0) FROM previous),$16,0)
+                      + COALESCE($17-(SELECT COALESCE(cover_bytes,0) FROM previous),$17,0) <= quota.byte_limit)) AS space,
         EXISTS(SELECT 1 FROM users WHERE id=$2
                AND (NOT uploads_blocked OR ($15::text IS NOT NULL AND $9 <> 'pending' AND $10::text IS NULL AND $13::text IS NULL))) AS permitted,
         ($9 <> 'pending' OR
@@ -105,32 +124,39 @@ async function saveTrack(db, storage, user, data) {
         ($9 <> 'pending' OR NOT EXISTS (
           SELECT 1 FROM tracks WHERE audio_hash=decode($12,'hex') AND id<>$1 AND status<>'draft'
         )) AS unique_audio
+      FROM quota
     ), created AS (
-      INSERT INTO tracks(id,owner,title,country,region,language,genre,note,status,audio_key,audio_type,audio_hash,cover_key,cover_type,submitted_at)
+      INSERT INTO tracks(id,owner,title,country,region,language,genre,note,status,audio_key,audio_type,audio_hash,cover_key,cover_type,submitted_at,audio_bytes,cover_bytes)
       SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,decode($12,'hex'),$13,$14,
-             CASE WHEN $9='pending' THEN now() END
-      FROM checks WHERE $15::text IS NULL AND permitted AND within_limit AND unique_audio
+             CASE WHEN $9='pending' THEN now() END,$16,$17
+      FROM checks WHERE $15::text IS NULL AND places AND space AND permitted AND within_limit AND unique_audio
       ON CONFLICT(id) DO NOTHING RETURNING id
     ), changed AS (
       UPDATE tracks SET title=$3,country=$4,region=$5,language=$6,genre=$7,note=$8,status=$9,
             audio_key=COALESCE($10,audio_key),audio_type=COALESCE($11,audio_type),
             audio_hash=COALESCE(decode($12,'hex'),audio_hash),
             cover_key=COALESCE($13,cover_key),cover_type=COALESCE($14,cover_type),
+            audio_bytes=COALESCE($16,tracks.audio_bytes),cover_bytes=COALESCE($17,tracks.cover_bytes),
             submitted_at=CASE WHEN $9='pending' THEN now() ELSE submitted_at END
       FROM checks
-      WHERE id=$1 AND owner=$2 AND xmin::text=$15 AND permitted AND within_limit AND unique_audio
+      WHERE id=$1 AND owner=$2 AND xmin::text=$15 AND space AND permitted AND within_limit AND unique_audio
       RETURNING id
+    ), queued AS (
+      INSERT INTO media_deletions(key)
+      SELECT p.audio_key FROM previous p CROSS JOIN changed WHERE $10::text IS NOT NULL
+      UNION SELECT p.cover_key FROM previous p CROSS JOIN changed WHERE $13::text IS NOT NULL AND p.cover_key IS NOT NULL
+      ON CONFLICT DO NOTHING
     )
     SELECT checks.*, EXISTS(SELECT 1 FROM created UNION ALL SELECT 1 FROM changed) AS saved FROM checks
   `, values.map(value=>value ?? null));
   if (!result.saved) {
     if (storage) await cleanup(storage, media.audio?.key, media.cover?.key);
     if (!result.permitted) throw new ApiError(403, blocked);
+    if (!result.places) throw new ApiError(409,trackLimitReached);
+    if (!result.space) throw new ApiError(409,storageLimitReached);
     if (!result.within_limit) throw new ApiError(409, 'Možeš imati najviše tri pesme na čekanju.');
     if (!result.unique_audio) throw new ApiError(409, 'Isti audio fajl je već poslat ili objavljen.');
     if (trackId) throw new ApiError(409, conflict);
-  } else if (storage) {
-    await cleanup(storage, media.audio && previous?.audio_key, media.cover && previous?.cover_key);
   }
   const [track] = await listTracks(db.query, user.id, id);
   if (!track) throw new ApiError(409, conflict);
@@ -232,11 +258,21 @@ export function createTrackApi(db, storage) {
       const media = /^\/media\/([a-f0-9]{32})\/(audio|cover)$/.exec(url.pathname);
       if (media && ['GET','HEAD'].includes(method)) return await trackMedia(db,storage,request,media[1],media[2]);
       if (url.pathname === '/api/track-upload') {
-        if (method === 'GET') return json({enabled:Boolean(storage)});
+        if (method === 'GET' && !url.searchParams.has('quota')) return json({enabled:Boolean(storage)});
+        if (method === 'GET' && url.searchParams.has('quota')) {
+          const user = await currentUser(db.query,request);
+          if (!user) throw new ApiError(401,'Prijavi se da bi objavio pesmu.');
+          return json({quota:await trackQuota(db.query,storage,user.id)});
+        }
         if (method === 'POST') {
           const user = await currentUser(db.query,request);
           if (!user) throw new ApiError(401,'Prijavi se da bi objavio pesmu.');
-          return json(await saveTrack(db,storage,user,await readJson(request)));
+          const data = await readJson(request);
+          if (data.operation === 'delete' && data.confirmed === true && validId(data.trackId)) {
+            if (!storage) throw new ApiError(503,'Prostor za pesme trenutno nije dostupan.');
+            return json(await removeTrack(db,user,data.trackId));
+          }
+          return json(await saveTrack(db,storage,user,data));
         }
       }
       if (url.pathname === '/api/moderation' && ['GET','POST'].includes(method)) {

@@ -52,6 +52,12 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist,system-ui,sans-serif; letter-sp
 #audio-status:not(:empty) { margin-top: 12px; }
 .authors { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; padding-block: 64px; }
 .authors p { margin-block: 12px 19px; }
+.plans { padding-block: 10px clamp(40px,6vw,72px); }
+.plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+.plans-grid article { padding:clamp(17px,3vw,28px); border:1px solid var(--rule); border-radius:14px; background:#10212a; }
+.plans-grid article + article { border-color:#42636a; }
+.plan-price { color:var(--accent); font-size:clamp(1.45rem,3vw,2rem); font-weight:700; margin-block:10px; }
+.plans-grid article p + p,.plan-rules { margin-top:12px; color:var(--muted); line-height:1.6; }
 .footer { border-top: 1px solid var(--rule); }
 .footer .shell { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; min-height: 72px; font-size: .9rem; }
 .footer strong { margin-right: auto; }
