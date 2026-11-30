@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 
-const regions = ['Evropa','Azija','Afrika','Severna Amerika','Južna Amerika','Okeanija','Antarktik'];
+const regions = catalogRegions;
 const audio = $('#audio');
 watchPlayback(audio, syncCardPlayback);
 const trackListening = watchListening(audio, trackId => {
@@ -108,8 +108,8 @@ function paint() {
   });
 }
 function matching(list) {
-  const terms = $('#search').value.trim().toLocaleLowerCase().split(/\s+/);
-  return list.filter(track => terms.every(term => [track.title,track.artist,track.country,t(track.country),track.region,t(track.region),track.language,t(track.language),track.genre,t(track.genre)].join(' ').toLocaleLowerCase().includes(term)));
+  const terms = catalogSearchTerms($('#search').value);
+  return list.filter(track => trackMatchesCatalogSearch(track, terms));
 }
 function voteControl(track) {
   if (!studioVotes?.signedIn) return `<span class="vote-note">${t('Glasanje trenutno nije dostupno.')}</span>`;
@@ -190,7 +190,7 @@ function card(track) {
   return `<article class="card">
     <div class="art">${covers(track)}<button class="primary" aria-label="${t('Pusti')} ${escape(track.title)}" data-play="${id}" data-card-play aria-pressed="false">▶</button></div>
     <div class="track-info"><button class="song" data-detail="${id}">${escape(track.title)}</button><p>${studioAuthor(track)}</p>${playlistAddButton(track)}</div>
-    <div class="meta"><span>${escape(t(track.country))} <b>·</b> ${escape(t(track.genre))}</span></div>
+    <div class="meta"><span>${escape(catalogFacet('country', track.country).label)} <b>·</b> ${escape(catalogFacet('genre', track.genre).label)}</span></div>
     <button class="favorite ${liked ? 'liked' : ''}" aria-label="${t('Omiljeno')}" aria-pressed="${liked}" data-like="${id}">${liked ? '♥' : '♡'}</button>
     ${voteSlot(track)}
   </article>`;
@@ -330,7 +330,8 @@ function openDialog(html){
 }
 function closeButton(){return '<button type="button" data-close aria-label="' + t('Zatvori') + '">✕</button>';}
 function detail(track) {
-  const metadata = [t(track.country), t(track.language), t(track.genre)].filter(Boolean).map(escape).join(' · ');
+  const metadata = ['country', 'language', 'genre'].map(field => catalogFacet(field, track[field]).label)
+    .filter(Boolean).map(escape).join(' · ');
   const fallback = track.demo ? t('Demonstracioni instrumental za pregled plejera.') : t('Autor nije dodao belešku o nastanku pesme.');
   openDialog(`<div class="heading"><h2>${escape(track.title)}</h2>${closeButton()}</div>
     <p>${studioAuthor(track)}${metadata ? ' · ' + metadata : ''}</p><p>${escape(track.note || fallback)}</p>
@@ -638,7 +639,7 @@ function renderFollowing() {
         : `<span aria-hidden="true">${escape(Array.from(author.name.trim())[0]?.toLocaleUpperCase())}</span>`}</div>
       <div>${author.public ? `<a class="studio-author-link" href="${escape(authorUrl(author.id))}">${escape(author.name)}</a>`
         : `<strong>${escape(author.name)}</strong><p>${t('Profil trenutno nije javan.')}</p>`}
-      ${author.country ? `<p>${escape(t(author.country))}</p>` : ''}</div>
+      ${author.country ? `<p>${escape(catalogFacet('country', author.country).label)}</p>` : ''}</div>
       <div class="my-track-actions"><button type="button" data-unfollow="${escape(author.id)}"
         aria-label="${escape(t('Prestani da pratiš') + ' ' + author.name)}">${t('Prestani da pratiš')}</button></div>
     </li>`).join('')}</ul>`;
@@ -1416,7 +1417,12 @@ document.addEventListener('click',event=>{
   if(close!==undefined)dialog.close();
   if(tour!==undefined){
     const pool=tracks.filter(t=>!region||t.region===region);
-    const groups=Map.groupBy?Map.groupBy(pool,t=>t.country):pool.reduce((map,t)=>map.set(t.country,[...(map.get(t.country)||[]),t]),new Map());
+    const groups = new Map();
+    for (const track of pool) {
+      const {key} = catalogFacet('country', track.country);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(track);
+    }
     const countries=[...groups.values()];
     queue=[];
     playingPlaylist = false;

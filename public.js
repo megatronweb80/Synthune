@@ -109,12 +109,12 @@ async function loadMonthlyAward() {
   } catch {}
 }
 
-function trackCard(track, {caption = track.genre, featured = false, voting = true, showAward = true} = {}) {
+function trackCard(track, {caption = catalogFacet('genre', track.genre).label, featured = false, voting = true, showAward = true} = {}) {
   return `<article class="${featured ? 'release-cover' : 'release-row'}">
     <img src="${safe(artwork(track))}" width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
     <div>
       <h3><button class="track-link" data-track="${track.id}">${safe(track.title)}</button></h3>
-      <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
+      <p>${authorLink(track)}${track.country ? ' · ' + safe(catalogFacet('country', track.country).label) : ''}</p>
       <p class="track-genre">${safe(t(caption))}</p>
       ${showAward ? awardBadge(track) : ''}
       ${voting ? playlistAddButton(track) : ''}
@@ -133,7 +133,7 @@ function renderDiscovery() {
   const shelves = [
     ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
     ['latest','Novo na platformi Synthune','Još nema novih pesama.', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
-    ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => track.genre]
+    ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => catalogFacet('genre', track.genre).label]
   ];
   find('#discovery-shelves').innerHTML = shelves.map(([key,title,empty,tracks,caption]) =>
     `<section class="discovery-shelf"><h3>${safe(homeText('discovery',key,title))}</h3><div class="releases">${tracks.length ? tracks.slice(0, 2).map((track, index) => trackCard(track, {caption:caption(track), featured:index === 0, voting:false})).join('') : `<p>${safe(homeText('discovery',key+'Empty',empty))}</p>`}</div></section>`
@@ -250,30 +250,29 @@ async function submitReport(event) {
   finally { button.disabled = false; }
 }
 
-function normalize(text) {
-  return text.toLocaleLowerCase('sr-Latn').normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'dj');
-}
+const catalogControls = [[region, 'region'], [genre, 'genre'], [country, 'country'], [language, 'language']];
 
 function fillFilters() {
-  for (const [select, field] of [[region, 'region'], [genre, 'genre'], [country, 'country'], [language, 'language']]) {
+  for (const [select, field] of catalogControls) {
     const selection = select.value;
     select.length = 1;
-    const values = [...new Set(catalog.map(track => track[field]))].sort((a,b) => t(a).localeCompare(t(b),i18n.locale));
-    for (const value of values) select.add(new Option(t(value),value));
-    if (values.includes(selection)) select.value = selection;
+    const values = new Map();
+    for (const track of catalog) {
+      const {key, label} = catalogFacet(field, track[field]);
+      if (key && !values.has(key)) values.set(key, label);
+    }
+    const sorted = [...values].sort(([, a], [, b]) => a.localeCompare(b, i18n.locale));
+    for (const [key, label] of sorted) select.add(new Option(label, key));
+    if (values.has(selection)) select.value = selection;
   }
 }
 
 function renderCatalog() {
-  const terms = normalize(search.value.trim()).split(/\s+/);
-  visibleTracks = ranked(catalog.filter(track => {
-    const text = normalize([track.title, track.artist, track.country, t(track.country), track.language, t(track.language)].join(' '));
-    return terms.every(term => text.includes(term)) &&
-      (!region.value || track.region === region.value) &&
-      (!genre.value || track.genre === genre.value) &&
-      (!country.value || track.country === country.value) &&
-      (!language.value || track.language === language.value);
-  }), order.value);
+  const terms = catalogSearchTerms(search.value);
+  const activeFilters = catalogControls.filter(([select]) => select.value);
+  const matches = catalog.filter(track => trackMatchesCatalogSearch(track, terms) &&
+    activeFilters.every(([select, field]) => catalogFacet(field, track[field]).key === select.value));
+  visibleTracks = ranked(matches, order.value);
   const count = new Intl.NumberFormat(i18n.locale).format(visibleTracks.length);
   find('#catalog-count').textContent = visibleTracks.length === 1 ? homeText('catalog','one','1 rezultat')
     : visibleTracks.length ? homeText('catalog','many','{count} ' + t('rezultata')).replaceAll('{count}',count)
@@ -342,7 +341,8 @@ function step(direction) {
 
 // Each round contains each playable track once. Lower adjacent overlap wins ties after shuffling.
 function makeRadioRound(tracks, previous, failed) {
-  const keys = track => [track.artist, track.country, track.genre].map(value => normalize(value || ''));
+  const keys = track => [normalizeCatalogText(track.artist), catalogFacet('country', track.country).key,
+    catalogFacet('genre', track.genre).key];
   const pool = tracks.filter(track => !failed.has(track.id)).map(track => ({track, tags:keys(track)}));
   let previousId = previous?.id;
   let previousTags = previous ? keys(previous) : null;
@@ -481,8 +481,8 @@ function showTrack(track, writeHistory = true) {
     <div class="track-dialog-head"><h2 id="track-title">${safe(track.title)}</h2><button class="dialog-close" data-close-track aria-label="${t('Zatvori')}">✕</button></div>
     ${awardBadge(track)}
     <img class="detail-art" src="${safe(artwork(track))}" width="512" height="512" alt="">
-    <p>${authorLink(track)}${track.country ? ' · ' + safe(t(track.country)) : ''}</p>
-    <p>${safe(t(track.genre))} · ${safe(t(track.language))}${track.demo ? ' · ' + t('Demo instrumental') : ''}</p>${track.note ? '<p>'+safe(track.note)+'</p>' : ''}
+    <p>${authorLink(track)}${track.country ? ' · ' + safe(catalogFacet('country', track.country).label) : ''}</p>
+    <p>${safe(catalogFacet('genre', track.genre).label)} · ${safe(catalogFacet('language', track.language).label)}${track.demo ? ' · ' + t('Demo instrumental') : ''}</p>${track.note ? '<p>'+safe(track.note)+'</p>' : ''}
     <div class="actions"><button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>${voteSlot(track)}${playlistAddButton(track)}<button class="button" id="copy-track">${t('Kopiraj link')}</button><span id="copy-status" role="status"></span></div>
     <p data-listen-count="${track.id}" role="status">${listenCountLabel(track.id)}</p>
     ${reportControl(track)}`;
@@ -564,8 +564,9 @@ find('#mix').addEventListener('click', () => {
   stopRadio();
   const byCountry = new Map();
   for (const track of visibleTracks) {
-    if (!byCountry.has(track.country)) byCountry.set(track.country, []);
-    byCountry.get(track.country).push(track);
+    const {key} = catalogFacet('country', track.country);
+    if (!byCountry.has(key)) byCountry.set(key, []);
+    byCountry.get(key).push(track);
   }
   queue = [];
   const groups = [...byCountry.values()];
@@ -713,7 +714,7 @@ function renderAuthorProfile(profile) {
         : `<span aria-hidden="true">${safe(initials)}</span>`}</div>
       <div class="author-info">
         <h1>${safe(profile.name)}</h1>
-        ${profile.country ? `<p class="author-country">${safe(t(profile.country))}</p>` : ''}
+        ${profile.country ? `<p class="author-country">${safe(catalogFacet('country', profile.country).label)}</p>` : ''}
         ${profile.bio ? `<p class="author-bio">${safe(profile.bio)}</p>` : ''}
         <div class="author-share">${followControl()}<button class="button" id="copy-author" type="button">${t('Kopiraj link profila')}</button></div>
         <p class="author-action-status" id="author-follow-status" role="status"></p>

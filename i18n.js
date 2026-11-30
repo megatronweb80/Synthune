@@ -531,7 +531,7 @@ const i18n = (() => {
       });
     });
   }
-  return { text, error, googleAuthMessage, locale, setup };
+  return { text, error, googleAuthMessage, locale, setup, englishText: source => english.get(source) ?? source };
 })();
 const t = i18n.text;
 i18n.setup();
