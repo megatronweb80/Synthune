@@ -1,0 +1,13 @@
+.workspace-switch {
+  display:flex; align-items:center; width:max-content; max-width:100%; gap:3px; padding:4px;
+  border:1px solid #3a5c66; border-radius:13px; background:#0d1b23;
+}
+.workspace-switch[hidden],.workspace-switch [hidden] { display:none; }
+.workspace-switch a {
+  display:flex; align-items:center; justify-content:center; min-height:36px; padding:6px 11px;
+  border-radius:8px; color:#c6d8db; font-size:.84rem; font-weight:660; line-height:1.22;
+  text-decoration:none; text-align:center;
+}
+.workspace-switch a:hover { background:#192f39; color:#f7f7f0; }
+.workspace-switch a[aria-current=page] { background:#22434c; color:#a4eee1; }
+.workspace-switch a:focus-visible { outline:2px solid #95ecdb; outline-offset:2px; }

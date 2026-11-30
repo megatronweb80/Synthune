@@ -60,6 +60,8 @@ for (const locale of locales) {
   await writeFile(new URL(locale === 'sr' ? 'index.html' : 'index-en.html',output),versionAssets(html));
 }
 for (const file of files.filter(file => file.name.endsWith('.html') && file.name !== 'index.html')) {
-  await writeFile(new URL(file.name,output),versionAssets(await readFile(new URL(file.name,root),'utf8')));
+  const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));
+  await writeFile(new URL(file.name,output),html);
+  if (file.name === 'cms.html') await writeFile(new URL('administracija.html',output),html);
 }
 await writeFile(new URL('cms-release.json',output),JSON.stringify({release:entry.release,commit:process.env.COMMIT_REF || null}));

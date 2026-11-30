@@ -14,10 +14,20 @@ const accountMenu = (() => {
     </button>
     <div class="account-menu-panel" id="account-menu-panel" hidden>
       <span class="account-menu-label"></span>
-      <a href="studio.html">${t('Otvori dashboard')}</a>
-      <a href="studio.html?view=profile">${t('Moj profil')}</a>
-      <a href="studio.html?view=plans">${t('Paketi i naplata')}</a>
-      <a href="cms.html" data-cms-access hidden>CMS</a>
+      <div class="account-menu-group" role="group" aria-labelledby="account-author-heading">
+        <p class="account-menu-group-label" id="account-author-heading">${t('Autorski prostor')}</p>
+        <a href="studio.html">${t('Autorski dashboard')}</a>
+        <a href="studio.html?view=profile">${t('Moj profil')}</a>
+        <a href="studio.html?view=plans">${t('Paketi i naplata')}</a>
+      </div>
+      <div class="account-menu-group" role="group" aria-labelledby="account-moderation-heading" data-moderation-access hidden>
+        <p class="account-menu-group-label" id="account-moderation-heading">${t('Moderacija')}</p>
+        <a href="studio.html?view=moderation">${t('Otvori moderaciju')}</a>
+      </div>
+      <div class="account-menu-group" role="group" aria-labelledby="account-cms-heading" data-cms-access hidden>
+        <p class="account-menu-group-label" id="account-cms-heading">${t('Administracija sajta')}</p>
+        <a href="/administracija.html">${t('Otvori CMS')}</a>
+      </div>
       <button type="button" data-account-logout>${t('Odjavi se')}</button>
       <p class="account-menu-feedback" role="status"></p>
     </div>`;
@@ -35,6 +45,7 @@ const accountMenu = (() => {
   }
   function show(account) {
     user = account;
+    panel.querySelector('[data-moderation-access]').hidden = !user?.is_moderator;
     panel.querySelector('[data-cms-access]').hidden = !user?.cms_role;
     if (user) {
       const name = user.name || t('Moj nalog');

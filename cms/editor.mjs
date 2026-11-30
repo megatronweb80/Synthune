@@ -9,6 +9,7 @@ import {
 
 const $ = selector => document.querySelector(selector);
 const fields = $('#fields');
+const publishingFields = $('#publishing-fields');
 const state = $('#save-state');
 const notice = $('#cms-message');
 const frame = $('#preview-frame');
@@ -21,6 +22,7 @@ const extensions = [StarterKit.configure({
 })];
 const richEditors = new Map();
 let section = 'hero';
+let cmsView = 'content';
 let locale = 'sr';
 let displayWidth = 1120;
 let previewMode = 'ready';
@@ -53,15 +55,20 @@ function message(text, error = false) {
 function updateActions() {
   const latest = history[0];
   const sameRevision = latest?.revision === revision;
+  const changed = changedSections().length > 0;
   state.textContent = dirty ? 'Nesačuvane izmene'
     : sameRevision ? latest.verified_at ? 'Objavljeno' : 'Objava u toku'
-      : revision && changedSections().length ? `Nacrt · verzija ${revision}` : 'Objavljena verzija';
+      : revision && changed ? `Nacrt · verzija ${revision}` : 'Objavljena verzija';
   $('#save-draft').disabled = busy || !dirty;
-  $('#publish').disabled = busy || dirty || !revision || !changedSections().length ||
+  $('#publish').disabled = busy || dirty || !revision || !changed ||
     role !== 'publisher' || !publishEnabled || (sameRevision && Boolean(latest.commit_sha));
   $('#publish').title = role !== 'publisher' ? 'Za objavu je potrebna dozvola izdavača.'
     : !publishEnabled ? 'Objava čeka podešavanje GitHub App veze.' : '';
   fields.inert = busy;
+  publishingFields.inert = busy;
+  const summary = $('#admin-draft-state');
+  if (summary) summary.textContent = dirty ? 'Nesačuvane izmene'
+    : changed && revision ? `Sačuvana verzija ${revision}` : 'Nema izmena za objavu';
 }
 
 function change() {
@@ -245,7 +252,41 @@ function historyFields() {
     <p class="editor-note">${escape(format.format(new Date(row.created_at)))} · ${row.verified_at ? 'Objavljeno' : 'Commit poslat'}</p>
     ${row.commit_sha ? `<a href="https://github.com/megatronweb80/Synthune/commit/${row.commit_sha}" target="_blank" rel="noopener">Commit ${row.commit_sha.slice(0,7)}</a>` : ''}
     </div><button class="control" type="button" data-restore="${row.release}">Vrati u nacrt</button></li>`).join('');
-  return group('Verzije sadržaja',entries ? `<ul class="history-list">${entries}</ul>` : '<p class="editor-note">Još nema CMS objava.</p>');
+  return group('Istorija objava',entries ? `<ul class="history-list">${entries}</ul>` : '<p class="editor-note">Još nema CMS objava.</p>');
+}
+
+function renderPublishing() {
+  const latest = history[0];
+  const releaseStatus = !latest?.commit_sha ? 'Početna verzija'
+    : latest.verified_at ? 'Objavljeno na sajtu' : 'Objava u toku';
+  const cards = `<dl class="admin-summary">
+    <div><dt>Nacrt</dt><dd id="admin-draft-state"></dd></div>
+    <div><dt>GitHub veza</dt><dd>${publishEnabled ? 'Podešena' : 'Čeka povezivanje'}</dd></div>
+    <div><dt>Poslednja objava</dt><dd>${releaseStatus}</dd></div>
+  </dl>`;
+  const note = publishEnabled ? '' : '<p class="editor-note">Poveži GitHub App da bi dugme Objavi moglo da pošalje sačuvan nacrt na GitHub.</p>';
+  publishingFields.innerHTML = group('Status objave',cards + note) + historyFields();
+  updateActions();
+}
+
+function showCmsView(requested, updateUrl = false) {
+  const publishing = (requested === 'publishing' || requested === 'admin') && role === 'publisher';
+  cmsView = publishing ? 'publishing' : 'content';
+  $('#workspace').hidden = publishing;
+  $('#cms-publishing').hidden = !publishing;
+  document.querySelectorAll('[data-cms-view]').forEach(button => {
+    if (button.dataset.cmsView === cmsView) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  if (updateUrl) {
+    const url = new URL(location.href);
+    if (publishing) url.searchParams.set('view','publishing');
+    else url.searchParams.delete('view');
+    if (url.href !== location.href) window.history.pushState(null,'',url);
+  }
+  if (publishing) renderPublishing();
+  else renderEditor();
+  if (updateUrl) $(publishing ? '#cms-publishing-title' : '#section-title').focus({preventScroll:true});
 }
 
 function sectionFields(key) {
@@ -432,9 +473,12 @@ const save = asyncAction(async () => {
 });
 
 function updateRelease(latest) {
+  const previous = history[0];
   history = [latest,...history.filter(item=>item.release !== latest.release)];
   updateActions();
-  if (section === 'history') renderEditor();
+  if (previous?.release === latest.release && previous.verified_at === latest.verified_at && previous.commit_sha === latest.commit_sha) return;
+  if (cmsView === 'publishing') renderPublishing();
+  else if (section === 'history') renderEditor();
 }
 
 function pollDeploy(latest) {
@@ -472,7 +516,7 @@ const restore = asyncAction(async release => {
   const {draft:saved} = await post('/restore',{revision,release});
   setDraft(saved);
   section = 'hero';
-  renderEditor();
+  showCmsView('content',true);
   message('Prethodna verzija je vraćena u nacrt.');
 });
 
@@ -506,6 +550,10 @@ fields.addEventListener('change',event => {
 document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.cmsView) {
+    if (button.dataset.cmsView !== cmsView) showCmsView(button.dataset.cmsView,true);
+    return;
+  }
   if (button.dataset.section) {
     section = button.dataset.section;
     previewMode = 'ready';
@@ -616,6 +664,9 @@ addEventListener('beforeunload',event => {
   event.preventDefault();
   event.returnValue = true;
 });
+addEventListener('popstate',() => {
+  if (role) showCmsView(new URLSearchParams(location.search).get('view'));
+});
 new ResizeObserver(resizePreview).observe(stage);
 
 try {
@@ -624,9 +675,12 @@ try {
   published = normalizeHome(data.published);
   ({images,history,role,publishEnabled} = data);
   tracks = demo.slice();
-  $('#workspace').hidden = false;
+  $('#cms-workspace-switch').hidden = false;
+  $('#cms-areas').hidden = role !== 'publisher';
+  $('#editor-history').hidden = role === 'publisher';
   $('#cms-actions').hidden = false;
-  renderEditor();
+  updateActions();
+  showCmsView(new URLSearchParams(location.search).get('view'));
   pollDeploy(history[0]);
   message(role === 'publisher' && !publishEnabled ? 'Za objavu je potrebno povezati GitHub App. Čuvanje nacrta je dostupno.' : '');
   fetch('/api/tracks').then(response => response.ok && response.json()).then(catalog => {

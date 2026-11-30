@@ -4,24 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>CMS — Synthune</title>
+<title>Administracija sajta — Synthune</title>
 <link rel="icon" href="/synthune-icon.png" type="image/png">
 <link rel="stylesheet" href="/fonts/geist.css">
 <link rel="stylesheet" href="/cms.css">
+<link rel="stylesheet" href="/workspace-switch.css">
 </head>
 <body>
 <header class="cms-topbar">
   <div class="cms-brand">
     <img src="/synthune-icon.png" width="34" height="34" alt="">
-    <div><strong>Synthune</strong><span>CMS</span></div>
-    <a href="/studio.html">Dashboard</a>
+    <div><strong>Synthune</strong></div>
+    <a href="/">Nazad na sajt</a>
   </div>
+  <nav class="workspace-switch" id="cms-workspace-switch" aria-label="Radni prostori" hidden>
+    <a href="/studio.html">Studio</a>
+    <a href="/administracija.html" aria-current="page">Administracija sajta</a>
+  </nav>
   <div class="cms-top-actions" id="cms-actions" hidden>
     <span class="save-state" id="save-state"></span>
     <button class="control" type="button" id="save-draft">Sačuvaj izmene</button>
     <button class="control primary" type="button" id="publish">Objavi</button>
   </div>
 </header>
+<nav class="cms-areas" id="cms-areas" aria-label="Administracija sajta" hidden>
+  <button type="button" data-cms-view="content">Sadržaj sajta</button>
+  <button type="button" data-cms-view="publishing">Objave</button>
+</nav>
 <div class="cms-message" id="cms-message" role="status"><p>Učitavanje CMS-a…</p></div>
 <main class="cms-workspace" id="workspace" hidden>
   <nav class="cms-navigation" aria-label="Sekcije CMS-a">
@@ -39,7 +48,7 @@
     <button type="button" data-section="footer"><span aria-hidden="true">▤</span> Footer</button>
     <button type="button" data-section="player"><span aria-hidden="true">▷</span> Javni plejer</button>
     <button type="button" data-section="seo"><span aria-hidden="true">⌕</span> SEO</button>
-    <button type="button" data-section="history"><span aria-hidden="true">↶</span> Istorija objava</button>
+    <button type="button" data-section="history" id="editor-history"><span aria-hidden="true">↶</span> Istorija objava</button>
   </nav>
   <section class="cms-editor" aria-labelledby="section-title">
     <div class="editor-heading">
@@ -66,6 +75,12 @@
     </div>
     <div id="seo-preview" hidden></div>
   </aside>
+</main>
+<main class="cms-publishing" id="cms-publishing" aria-labelledby="cms-publishing-title" hidden>
+  <div class="editor-heading">
+    <h1 id="cms-publishing-title" tabindex="-1">Objave sajta</h1>
+  </div>
+  <div id="publishing-fields"></div>
 </main>
 <dialog id="media-dialog" aria-labelledby="media-title">
   <header class="dialog-heading"><h2 id="media-title">Biblioteka slika</h2><button type="button" class="control" data-close-dialog>Zatvori</button></header>

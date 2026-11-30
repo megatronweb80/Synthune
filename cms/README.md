@@ -6,7 +6,7 @@
 2. In the Netlify production Functions environment, set `SYNTHUNE_CMS_PUBLISHERS` to the authorized Synthune user ID or a comma-separated list of IDs. The optional `SYNTHUNE_CMS_EDITORS` grants draft and media access. IDs come from `users.id`, or from `/api/session` for an already signed-in account. Studio moderation does not grant CMS access.
 3. Create a GitHub App with repository **Contents: Read and write** and install it only on `megatronweb80/Synthune`. Configure `SYNTHUNE_CMS_GITHUB_APP_ID`, `SYNTHUNE_CMS_GITHUB_INSTALLATION_ID` and `SYNTHUNE_CMS_GITHUB_PRIVATE_KEY` as production Functions variables. Keep the private key in Netlify. Drafting works before this integration is configured.
 4. Netlify builds production from `main`. The CMS checks `https://synthune.netlify.app/cms-release.json` to verify that the committed release is public. Set `SYNTHUNE_CMS_LIVE_URL` in production if the public origin changes.
-5. Deploy, sign in to Synthune and open **CMS** from the avatar menu.
+5. Deploy, sign in to Synthune and open **Site administration → Open CMS** from the avatar menu. The entry point is `/administracija.html`.
 
 ## Publishing
 

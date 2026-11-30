@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="playlists.css">
 <link rel="stylesheet" href="account-menu.css">
+<link rel="stylesheet" href="workspace-switch.css">
 </head>
 <body>
 <div class="layout">
@@ -37,6 +38,10 @@
   </aside>
   <main class="main">
     <header class="studio-top">
+      <nav class="workspace-switch" id="studio-workspace-switch" aria-label="Radni prostori" hidden>
+        <a href="/studio.html" aria-current="page">Studio</a>
+        <a href="/administracija.html" data-site-administration hidden>Administracija sajta</a>
+      </nav>
       <div class="search-wrap"><input class="search" id="search" type="search" aria-label="Pretraži katalog" placeholder="Pretraži pesme, autore, žanrove…"></div>
       <div class="studio-account-actions">
         <button class="primary" id="upload">＋ Nova pesma</button>

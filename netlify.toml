@@ -28,6 +28,12 @@
     X-Robots-Tag = "noindex"
 
 [[headers]]
+  for = "/administracija*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
   for = "/cms-release.json"
   [headers.values]
     Cache-Control = "no-store"

@@ -1424,10 +1424,13 @@ async function initializeStudio() {
       location.replace('pristup.html?mode=login');
       return;
     }
+    $('#studio-workspace-switch').hidden = false;
+    $('[data-site-administration]').hidden = !user.cms_role;
     $('[data-page="moderation"]').hidden = !user.is_moderator;
     const params = new URLSearchParams(location.search);
     const view = params.get('view');
     if (view === 'profile' || view === 'mine' || view === 'plans') page = view;
+    if (view === 'moderation' && user.is_moderator) page = 'moderation';
     if (params.has('google')) {
       page = 'profile';
       notify(i18n.googleAuthMessage(params.get('google')));
@@ -1435,6 +1438,7 @@ async function initializeStudio() {
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
     }
     if (page === 'profile') loadProfile();
+    if (page === 'moderation') loadModeration();
     fetch('/api/auth/google/status?link=1').then(response => response.json()).then(({linked}) => {
       if (typeof linked !== 'boolean') return;
       googleAccountLinked = linked;
@@ -1444,7 +1448,7 @@ async function initializeStudio() {
     setInterval(() => { if (!document.hidden) loadNotifications(); }, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNotifications(); });
     if (page === 'plans') render();
-    try { await refreshTracks(); } catch (error) { if (page !== 'plans') throw error; }
+    try { await refreshTracks(); } catch (error) { if (page !== 'plans' && page !== 'moderation') throw error; }
     setTrack(tracks[0]);
     render();
   } catch {
