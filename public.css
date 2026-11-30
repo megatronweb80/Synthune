@@ -181,8 +181,8 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist, system-ui, sans-serif; letter-
 .track-link:hover { text-decoration:underline; text-underline-offset:3px; }
 .releases .track-genre { color:var(--soft-cyan); }
 .steps { margin:0; padding:0; list-style:none; }
-.steps li { position:relative; padding:12px 8px 14px 46px; border-bottom:1px solid var(--rule); }
-.steps .step-number { position:absolute; left:2px; top:13px; width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:#203a46; color:#b9efea; }
+.steps li { --step-inset:16px; --step-number-size:28px; position:relative; padding:var(--step-inset); padding-inline-start:calc(var(--step-inset) + var(--step-number-size) + 12px); border-bottom:1px solid var(--rule); }
+.steps .step-number { position:absolute; inset-inline-start:var(--step-inset); top:var(--step-inset); width:var(--step-number-size); height:var(--step-number-size); display:grid; place-items:center; border-radius:8px; background:#203a46; color:#b9efea; }
 .steps span:not(.step-number) { display:block; margin-top:4px; color:var(--muted); }
 .charts-info { padding-block:42px; background:#0d1b25; border-block:1px solid var(--rule); }
 .chart-periods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
