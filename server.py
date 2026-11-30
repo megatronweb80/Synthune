@@ -376,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if path == '/':
             path = '/index.html'
-        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists|account-menu)\.css|(?:public|app|catalog|i18n|playback-motion|playlists|account-menu)\.js|(?:cover-[0-5]|hero-listeners)\.jpg|demo-[0-5]\.wav|(?:synthune-icon|google-signin)\.png|fonts/(?:geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
+        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists|account-menu|form-layout)\.css|(?:public|app|catalog|i18n|playback-motion|playlists|account-menu)\.js|(?:cover-[0-5]|hero-listeners)\.jpg|demo-[0-5]\.wav|(?:synthune-icon|google-signin)\.png|fonts/(?:geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
         if valid_asset:
             file = ROOT / path[1:]
             if file.is_file():

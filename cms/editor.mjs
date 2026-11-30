@@ -157,10 +157,10 @@ function imageField(path, title) {
 function colorField(path, label, fallback) {
   const current = read(path) || fallback;
   const color = /^#[0-9a-f]{6}$/i.test(current) ? current : fallback;
-  return `<label class="field">${label}<span class="color-pair">
+  return `<div class="field"><span>${label}</span><span class="color-pair">
     <input type="color" data-color="${path}" value="${color}" aria-label="${label} · paleta">
-    <input data-path="${path}" maxlength="7" value="${escape(read(path))}" placeholder="${fallback}">
-    </span></label>`;
+    <input data-path="${path}" maxlength="7" value="${escape(read(path))}" placeholder="${fallback}" aria-label="${label} · HEX">
+    </span></div>`;
 }
 
 function buttonFields(path,title) {

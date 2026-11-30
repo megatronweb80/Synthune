@@ -289,7 +289,7 @@ dialog .check input { width:auto; }
 .profile-initial { display:grid; place-items:center; color:var(--accent); background:#23434a; font-size:2rem; font-weight:650; }
 .profile-links { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-top:5px; font-size:.79rem; }
 .profile-links button { padding:5px 8px; }
-#profile-form > label { display:grid; gap:6px; font-size:.86rem; }
+#profile-form label { display:grid; gap:6px; font-size:.86rem; }
 #profile-form { display:grid; gap:12px; }
 #profile-form input:not([type="checkbox"]),#profile-form textarea { min-width:0; width:100%; padding:9px 10px; border:1px solid #45636a; border-radius:8px; background:var(--bg); color:var(--ink); }
 #profile-form .check { display:flex; align-items:center; }
@@ -309,7 +309,7 @@ dialog .check input { width:auto; }
 .following-avatar { display:grid; aspect-ratio:1; place-items:center; border-radius:6px; overflow:hidden; background:#23434a; color:var(--accent); font-weight:650; }
 .following-avatar img { width:100%; height:100%; object-fit:cover; }
 @media (max-width:510px) { .notification-card { grid-template-columns:minmax(0,1fr); } }
-.history-controls { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:10px; margin-bottom:14px; }
+.history-controls { --field-row-columns:minmax(0,1.5fr) minmax(0,1fr); margin-bottom:14px; }
 .history-controls label { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:.79rem; }
 .history-controls input,.history-controls select { width:100%; min-height:40px; padding:8px 10px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; }
 .review-history { display:grid; gap:8px; list-style:none; margin:0; padding:0; }
@@ -323,6 +323,6 @@ dialog .check input { width:auto; }
 .history-decision:is([data-decision="reject"],[data-decision="hide"]) { color:#ffb9a7; background:#452c2d; }
 .history-reason { grid-column:1/-1; border-top:1px solid var(--line); padding-top:8px; white-space:pre-wrap; }
 @media (max-width:510px) {
-  .history-controls,.history-entry { grid-template-columns:minmax(0,1fr); }
+  .history-entry { grid-template-columns:minmax(0,1fr); }
   .history-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 }

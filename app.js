@@ -549,9 +549,11 @@ function renderProfileEditor() {
           <button type="button" data-copy-profile>${t('Kopiraj link profila')}</button></div>` : ''}</div>
       </header>
       <form id="profile-form">
-        <label>${t('Zemlja autora')}<input name="country" value="${escape(profile.country)}" maxlength="60" autocomplete="country-name"></label>
+        <div class="field-row">
+          <label>${t('Zemlja autora')}<input name="country" value="${escape(profile.country)}" maxlength="60" autocomplete="country-name"></label>
+          <label>${t('Profilna slika')}<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        </div>
         <label>${t('Opis profila')}<textarea name="bio" maxlength="400" rows="4">${escape(profile.bio)}</textarea></label>
-        <label>${t('Profilna slika')}<input name="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
         ${profile.avatar ? `<label class="check"><input name="remove_avatar" type="checkbox">${t('Ukloni profilnu sliku')}</label>` : ''}
         <p>${t('JPG, PNG ili WebP, do 5 MB. Podaci koje sačuvaš na profilu biće javni.')}</p>
         <button class="primary" type="submit">${t('Sačuvaj profil')}</button>
@@ -1027,16 +1029,21 @@ function openTrackEditor(track) {
       ${editable ? `
       <p class="notice">${t('Audio može imati do 256 MB, a omot do 32 MB.')}</p>
       <label>${t('Naslov')}<input name="title" required maxlength="80" value="${field('title')}"></label>
-      <label>${t('Zemlja autora')}<input name="country" maxlength="60" value="${field('country')}"></label>
-      <label>${t('Region')}<select name="region"><option value="">${t('Izaberi region')}</option>
-        ${regions.map(region => `<option value="${region}" ${track?.region === region ? 'selected' : ''}>${t(region)}</option>`).join('')}</select></label>
-      <label>${t('Jezik pesme')}<input name="language" placeholder="${t('Na primer, srpski ili instrumental')}" maxlength="40" value="${field('language')}"></label>
-      <label>${t('Žanr')}<input name="genre" maxlength="40" value="${field('genre')}"></label>
-      ${canReplaceAudio ? `<label>${t('Audio fajl')}<input name="file" type="file" accept="audio/*" ${track ? '' : 'required'}></label>` : ''}
+      <div class="field-row">
+        <label>${t('Zemlja autora')}<input name="country" maxlength="60" value="${field('country')}"></label>
+        <label>${t('Region')}<select name="region"><option value="">${t('Izaberi region')}</option>
+          ${regions.map(region => `<option value="${region}" ${track?.region === region ? 'selected' : ''}>${t(region)}</option>`).join('')}</select></label>
+      </div>
+      <div class="field-row">
+        <label>${t('Jezik pesme')}<input name="language" placeholder="${t('Na primer, srpski ili instrumental')}" maxlength="40" value="${field('language')}"></label>
+        <label>${t('Žanr')}<input name="genre" maxlength="40" value="${field('genre')}"></label>
+      </div>
+      ${canReplaceAudio ? `<div class="field-row"><label>${t('Audio fajl')}<input name="file" type="file" accept="audio/*" ${track ? '' : 'required'}></label>
+        <label>${t('Omot')}<input name="image" type="file" accept="image/*"></label></div>`
+        : `<label>${t('Omot')}<input name="image" type="file" accept="image/*"></label>`}
       ` : ''}
       <audio id="track-preview" controls ${track ? `src="${escape(track.src)}"` : 'hidden'} preload="metadata" aria-label="${t('Preslušaj pesmu')}"></audio>
       ${editable ? `
-      <label>${t('Omot')}<input name="image" type="file" accept="image/*"></label>
       <label>${t('Kako je pesma nastala')}<textarea name="note" maxlength="500">${field('note')}</textarea></label>
       <label class="check"><input type="checkbox" name="rights"> ${t('Potvrđujem da je pesma nastala uz pomoć AI, da imam dozvolu za audio, omot i glasove i da prihvatam pravila zajednice.')}</label>`
       : track?.status === 'published' ? `<p class="notice">${t('Za izmenu objavljenih podataka prvo povuci pesmu i pošalji je ponovo na pregled.')}</p>` : ''}
@@ -1159,7 +1166,7 @@ function renderModeration() {
   } else if (moderationView === 'history') {
     const decisions = {'':'Sve odluke', approve:'Odobrene', changes:'Vraćene na doradu', reject:'Odbijene',
       hide:'Sakrivene', restore:'Vraćene u katalog', dismiss:'Zatvorene prijave'};
-    contents = `<div class="history-controls">
+    contents = `<div class="history-controls field-row">
       <label>${t('Pretraži istoriju')}<input type="search" id="history-query" value="${escape(historyQuery)}"
         placeholder="${t('Naziv pesme ili autor')}"></label>
       <label>${t('Odluka')}<select id="history-decision">${Object.entries(decisions).map(([key,label]) =>
