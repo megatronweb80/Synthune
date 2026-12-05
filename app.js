@@ -394,6 +394,12 @@ function updateQuotaDisplay() {
     element.textContent = quotaLabel();
     element.hidden = !authorQuota;
   }
+  const newForm = $('#uploadForm[data-new]');
+  if (newForm) {
+    const full = authorQuota && authorQuota.tracks >= authorQuota.trackLimit;
+    newForm.hidden = Boolean(full);
+    $('#track-limit-message').hidden = !full;
+  }
   const remove = $('#uploadForm [value="delete"]');
   if (remove && authorQuota) remove.hidden = false;
 }
@@ -1026,7 +1032,8 @@ function openTrackEditor(track) {
     ${editable ? `<section class="upload-guidelines"><h3>${t('Smernice pre slanja')}</h3>
       <ul>${guidelines.map(line => `<li>${t(line)}</li>`).join('')}</ul>
       <a href="index.html#pravila" target="_blank" rel="noopener">${t('Pravila zajednice')}</a></section>` : ''}
-    <form id="uploadForm">
+    ${track ? '' : `<p class="notice" id="track-limit-message" role="status" hidden>${t('Sva mesta za pesme su zauzeta. Možeš da doradiš postojeću pesmu ili da ukloniš jednu i oslobodiš mesto za novu.')}</p>`}
+    <form id="uploadForm" ${track ? '' : 'data-new'}>
       ${editable ? `
       <p class="notice">${t('Audio može imati do 256 MB, a omot do 32 MB.')}</p>
       <label>${t('Naslov')}<input name="title" required maxlength="80" value="${field('title')}"></label>
@@ -1037,8 +1044,11 @@ function openTrackEditor(track) {
       </div>
       <div class="field-row">
         <label>${t('Jezik pesme')}<input name="language" placeholder="${t('Na primer, srpski ili instrumental')}" maxlength="40" value="${field('language')}"></label>
-        <label>${t('Žanr')}<input name="genre" maxlength="40" value="${field('genre')}"></label>
+        <label>${t('Žanr')}<input name="genre" list="genre-options" autocomplete="off" maxlength="40" value="${field('genre')}"></label>
       </div>
+      <datalist id="genre-options"></datalist>
+      <label class="check"><input type="checkbox" id="suggest-genre"> ${t('Predloži žanr')}</label>
+      <p id="genre-hint" class="notice" hidden>${t('Moderator pregleda predloženi žanr zajedno sa pesmom.')}</p>
       ${canReplaceAudio ? `<div class="field-row"><label>${t('Audio fajl')}<input name="file" type="file" accept="audio/*" ${track ? '' : 'required'}></label>
         <label>${t('Omot')}<input name="image" type="file" accept="image/*"></label></div>`
         : `<label>${t('Omot')}<input name="image" type="file" accept="image/*"></label>`}
@@ -1059,6 +1069,31 @@ function openTrackEditor(track) {
       <span role="status" id="formStatus"></span>
     </form>`);
   const form = $('#uploadForm');
+  const availableGenres = new Map();
+  if (editable) {
+    const input = form.elements.genre;
+    const suggest = form.querySelector('#suggest-genre');
+    const options = form.querySelector('#genre-options');
+    for (const value of [...genreNames.map(([name]) => name), ...tracks.map(item => item.genre)]) {
+      const facet = catalogFacet('genre', value);
+      if (facet.key && !availableGenres.has(facet.key)) availableGenres.set(facet.key, facet.label);
+    }
+    for (const label of [...availableGenres.values()].sort((a,b) => a.localeCompare(b,i18n.locale))) {
+      options.append(new Option(label, label));
+    }
+    const original = catalogFacet('genre', track?.genre);
+    input.value = availableGenres.get(original.key) ?? original.label;
+    suggest.checked = Boolean(original.key && !availableGenres.has(original.key));
+    const updateGenreMode = () => {
+      if (suggest.checked) input.removeAttribute('list');
+      else input.setAttribute('list', options.id);
+      form.querySelector('#genre-hint').hidden = !suggest.checked;
+      input.setCustomValidity('');
+    };
+    updateGenreMode();
+    suggest.onchange = () => { updateGenreMode(); input.focus(); };
+    input.oninput = () => input.setCustomValidity('');
+  }
   refreshTrackQuota();
   const preview = $('#track-preview');
   preview.addEventListener('play', () => audio.pause());
@@ -1072,7 +1107,7 @@ function openTrackEditor(track) {
   form.onsubmit = async event => {
     event.preventDefault();
     const action = event.submitter?.value || (editable ? track ? 'edit' : 'draft' : '');
-    if (!action) return;
+    if (!action || form.hidden) return;
     if (action === 'delete') {
       if (!confirm(t('Trajno ukloni pesmu, audio, omot i njenu statistiku?'))) return;
       event.submitter.disabled = true;
@@ -1090,6 +1125,16 @@ function openTrackEditor(track) {
       return;
     }
     const data = new FormData(form);
+    if (editable) {
+      const raw = form.elements.genre.value.trim();
+      const facet = catalogFacet('genre', raw);
+      if (raw && !availableGenres.has(facet.key) && !form.querySelector('#suggest-genre').checked) {
+        form.elements.genre.setCustomValidity(t('Izaberi žanr sa liste ili označi „Predloži žanr“.'));
+        form.elements.genre.reportValidity();
+        return;
+      }
+      data.set('genre', catalogFacetAliases('genre').get(normalizeCatalogText(raw))?.key ?? availableGenres.get(facet.key) ?? raw);
+    }
     data.set('action', action);
     if (requestId) data.set('requestId', requestId);
     for (const name of ['file','image']) if (!data.get(name)?.size) data.delete(name);
@@ -1210,7 +1255,7 @@ async function loadModeration() {
 }
 
 function openTrackReview(track) {
-  const metadata = [track.artist, t(track.country), t(track.language), t(track.genre)].filter(Boolean).join(' · ');
+  const metadata = [track.artist, t(track.country), t(track.language), catalogFacet('genre', track.genre).label].filter(Boolean).join(' · ');
   const reports = track.reports.filter(report => !report.resolved);
   openDialog(`<div class="heading"><h2>${escape(track.title)}</h2>${closeButton()}</div>
     <p>${escape(metadata)}</p>

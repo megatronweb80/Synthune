@@ -270,6 +270,13 @@ function fillFilters() {
 function renderCatalog() {
   const terms = catalogSearchTerms(search.value);
   const activeFilters = catalogControls.filter(([select]) => select.value);
+  const chips = activeFilters.map(([select]) => [select.id, select.selectedOptions[0].textContent]);
+  if (terms.length) chips.unshift([search.id, search.value.trim()]);
+  const bar = find('#active-filters');
+  bar.hidden = !chips.length;
+  bar.innerHTML = chips.length ? chips.map(([id,label]) =>
+    `<button type="button" data-clear-filter="${id}" aria-label="${safe(t('Ukloni filter') + ' ' + label)}">${safe(label)} <span aria-hidden="true">×</span></button>`
+  ).join('') + `<button type="button" data-clear-filter="all">${t('Obriši sve')}</button>` : '';
   const matches = catalog.filter(track => trackMatchesCatalogSearch(track, terms) &&
     activeFilters.every(([select, field]) => catalogFacet(field, track[field]).key === select.value));
   visibleTracks = ranked(matches, order.value);
@@ -557,6 +564,16 @@ dialog.addEventListener('close', () => {
   const url = new URL(location.href);
   url.searchParams.delete('pesma');
   history.replaceState(null, '', url);
+});
+find('#active-filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-clear-filter]');
+  if (!button) return;
+  const id = button.dataset.clearFilter;
+  for (const control of [search, ...catalogControls.map(([select]) => select)]) {
+    if (id === 'all' || control.id === id) control.value = '';
+  }
+  renderCatalog();
+  (find('#active-filters button') || (id === 'all' ? search : document.getElementById(id))).focus();
 });
 search.addEventListener('input', renderCatalog);
 for (const control of [region, genre, country, language, order]) control.addEventListener('change', renderCatalog);

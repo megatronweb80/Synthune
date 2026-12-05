@@ -144,6 +144,7 @@ dialog { width:min(510px,calc(100% - 28px)); padding:22px; color:var(--ink); bac
 dialog::backdrop { background:#061017cb; backdrop-filter:blur(4px); }
 dialog p { margin-block:10px; }
 dialog form { display:grid; gap:12px; }
+dialog form[hidden] { display:none; }
 dialog label { display:grid; gap:5px; font-size:.88rem; }
 dialog label :is(input,textarea,select) { width:100%; background:#10212a; color:var(--ink); border:1px solid #43616a; border-radius:8px; padding:8px; }
 dialog label.check { display:flex; gap:7px; align-items:center; }

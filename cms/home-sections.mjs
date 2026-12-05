@@ -82,7 +82,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
             ${filter('region','allRegions')}${filter('genre','allGenres')}${filter('country','allCountries')}${filter('language','allLanguages')}
             <label>${t('order')}<select id="catalog-order">${option('released',t('newest'))}${option('weekly',t('weekly'))}${option('total',t('total'))}</select></label>
             <button class="button cms-colored" ${colors(value.colors)} type="button" id="mix" ${preview==='empty'?'disabled':''}>▶ &nbsp; ${t('mix')}</button>
-          </div><div class="catalog-results"><p class="result-count" id="catalog-count" role="status">${count}</p>
+          </div><div class="catalog-results"><div id="active-filters" hidden></div><p class="result-count" id="catalog-count" role="status">${count}</p>
           <div class="releases" id="release-list">${list}</div></div></div>
           <p id="audio-status" role="status">${preview==='unavailable'?t('unavailable'):''}</p><audio id="sample" preload="none"></audio>
         </div></section>`;

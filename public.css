@@ -361,6 +361,9 @@ h2 { font: 630 clamp(27px,3.55vw,40px)/1.1 Geist, system-ui, sans-serif; letter-
 .catalog-controls label:first-child { grid-column:auto; }
 .catalog-controls .button { justify-self:stretch; margin-top:3px; }
 .catalog-results { min-width:0; }
+#active-filters:not([hidden]) { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+#active-filters button { max-width:100%; overflow-wrap:anywhere; min-height:44px; padding:6px 12px; border:1px solid #476c71; border-radius:20px; background:#18343e; color:var(--accent); font:inherit; cursor:pointer; }
+#active-filters [data-clear-filter="all"] { background:transparent; border-color:transparent; text-decoration:underline; }
 .catalog-results .result-count { margin:2px 0 10px; }
 .catalog-results .releases { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
 .authors { grid-template-columns:minmax(0,1fr); padding-block:54px; gap:22px; }

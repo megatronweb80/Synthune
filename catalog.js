@@ -13,6 +13,17 @@ const trackUrl = id => 'index.html?pesma=' + encodeURIComponent(id);
 
 const catalogFields = ['region', 'genre', 'country', 'language'];
 const catalogRegions = ['Evropa', 'Azija', 'Afrika', 'Severna Amerika', 'Južna Amerika', 'Okeanija', 'Antarktik'];
+// English label, Serbian label (if different), then accepted spellings.
+const genreNames = [
+  ['Pop'], ['Rock','Rok'], ['Hip-Hop','Hip-Hop','Hip Hop','Hiphop','Hip‐Hop','Hip‑Hop'],
+  ['Rap','Rep'], ['R&B','R&B','RnB','Rhythm and Blues'], ['Electronic','Elektronika'],
+  ['Drum & Bass','Drum & Bass','Drum and Bass','Drum n Bass','DnB'],
+  ['Ambient'], ['Synthwave'], ['City pop'], ['Afrobeats'], ['Downtempo'],
+  ['House'], ['Techno','Tehno'], ['Trance'], ['Disco','Disko'], ['Trap','Trep'],
+  ['Folk'], ['Jazz','Džez'], ['Classical','Klasična muzika'], ['Metal'], ['Punk','Pank'],
+  ['Soul'], ['Funk','Fank'], ['Country','Kantri'], ['Reggae','Rege'], ['Blues','Bluz'],
+  ['Indie'], ['K-pop','K-pop','Kpop'], ['Reggaeton'], ['Afrobeat']
+];
 const catalogLocaleAliases = ['en', 'sr-Latn', 'sr-Cyrl'];
 const catalogAliases = new Map();
 const catalogMetadata = new Map(catalogFields.map(field => [field, new Map()]));
@@ -41,8 +52,13 @@ function catalogFacetAliases(field) {
         }
       }
     }
+  } else if (field === 'genre') {
+    for (const [english, serbian = english, ...variants] of genreNames) {
+      const entry = {key:english, labels:[english, serbian], variants};
+      for (const name of [...entry.labels, ...variants]) aliases.set(normalizeCatalogText(name), entry);
+    }
   } else {
-    const names = field === 'region' ? catalogRegions : ['Elektronika'];
+    const names = catalogRegions;
     for (const name of names) {
       const english = i18n.englishText(name);
       const entry = {key:normalizeCatalogText(name), labels:[english, name]};
@@ -64,7 +80,7 @@ function catalogFacet(field, value) {
   const facet = {
     key: entry ? 'known:' + entry.key : normalized && 'name:' + normalized,
     label: entry ? label.charAt(0).toLocaleUpperCase(i18n.locale) + label.slice(1) : label,
-    terms: normalizeCatalogText([raw, ...(entry?.labels ?? [])].join(' '))
+    terms: normalizeCatalogText([raw, ...(entry?.labels ?? []), ...(entry?.variants ?? [])].join(' '))
   };
   cache.set(raw, facet);
   return facet;
