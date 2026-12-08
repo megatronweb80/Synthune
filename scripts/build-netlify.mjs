@@ -8,7 +8,7 @@ import {renderHeader,renderHomeCopy,renderPublicSection} from '../cms/home-secti
 
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
-const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|demo-[0-5]\.wav|hero-listeners(?:-ember|-mono|-daylight)?\.jpg|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png)$/;
+const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|demo-[0-5]\.wav|hero-listeners(?:-ember|-mono|-daylight(?:-640|-1024)?)?\.jpg|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png)$/;
 const entry = JSON.parse(await readFile(new URL('site-content/home.json',root),'utf8'));
 const content = normalizeHome(entry.document,true);
 const origin = process.env.URL || 'https://synthune.netlify.app';
@@ -47,9 +47,9 @@ await Promise.all(usedImages(content).map(file =>
   cp(new URL('site-content/media/' + file,root),new URL('cms-media/' + file,output))));
 
 const home = await readFile(new URL('index.html',root),'utf8');
+const trackTemplates = {};
 for (const locale of locales) {
   let html = home.replace('<html lang="sr-Latn">',`<html lang="${languageTag(locale)}" data-cms-locale="${locale}">`);
-  html = section(html,'seo',renderSeo(content.seo,locale,origin));
   html = section(html,'header',renderHeader(content.header,locale));
   html = section(html,'hero',renderHero(content.hero,locale));
   for (const key of ['radio','discovery','award','catalog','authors','plans','charts','player']) {
@@ -58,8 +58,18 @@ for (const locale of locales) {
   html = section(html,'faq',renderFaq(content.faq,locale));
   html = section(html,'footer',renderFooter(content.footer,locale));
   html = section(html,'home-copy',renderHomeCopy(content,locale));
-  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),versionAssets(html));
+  const homePage = section(html,'seo',renderSeo(content.seo,locale,origin));
+  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),versionAssets(homePage));
+  const trackPage = section(html,'seo','<!-- track:head -->')
+    .replace('<html ', '<html class="track-view" ')
+    .replace('id="public-track-page" hidden', 'id="public-track-page"')
+    .replace(/<figure class="feature">[\s\S]*?<\/figure>/, '')
+    .replace(/\b(src|href)="(?=(?:[a-z0-9-]+\/)*[a-z][a-z0-9-]*\.[a-z])/g, '$1="/');
+  trackTemplates[locale] = versionAssets(trackPage);
 }
+const generated = new URL('.build/', root);
+await mkdir(generated, {recursive:true});
+await writeFile(new URL('track-templates.json', generated), JSON.stringify(trackTemplates));
 for (const file of files.filter(file => file.name.endsWith('.html') && file.name !== 'index.html')) {
   const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));
   await writeFile(new URL(file.name,output),html);

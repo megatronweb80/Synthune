@@ -376,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if path == '/':
             path = '/index.html'
-        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists|account-menu|form-layout|workspace-switch|experience)\.css|(?:public|app|catalog|i18n|i18n-translations|playback-motion|playlists|account-menu)\.js|(?:cover-[0-5]|hero-listeners(?:-ember|-mono|-daylight)?)\.jpg|demo-[0-5]\.wav|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png|fonts/(?:typography\.css|(?:chivo|barlow-semi-[4567]00)-latin(?:-ext)?\.woff2|geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
+        valid_asset = re.fullmatch(r'/(?:index\.html|studio\.html|pristup\.html|(?:design|public|motion|playlists|account-menu|form-layout|workspace-switch|experience)\.css|(?:public|app|catalog|demo-tracks|i18n|i18n-translations|playback-motion|playlists|account-menu)\.js|(?:cover-[0-5]|hero-listeners(?:-ember|-mono|-daylight(?:-640|-1024)?)?)\.jpg|demo-[0-5]\.wav|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png|fonts/(?:typography\.css|(?:chivo|barlow-semi-[4567]00)-latin(?:-ext)?\.woff2|geist(?:-(?:latin(?:-ext)?|cyrillic)\.woff2|\.css|-OFL\.txt)))', path)
         if valid_asset:
             file = ROOT / path[1:]
             if file.is_file():

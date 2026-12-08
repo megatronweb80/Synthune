@@ -42,7 +42,7 @@ async function openPlaylistPicker(track, onSaved) {
     status.textContent = '';
     if (response.status === 401) {
       const link = picker.querySelector('.playlist-signin');
-      link.href = 'pristup.html?' + new URLSearchParams({mode:'login',returnTrack:track.id});
+      link.href = '/pristup.html?' + new URLSearchParams({mode:'login',returnTrack:track.id});
       link.hidden = false;
       return;
     }

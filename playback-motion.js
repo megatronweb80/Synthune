@@ -42,7 +42,7 @@ let listenCounts = {};
 
 async function loadListenCounts() {
   try {
-    const response = await fetch('/api/listens');
+    const response = await fetch('/api/listens', {signal:AbortSignal.timeout?.(6000)});
     if (response.ok) Object.assign(listenCounts, await response.json());
   } catch {}
 }

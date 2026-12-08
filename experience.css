@@ -677,7 +677,18 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
 .homepage .topbar :is(nav a,.entry > a,.guest-account > a:not(.button)):hover { color: #fff; }
 .homepage .topbar a[aria-current="location"] { border-block-end: 2px solid #aac0ff; color: #fff; }
 .homepage .topbar :focus-visible { outline-color: #bed0ff; }
-.homepage .topbar .language-picker { background: transparent; color: #f8faff; border-color: #6477a6; color-scheme: dark; }
+.homepage .topbar .language-picker {
+  appearance: none;
+  padding-inline: 12px 34px;
+  background: linear-gradient(45deg, transparent 50%, #c9d6ff 50%) right 17px center / 5px 5px no-repeat,
+              linear-gradient(135deg, #c9d6ff 50%, transparent 50%) right 12px center / 5px 5px no-repeat;
+  color: #f8faff;
+  border-color: #6477a6;
+  color-scheme: dark;
+}
+@media (forced-colors: active) {
+  .homepage .topbar .language-picker { appearance: auto; background: Canvas; padding-inline-end: 12px; }
+}
 .homepage .topbar .account-menu-trigger { background: #27396e; color: #f8faff; border-color: #6477a6; }
 .homepage .topbar .account-menu-panel { color: var(--theme-text); }
 .home-menu-toggle { display: none; }
@@ -688,6 +699,94 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
   background: linear-gradient(#adc2ff,#adc2ff) left center/3px 6px no-repeat,
     linear-gradient(#adc2ff,#adc2ff) center/3px 13px no-repeat,
     linear-gradient(#adc2ff,#adc2ff) right center/3px 9px no-repeat;
+}
+
+.homepage .shelf-metric { margin: -5px 0 12px; color: var(--muted); font-size: .9rem; }
+.homepage .shelf-empty { grid-column: 1 / -1; }
+.homepage .discovery-link { display: inline-block; padding-block: 8px; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.track-view #main > :not(#public-track-page) { display: none; }
+.track-page { padding-block: clamp(22px,4vw,48px) clamp(40px,6vw,76px); }
+.track-page-hero {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  align-items: center;
+  gap: clamp(18px,4vw,58px);
+  padding: clamp(18px,4vw,50px);
+  border: 1px solid var(--theme-border);
+  border-radius: clamp(18px,3vw,32px);
+  background: linear-gradient(135deg,#e3ebff,var(--theme-surface) 75%);
+}
+.track-page-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 440px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: clamp(12px,2vw,24px);
+  box-shadow: 0 16px 36px #19296224;
+}
+.track-page-placeholder { object-fit: scale-down; background: linear-gradient(150deg,var(--theme-raised),#bbccff); }
+.track-page-copy h1 { font: 800 clamp(2rem,5vw,4.5rem)/1.08 var(--font-display); letter-spacing: -.035em; }
+.track-page-artist { margin-top: 12px; color: var(--theme-text); font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+.track-page-meta { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+.track-page-actions, #track-page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.track-page-actions { margin-top: 22px; }
+.track-page .track-page-play { min-width: min(100%, 144px); }
+.track-page .track-page-play[aria-pressed=true] { background: var(--theme-navy); }
+.track-page .vote-slot { margin: 0; }
+.track-page :is(.playlist-add,.vote-button) { min-height: 44px; }
+.track-page-note { margin-top: 22px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+#track-page-status:not(:empty) { margin-top: 10px; }
+[data-track-copy-feedback] input { width: min(100%, 260px); }
+.track-page-collection { margin-top: clamp(28px,5vw,64px); }
+.track-page-collection h2 { margin-bottom: 14px; font-size: clamp(1.35rem,3vw,2.15rem); }
+.track-page-collection .track-link:hover { text-decoration: underline; }
+.homepage .track-page-collection .releases .play {
+  position: relative;
+  isolation: isolate;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.track-page-collection .play::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 1px solid var(--theme-border);
+  border-radius: 50%;
+  background: var(--theme-raised);
+}
+.track-page-collection .play:is(:hover,[aria-pressed=true])::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.track-page-empty { padding-block: 30px; }
+@media (max-width: 690px) {
+  .track-page-hero { grid-template-columns: minmax(0,1fr); }
+  .track-page-art { width: min(100%, 330px); }
+}
+.public-player .player-actions { display: flex; justify-content: flex-end; align-items: center; }
+.public-player .player-actions button { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; color: var(--theme-text); background: transparent; }
+.public-player .player-actions button:hover { background: var(--theme-raised); }
+#public-queue { font-size: 1.3rem; line-height: 1; }
+#public-queue-dialog { width: min(460px, calc(100% - 24px)); max-height: min(75dvh, 580px); padding: 16px; border: 1px solid var(--theme-border); border-radius: 16px; color: var(--theme-text); background: var(--theme-surface); }
+#public-queue-dialog::backdrop { background: #101938a8; }
+#public-queue-dialog h2 { font-size: 1.3rem; }
+#public-queue-dialog .dialog-close { min-width: 44px; min-height: 44px; }
+#public-queue-dialog .queue-current { display: grid; gap: 3px; padding: 12px; border-radius: 8px; background: var(--theme-raised); overflow-wrap: anywhere; }
+#public-queue-dialog .queue-current span, #public-queue-dialog li button span { color: var(--muted); font-size: .9rem; }
+#public-queue-dialog ol { padding-inline-start: 27px; margin-block: 12px 0; }
+#public-queue-dialog li button { display: grid; grid-template-columns: minmax(0,1fr) auto; width: 100%; min-height: 48px; gap: 2px 10px; padding: 8px; border: 0; border-bottom: 1px solid var(--theme-border); text-align: start; color: inherit; background: transparent; overflow-wrap: anywhere; }
+#public-queue-dialog li button:hover { background: var(--theme-raised); }
+#public-queue-dialog li button span:last-child { grid-area: 1 / 2 / 3; align-self: center; }
+@media (max-width: 690px) {
+  .homepage .public-player { grid-template-columns: minmax(0,1fr) auto; }
+  .public-player .player-actions { grid-area: 1 / 2; }
+  #now-title { font-size: .9rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .homepage.is-radio.is-playing .topbar nav a[href="#radio"]::before { animation: home-radio-nav .6s ease-in-out infinite alternate; }

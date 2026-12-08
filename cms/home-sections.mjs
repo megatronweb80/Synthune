@@ -75,7 +75,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
     }
     case 'discovery': {
       const shelves = preview ? ['latest','weekly','rediscover'].map(field =>
-        `<section class="discovery-shelf shelf-${field}"><h3>${t(field)}</h3><div class="releases">${preview==='empty'?
+        `<section class="discovery-shelf shelf-${field}"><h3>${t(field)}</h3>${field==='weekly'? `<p class="shelf-metric">${t('weeklyMetric')}</p>`:''}<div class="releases">${preview==='empty'?
           `<p>${t(field+'Empty')}</p>`:demoCard(play,'','',field === 'latest')}</div></section>`).join('') : '';
       return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered>
         <div class="section-head">${heading('discovery-title')}</div>
@@ -139,11 +139,12 @@ export function renderPublicSection(key,value,locale,preview = null) {
     }
     case 'player':
       return `<aside class="public-player" id="public-player" aria-label="${t('label')}" ${preview ? '' : 'hidden'} data-cms-rendered>
-        <div class="now"><img id="now-cover" src="cover-0.jpg" alt="" width="42" height="42"><div><button id="now-title" type="button">${preview?'Neon posle kiše':''}</button><span id="now-artist">${preview?'Luma Circuit':''}</span></div></div>
+        <div class="now"><img id="now-cover" src="cover-0.jpg" loading="lazy" alt="" width="42" height="42"><div><button id="now-title" type="button">${preview?'Neon posle kiše':''}</button><span id="now-artist">${preview?'Luma Circuit':''}</span></div></div>
         <div class="transport"><div class="transport-buttons"><span id="player-radio" class="player-radio" ${preview?'':'hidden'}>${t('radio')}</span>
         <button id="public-prev" aria-label="${t('prev')}">⏮</button><button id="public-toggle" aria-label="${t('play')}">▶</button><button id="public-next" aria-label="${t('next')}">⏭</button></div>
         <div class="timeline"><span id="public-elapsed">0:00</span><input id="public-seek" type="range" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="public-total">0:00</span></div></div>
-        <button class="player-close" id="public-close" aria-label="${t('close')}">✕</button>
+        <div class="player-actions"><button id="public-queue" type="button" aria-label="${t('queue')}" aria-haspopup="dialog" aria-controls="public-queue-dialog"><span aria-hidden="true">☷</span></button>
+        <button class="player-close" id="public-close" aria-label="${t('close')}">✕</button></div>
       </aside>`;
   }
   throw new Error('Nepoznata sekcija početne.');

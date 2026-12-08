@@ -220,11 +220,14 @@ export function publicImage(file) {
 function renderButton(button, locale, isPrimary) {
   const color = button.foreground;
   const background = button.background ? `;--cms-button-bg:${button.background}` : '';
-  return `<a class="${isPrimary ? 'button' : 'quiet'} cms-hero-cta" ${button.href ? `href="${escapeHtml(button.href)}"` : ''} style="--cms-button-fg:${color}${background}">${escapeHtml(button.label[locale])}</a>`;
+  return `<a class="${isPrimary ? 'button' : 'quiet'} cms-hero-cta" ${button.href ? `href="${escapeHtml(button.href)}"` : ''}${isPrimary && button.href === '#radio' ? ' data-start-radio' : ''} style="--cms-button-fg:${color}${background}">${escapeHtml(button.label[locale])}</a>`;
 }
 
 export function renderHero(hero, locale, image = publicImage) {
   const second = [escapeHtml(hero.secondLine[locale]),hero.accent[locale] && `<em>${escapeHtml(hero.accent[locale])}</em>`].filter(Boolean).join(' ');
+  const responsive = hero.image.file === 'hero-listeners-daylight.jpg'
+    ? ' srcset="/hero-listeners-daylight-640.jpg 640w, /hero-listeners-daylight-1024.jpg 1024w, /hero-listeners-daylight.jpg 1536w" sizes="(max-width: 740px) 94vw, (max-width: 1440px) 48vw, 687px"'
+    : '';
   return `<section class="hero shell" data-cms-rendered>
     <div class="intro">
       <h1>${escapeHtml(hero.headline[locale])}${second ? '<br>' + second : ''}</h1>
@@ -232,7 +235,7 @@ export function renderHero(hero, locale, image = publicImage) {
       <div class="actions">${renderButton(hero.primary,locale,true)}${renderButton(hero.secondary,locale,false)}</div>
     </div>
     <figure class="feature">
-      <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}" alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
+      <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
     </figure>
   </section>`;

@@ -41,8 +41,10 @@ export const homeSections = {
   discovery:{title:'Otkrij muziku',groups:[
     group('Naslov sekcije',h2('Otkrij muziku','Discover music'),toggle('record','Prikaži animirani vinil')),
     group('Nedeljna polica',h3('weekly','Naslov police','Najslušanije ove nedelje','Most listened to this week'),
+      text('weeklyMetric','Oznaka metrike','Po broju jedinstvenih slušalaca','Ranked by unique listeners',100),
       text('weeklyEmpty','Poruka bez slušanja','Još nema zabeleženih slušanja ove nedelje.','No listens have been recorded this week yet.',180)),
     group('Nove pesme',h3('latest','Naslov police','Novo na platformi Synthune','New on Synthune'),
+      text('exploreNew','Link ka novim pesmama','Otkrij nove pesme','Discover new tracks',60),
       text('latestEmpty','Poruka bez novih pesama','Još nema novih pesama.','No new tracks yet.',180)),
     group('Starije pesme',h3('rediscover','Naslov police','Otkrij ponovo','Rediscover'),
       text('rediscoverEmpty','Poruka bez pesama','Još nema pesama za ponovno otkrivanje.','There are no tracks to rediscover yet.',180))
@@ -134,6 +136,9 @@ export const homeSections = {
       text('label','Naziv muzičkog plejera','Muzički plejer','Music player',80),
       text('radio','Bedž za radio','Radio','Radio',45),
       text('open','Otvori detalje pesme','Otvori pesmu','Open track',60),
+      text('queue','Otvori red za slušanje','Red za slušanje','Play queue',60),
+      text('queueEmpty','Kraj reda','Nema sledećih pesama u redu.','There are no more tracks in the queue.',100),
+      text('nowPlaying','Oznaka trenutne pesme','Trenutna pesma','Current track',60),
       text('play','Pokreni','Pusti','Play',45),text('pause','Pauziraj','Pauziraj','Pause',45),
       text('prev','Prethodna pesma','Prethodna pesma','Previous track',60),
       text('next','Sledeća pesma','Sledeća pesma','Next track',60),

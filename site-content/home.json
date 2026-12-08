@@ -233,6 +233,22 @@
         "de": "Noch keine Titel zum Wiederentdecken.",
         "pt": "Ainda não há faixas para redescobrir.",
         "fr": "Aucun titre à redécouvrir pour le moment."
+      },
+      "exploreNew": {
+        "sr": "Otkrij nove pesme",
+        "en": "Discover new tracks",
+        "es": "Descubrir canciones nuevas",
+        "de": "Neue Titel entdecken",
+        "pt": "Descobrir novas faixas",
+        "fr": "Découvrir de nouveaux titres"
+      },
+      "weeklyMetric": {
+        "sr": "Po broju jedinstvenih slušalaca",
+        "en": "Ranked by unique listeners",
+        "es": "Por número de oyentes únicos",
+        "de": "Nach Anzahl einzelner Hörer",
+        "pt": "Por número de ouvintes únicos",
+        "fr": "Par nombre d’auditeurs uniques"
       }
     },
     "award": {
@@ -1440,28 +1456,28 @@
         "fr": "Période du classement"
       },
       "week": {
-        "sr": "Nedeljna",
-        "en": "Weekly",
-        "es": "Semanal",
-        "de": "Wöchentlich",
-        "pt": "Semanal",
-        "fr": "Hebdomadaire"
+        "sr": "Ove nedelje",
+        "en": "This week",
+        "es": "Esta semana",
+        "de": "Diese Woche",
+        "pt": "Esta semana",
+        "fr": "Cette semaine"
       },
       "month": {
-        "sr": "Mesečna",
-        "en": "Monthly",
-        "es": "Mensual",
-        "de": "Monatlich",
-        "pt": "Mensal",
-        "fr": "Mensuel"
+        "sr": "Ovog meseca",
+        "en": "This month",
+        "es": "Este mes",
+        "de": "Diesen Monat",
+        "pt": "Este mês",
+        "fr": "Ce mois-ci"
       },
       "year": {
-        "sr": "Godišnja",
-        "en": "Yearly",
-        "es": "Anual",
-        "de": "Jährlich",
-        "pt": "Anual",
-        "fr": "Annuel"
+        "sr": "Ove godine",
+        "en": "This year",
+        "es": "Este año",
+        "de": "Dieses Jahr",
+        "pt": "Este ano",
+        "fr": "Cette année"
       },
       "find": {
         "sr": "Pronađi pesmu za glasanje",
@@ -1636,6 +1652,30 @@
         "de": "Player schließen",
         "pt": "Fechar leitor",
         "fr": "Fermer le lecteur"
+      },
+      "queue": {
+        "sr": "Red za slušanje",
+        "en": "Play queue",
+        "es": "Cola de reproducción",
+        "de": "Wiedergabewarteschlange",
+        "pt": "Fila de reprodução",
+        "fr": "File d’écoute"
+      },
+      "queueEmpty": {
+        "sr": "Nema sledećih pesama u redu.",
+        "en": "There are no more tracks in the queue.",
+        "es": "No quedan canciones en la cola.",
+        "de": "Es sind keine weiteren Titel in der Warteschlange.",
+        "pt": "Não há mais faixas na fila.",
+        "fr": "Il n’y a plus de titres dans la file."
+      },
+      "nowPlaying": {
+        "sr": "Trenutna pesma",
+        "en": "Current track",
+        "es": "Canción actual",
+        "de": "Aktueller Titel",
+        "pt": "Faixa atual",
+        "fr": "Titre en cours"
       }
     },
     "hero": {
@@ -1765,27 +1805,27 @@
       "equalizer": true,
       "primary": {
         "label": {
-          "sr": "Preslušaj izbor",
-          "en": "Explore the music",
-          "es": "Explorar la música",
-          "de": "Musik entdecken",
-          "pt": "Explorar a música",
-          "fr": "Explorer la musique"
+          "sr": "Pusti Synthune Radio",
+          "en": "Play Synthune Radio",
+          "es": "Escuchar Synthune Radio",
+          "de": "Synthune Radio hören",
+          "pt": "Ouvir Synthune Radio",
+          "fr": "Écouter Synthune Radio"
         },
-        "href": "#otkrij",
+        "href": "#radio",
         "background": "#2447df",
         "foreground": "#ffffff"
       },
       "secondary": {
         "label": {
-          "sr": "Kako se objavljuje",
-          "en": "How to publish",
-          "es": "Cómo publicar",
-          "de": "So veröffentlichst du Musik",
-          "pt": "Como publicar",
-          "fr": "Comment publier"
+          "sr": "Otkrij nove pesme",
+          "en": "Discover new tracks",
+          "es": "Descubrir canciones nuevas",
+          "de": "Neue Titel entdecken",
+          "pt": "Descobrir novas faixas",
+          "fr": "Découvrir de nouveaux titres"
         },
-        "href": "#autori",
+        "href": "#otkrij",
         "background": "",
         "foreground": "#1b2d6f"
       }

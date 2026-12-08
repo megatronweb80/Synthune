@@ -12,6 +12,24 @@ const i18n = (() => {
   const language = supported.includes(pageLocale) ? pageLocale : preferred;
   const locale = language === 'sr' ? 'sr-Latn' : language;
   const english = new Map(Object.entries({
+    "Još iz ovog žanra": "More from this genre",
+    "Još pesama ovog autora": "More from this artist",
+    "Pusti pesmu": "Play track",
+    "Pusti Synthune Radio": "Play Synthune Radio",
+    "Otkrij nove pesme": "Discover new tracks",
+    "Po broju jedinstvenih slušalaca": "Ranked by unique listeners",
+    "Ove nedelje": "This week",
+    "Ovog meseca": "This month",
+    "Ove godine": "This year",
+    "Red za slušanje": "Play queue",
+    "Nema sledećih pesama u redu.": "There are no more tracks in the queue.",
+    "Trenutna pesma": "Current track",
+    "Uredi i pošalji ponovo": "Edit and resubmit",
+    "Podeli pesmu": "Share track",
+    "Glasovi ovog meseca: {count}": "Votes this month: {count}",
+    "Obrazloženje moderatora": "Moderator feedback",
+    "Nastavi nacrt": "Continue draft",
+    "Pesma će biti vidljiva u katalogu kada je moderator odobri.": "Your track will appear in the catalog once a moderator approves it.",
     'Synthune — AI muzika iz celog sveta': 'Synthune — AI music from around the world',
     'Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.': 'Discover and publish music made with AI from around the world on Synthune.',
     'Pristup — Synthune': 'Account — Synthune',
@@ -530,10 +548,16 @@ const i18n = (() => {
     }
   }
   function goToLanguage(code) {
+    if (document.documentElement.classList.contains('track-view')) {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url.href);
+      return;
+    }
     location.replace(homePath(code) + location.search + location.hash);
   }
   function setup() {
-    if (pageLocale === 'sr' && preferred !== 'sr') {
+    if (pageLocale === 'sr' && preferred !== 'sr' && !document.documentElement.classList.contains('track-view')) {
       goToLanguage(preferred);
       return;
     }

@@ -36,6 +36,9 @@
 </header>
 <!-- /cms:header -->
 <main id="main">
+  <section class="shell track-page" id="public-track-page" hidden>
+    <!-- track:body -->
+  </section>
   <section class="shell author-page" id="author-page" hidden>
     <a class="author-back" href="index.html#slusaj">← Katalog</a>
     <div id="author-profile"><p role="status">Učitavanje…</p></div>
@@ -51,14 +54,21 @@
     <div class="intro">
       <h1>AI muzika<br>iz celog <em>sveta.</em></h1>
       <p>Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI.</p>
-      <div class="actions"><a class="button" href="#otkrij">Preslušaj izbor</a><a class="quiet" href="#autori">Kako se objavljuje</a></div>
+      <div class="actions"><a class="button" href="#radio" data-start-radio>Pusti Synthune Radio</a><a class="quiet" href="#otkrij">Otkrij nove pesme</a></div>
     </div>
     <figure class="feature">
-      <img src="hero-listeners-daylight.jpg" alt="Troje prijatelja uz muziku na krovu po sunčanom danu" width="1536" height="1024" fetchpriority="high">
+      <img src="hero-listeners-daylight.jpg" srcset="hero-listeners-daylight-640.jpg 640w, hero-listeners-daylight-1024.jpg 1024w, hero-listeners-daylight.jpg 1536w" sizes="(max-width: 740px) 94vw, (max-width: 1440px) 48vw, 687px" alt="Troje prijatelja uz muziku na krovu po sunčanom danu" width="1536" height="1024" fetchpriority="high">
       <div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>
     </figure>
   </section>
   <!-- /cms:hero -->
+<!-- cms:discovery -->
+  <section class="shell discovery" id="otkrij" aria-labelledby="discovery-title">
+    <div class="section-head"><h2 id="discovery-title">Otkrij muziku</h2></div>
+    <div class="discovery-record" data-home-cue aria-hidden="true"></div>
+    <div class="discovery-shelves" id="discovery-shelves"></div>
+  </section>
+<!-- /cms:discovery -->
 <!-- cms:radio -->
   <section class="shell radio-section" id="radio" aria-labelledby="radio-heading">
     <div class="radio-card">
@@ -82,13 +92,7 @@
     </div>
   </section>
 <!-- /cms:radio -->
-<!-- cms:discovery -->
-  <section class="shell discovery" id="otkrij" aria-labelledby="discovery-title">
-    <div class="section-head"><h2 id="discovery-title">Otkrij muziku</h2></div>
-    <div class="discovery-record" data-home-cue aria-hidden="true"></div>
-    <div class="discovery-shelves" id="discovery-shelves"></div>
-  </section>
-<!-- /cms:discovery -->
+
 <!-- cms:charts -->
   <section class="charts-info" id="top-liste">
     <div class="shell charts-layout">
@@ -175,18 +179,20 @@
 <footer class="footer"><!-- cms:footer --><div class="shell"><strong>Synthune</strong><a href="#slusaj">Slušaj</a><a href="#pravila">Pravila zajednice</a></div><!-- /cms:footer --></footer>
 <!-- cms:player -->
 <aside class="public-player" id="public-player" aria-label="Muzički plejer" hidden>
-  <div class="now"><img id="now-cover" src="cover-0.jpg" alt="" width="42" height="42"><div><button id="now-title" type="button"></button><span id="now-artist"></span></div></div>
+  <div class="now"><img id="now-cover" src="cover-0.jpg" loading="lazy" alt="" width="42" height="42"><div><button id="now-title" type="button"></button><span id="now-artist"></span></div></div>
   <div class="transport"><div class="transport-buttons"><span id="player-radio" class="player-radio" hidden>Radio</span><button id="public-prev" aria-label="Prethodna pesma">⏮</button><button id="public-toggle" aria-label="Pusti">▶</button><button id="public-next" aria-label="Sledeća pesma">⏭</button></div>
   <div class="timeline"><span id="public-elapsed">0:00</span><input id="public-seek" type="range" min="0" max="1000" value="0" aria-label="Pozicija u pesmi"><span id="public-total">0:00</span></div></div>
-  <button class="player-close" id="public-close" aria-label="Zatvori plejer">✕</button>
+  <div class="player-actions"><button id="public-queue" type="button" aria-label="Red za slušanje" aria-haspopup="dialog" aria-controls="public-queue-dialog"><span aria-hidden="true">☷</span></button><button class="player-close" id="public-close" aria-label="Zatvori plejer">✕</button></div>
 </aside>
 <!-- /cms:player -->
 <div id="vote-feedback" role="status"></div>
 <dialog id="track-dialog" aria-labelledby="track-title"></dialog>
 <dialog id="playlist-picker" aria-labelledby="playlist-picker-title"></dialog>
+<dialog id="public-queue-dialog" aria-labelledby="public-queue-title"></dialog>
 <script src="i18n-translations.js"></script>
 <script src="i18n.js"></script>
 <script src="account-menu.js"></script>
+<script src="demo-tracks.js"></script>
 <script src="catalog.js"></script>
 <script src="playback-motion.js"></script>
 <script src="playlists.js"></script>

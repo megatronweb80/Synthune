@@ -53,7 +53,7 @@ let notificationRequest;
 let openingNotification = false;
 let saved = new Set();
 let catalogView = 'grid';
-const chartPeriods = {week:'Nedeljna', month:'Mesečna', year:'Godišnja'};
+const chartPeriods = {week:'Ove nedelje', month:'Ovog meseca', year:'Ove godine'};
 let chartPeriod = 'week';
 let studioVotes = null;
 let votePending = false;
@@ -138,7 +138,7 @@ function renderCharts() {
       ${voteSlot(song)}
     </div></li>`;
   }).join('');
-  return `<section class="studio-charts"><h2>${t('Top-liste publike')}</h2>
+  return `<section class="studio-charts"><h2>${t('Top-liste publike')}</h2><p>${t('Izbor publike po glasovima')}</p>
     <div class="filters" role="group" aria-label="${t('Period top-liste')}">
       ${Object.entries(chartPeriods).map(([key, label]) => `<button type="button" data-chart-period="${key}" aria-pressed="${key === chartPeriod}">${t(label)}</button>`).join('')}
     </div>
@@ -453,21 +453,47 @@ function renderPlans() {
 }
 
 function renderMyTracks() {
+  const monthlyVotes = new Map(studioVotes?.charts?.month.map(entry => [entry.track, entry.count]));
+  const number = new Intl.NumberFormat(i18n.locale);
   const items = myTracks.map(track => `<article class="my-track">
     <div class="my-cover">${covers(track)}</div>
     <div><strong>${escape(track.title)}</strong><p class="track-status" data-status="${escape(track.status)}">${t(trackStatuses[track.status])}</p>
-      ${track.status === 'published' ? `<p data-listen-count="${escape(track.id)}" role="status">${listenCountLabel(track.id)}</p>` : ''}
-      ${track.review_note ? `<p class="review-note">${escape(track.review_note)}</p>` : ''}</div>
+      ${track.status === 'published' ? `<div class="track-metrics"><p data-listen-count="${escape(track.id)}">${listenCountLabel(track.id)}</p>
+        ${studioVotes ? `<p>${escape(t('Glasovi ovog meseca: {count}').replace('{count}',number.format(monthlyVotes.get(track.id) ?? 0)))}</p>` : ''}</div>` : ''}
+      ${track.status === 'pending' ? `<p class="track-next-step">${t('Pesma će biti vidljiva u katalogu kada je moderator odobri.')}</p>` : ''}
+      ${track.review_note ? `<div class="track-review"><strong>${t('Obrazloženje moderatora')}</strong><p>${escape(track.review_note)}</p></div>` : ''}</div>
     <div class="my-track-actions">
+      ${track.status === 'published' ? `<button class="primary" type="button" data-share-track="${escape(track.id)}">${t('Podeli pesmu')}</button>` : ''}
       ${track.status === 'published' ? `<button type="button" data-track-stats="${escape(track.id)}"
         aria-label="${escape(t('Statistika') + ' · ' + track.title)}">${t('Statistika')}</button>` : ''}
-      <button data-edit-track="${escape(track.id)}">${t(editableStatuses.has(track.status) ? 'Uredi' : 'Otvori pesmu')}</button>
-      ${track.status === 'published' ? `<a href="index.html?pesma=${encodeURIComponent(track.id)}">${t('Javna stranica')}</a>` : ''}
+      <button type="button" ${track.status === 'changes' || track.status === 'draft' ? 'class="primary"' : ''} data-edit-track="${escape(track.id)}">${t(track.status === 'changes' ? 'Uredi i pošalji ponovo' : track.status === 'draft' ? 'Nastavi nacrt' : editableStatuses.has(track.status) ? 'Uredi' : 'Otvori pesmu')}</button>
+      ${track.status === 'published' ? `<a href="${escape(trackUrl(track.id))}">${t('Javna stranica')}</a>` : ''}
     </div></article>`).join('');
   return `<section class="author-dashboard"><div class="heading"><h1>${t('Moje pesme')}</h1>
     <button class="primary" data-new-track>${t('Nova pesma')}</button></div>
     ${planUsagePanel(true)}
     ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</section>`;
+}
+
+function sharePublishedTrack(track) {
+  const url = new URL(trackUrl(track.id), location.href);
+  openDialog(`<div class="heading"><h2>${t('Podeli pesmu')}</h2>${closeButton()}</div>
+    <p>${escape(track.title)}</p>
+    <label>${t('Javna stranica')}<input id="track-share-url" readonly value="${escape(url.href)}"></label>
+    <button class="primary" id="copy-track-share" type="button">${t('Kopiraj link')}</button>
+    <p id="track-share-status" role="status"></p>`);
+  const field = $('#track-share-url');
+  $('#copy-track-share').onclick = async () => {
+    const status = $('#track-share-status');
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status.textContent = t('Link je kopiran.');
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = t('Kopiraj označeni link.');
+    }
+  };
 }
 
 function renderTrackStats(stats) {
@@ -1405,6 +1431,11 @@ document.addEventListener('click',event=>{
     if (track) openTrackReview(track);
   }
   if (button.hasAttribute('data-new-track')) openTrackEditor();
+  if (button.dataset.shareTrack) {
+    const track = myTracks.find(item => item.id === button.dataset.shareTrack);
+    if (track?.status === 'published') sharePublishedTrack(track);
+    return;
+  }
   if (button.dataset.trackStats) {
     const track = myTracks.find(item => item.id === button.dataset.trackStats);
     if (track?.status === 'published') openTrackStats(track);

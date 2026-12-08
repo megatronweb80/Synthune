@@ -231,6 +231,10 @@ dialog .check input { width:auto; }
 .studio-plan-grid .plan-price { margin:5px 0; color:var(--ink); font:760 1.45rem/1.15 var(--font-display); }
 .studio-plan-pro { border-color:var(--theme-border); background:linear-gradient(145deg,var(--theme-raised),var(--surface) 72%); }
 .my-track { display:grid; grid-template-columns:49px minmax(0,1fr) auto; gap:11px; align-items:center; border:1px solid var(--line); background:var(--surface); border-radius:11px; padding:8px; margin:8px 0; }
+.track-metrics { display:flex; flex-wrap:wrap; gap:3px 16px; }
+.track-next-step { color:var(--muted); }
+.track-review { margin-top:7px; padding-inline-start:10px; border-inline-start:2px solid var(--accent); overflow-wrap:anywhere; }
+.track-review p { margin-top:3px; }
 .my-track strong { overflow-wrap:anywhere; }
 .my-cover { aspect-ratio:1; }
 .my-cover img,.my-cover canvas { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; }
