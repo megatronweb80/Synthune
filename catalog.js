@@ -24,7 +24,7 @@ const genreNames = [
   ['Soul'], ['Funk','Fank'], ['Country','Kantri'], ['Reggae','Rege'], ['Blues','Bluz'],
   ['Indie'], ['K-pop','K-pop','Kpop'], ['Reggaeton'], ['Afrobeat']
 ];
-const catalogLocaleAliases = ['en', 'sr-Latn', 'sr-Cyrl'];
+const catalogLocaleAliases = ['en', 'sr-Latn', 'sr-Cyrl', 'es', 'de', 'pt', 'fr'];
 const catalogAliases = new Map();
 const catalogMetadata = new Map(catalogFields.map(field => [field, new Map()]));
 
@@ -76,11 +76,15 @@ function catalogFacet(field, value) {
   if (cache.has(raw)) return cache.get(raw);
   const normalized = normalizeCatalogText(raw);
   const entry = catalogFacetAliases(field).get(normalized);
-  const label = entry?.labels[i18n.locale === 'en' ? 0 : 1] ?? raw;
+  const localIndex = catalogLocaleAliases.indexOf(i18n.locale);
+  const label = !entry ? raw
+    : field === 'country' || field === 'language'
+      ? entry.labels[localIndex] ?? entry.labels[0]
+      : t(entry.labels[1]);
   const facet = {
     key: entry ? 'known:' + entry.key : normalized && 'name:' + normalized,
     label: entry ? label.charAt(0).toLocaleUpperCase(i18n.locale) + label.slice(1) : label,
-    terms: normalizeCatalogText([raw, ...(entry?.labels ?? []), ...(entry?.variants ?? [])].join(' '))
+    terms: normalizeCatalogText([raw, label, ...(entry?.labels ?? []), ...(entry?.variants ?? [])].join(' '))
   };
   cache.set(raw, facet);
   return facet;

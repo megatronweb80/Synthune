@@ -1,17 +1,35 @@
 import {escapeHtml as escape,renderLinks,renderRichText} from './content.mjs';
+import {homePath, languageTag, localeNames, locales} from './locales.mjs';
 import {homeSections} from './home-fields.mjs';
 
 const colors = value => `style="--cms-bg:${value.background};--cms-fg:${value.foreground}"`;
 const cue = '<i></i><i></i><i></i><i></i><i></i>';
 
+const navigation = {sr:'Glavna navigacija',en:'Main navigation',es:'Navegación principal',de:'Hauptnavigation',pt:'Navegação principal',fr:'Navigation principale'};
+const menuLabel = {sr:'Meni',en:'Menu',es:'Menú',de:'Menü',pt:'Menu',fr:'Menu'};
+const pickerLabel = {sr:'Jezik',en:'Language',es:'Idioma',de:'Sprache',pt:'Idioma',fr:'Langue'};
+const playLabel = {sr:'Pusti',en:'Play',es:'Reproducir',de:'Abspielen',pt:'Reproduzir',fr:'Lire'};
+const planTerms = {
+  sr: ['Do 3 pesme ukupno i 150 MB za audio i omote.','7 € mesečno','Do 20 pesama ukupno i 1 GB za audio i omote.'],
+  en: ['Up to 3 tracks total and 150 MB for audio and artwork.','€7 per month','Up to 20 tracks total and 1 GB for audio and artwork.'],
+  es: ["Hasta 3 canciones en total y 150 MB para audio y portadas.", "7 € al mes", "Hasta 20 canciones en total y 1 GB para audio y portadas."],
+  de: ["Bis zu 3 Titel insgesamt und 150 MB für Audio und Cover.", "7 € pro Monat", "Bis zu 20 Titel insgesamt und 1 GB für Audio und Cover."],
+  pt: ["Até 3 faixas no total e 150 MB para áudio e capas.", "7 € por mês", "Até 20 faixas no total e 1 GB para áudio e capas."],
+  fr: ["Jusqu’à 3 titres au total et 150 Mo pour l’audio et les pochettes.", "7 € par mois", "Jusqu’à 20 titres au total et 1 Go pour l’audio et les pochettes."],
+};
+
 export function renderHeader(header,locale) {
   const t = key => escape(header[key][locale]);
+  const artistLinks = header.links.filter(link => link.href === '#autori');
+  const listenLinks = header.links.filter(link => link.href !== '#autori');
   return `<header class="header" data-cms-rendered>
     <div class="shell topbar">
-      <a class="brand" href="${locale==='en'?'index-en.html':'index.html'}"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>${t('brand')}</a>
-      <nav aria-label="${locale==='en'?'Main navigation':'Glavna navigacija'}">${renderLinks(header.links,locale)}</nav>
-      <div class="entry">
-        <select class="language-picker" data-language-picker aria-label="${locale==='en'?'Language':'Jezik'}"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
+      <a class="brand" href="${homePath(locale)}"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>${t('brand')}</a>
+      <nav aria-label="${navigation[locale]}">${renderLinks(listenLinks,locale)}</nav>
+      <button class="home-menu-toggle" type="button" aria-controls="home-menu" aria-expanded="false">${menuLabel[locale]}</button>
+      <div class="entry" id="home-menu">
+        ${renderLinks(artistLinks,locale)}
+        <select class="language-picker" data-language-picker aria-label="${pickerLabel[locale]}">${locales.map(code => `<option value="${code}" lang="${languageTag(code)}"${code === locale ? ' selected' : ''}>${localeNames[code]}</option>`).join('')}</select>
         <div class="guest-account" data-guest-account hidden>
           <a href="pristup.html?mode=login">${t('login')}</a>
           <a class="button compact cms-colored" ${colors(header.registerColors)} href="pristup.html?mode=register">${t('register')}</a>
@@ -23,9 +41,10 @@ export function renderHeader(header,locale) {
 }
 
 const option = (value,label) => `<option value="${value}">${label}</option>`;
-const demoCard = (play,caption='',vote='',featured=false) => `<article class="${featured?'release-cover':'release-row'}">
+const demoCard = (play,caption='',vote='',featured=false,rank=null) => `<article class="${featured?'release-cover':'release-row'}${rank === null ? '' : ' ranked-release'}">
+  ${rank === null ? '' : `<span class="chart-rank">${rank}</span>`}
   <img src="/cover-0.jpg" width="52" height="52" alt=""><div><h3>Neon posle kiše</h3><p>Luma Circuit</p>${caption ? `<p>${caption}</p>` : ''}</div>
-  <button class="play" type="button" aria-label="${play}">▶</button>${vote ? `<button class="vote-button cms-colored" type="button">${vote}</button>` : ''}
+  <button class="play" type="button" aria-label="${play}">▶</button>${vote ? `<div class="vote-slot"><button class="vote-button cms-colored" type="button">${vote}</button></div>` : ''}
 </article>`;
 
 export function renderPublicSection(key,value,locale,preview = null) {
@@ -33,7 +52,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
   const rich = field => renderRichText(value[field][locale]);
   const block = (field,className = '') => `<div class="cms-rich${className ? ' '+className : ''}">${rich(field)}</div>`;
   const heading = id => `<h2${id ? ` id="${id}"` : ''}>${t('heading')}</h2>`;
-  const play = locale==='sr'?'Pusti':'Play';
+  const play = playLabel[locale];
   switch (key) {
     case 'radio': {
       const playing = preview==='playing', paused=preview==='paused', loading=preview==='loading';
@@ -55,16 +74,16 @@ export function renderPublicSection(key,value,locale,preview = null) {
         </div></section>`;
     }
     case 'discovery': {
-      const shelves = preview ? ['weekly','latest','rediscover'].map(field =>
-        `<section class="discovery-shelf"><h3>${t(field)}</h3><div class="releases">${preview==='empty'?
-          `<p>${t(field+'Empty')}</p>`:demoCard(play,'','',true)}</div></section>`).join('') : '';
+      const shelves = preview ? ['latest','weekly','rediscover'].map(field =>
+        `<section class="discovery-shelf shelf-${field}"><h3>${t(field)}</h3><div class="releases">${preview==='empty'?
+          `<p>${t(field+'Empty')}</p>`:demoCard(play,'','',field === 'latest')}</div></section>`).join('') : '';
       return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered>
         <div class="section-head">${heading('discovery-title')}</div>
         ${value.record?'<div class="discovery-record" data-home-cue aria-hidden="true"></div>':''}
         <div class="discovery-shelves" id="discovery-shelves">${shelves}</div></section>`;
     }
     case 'award': {
-      const winner = preview==='ready' ? `<h3>${locale==='sr'?'Novembar':'November'}</h3><div class="releases">${demoCard(play,t('listeners').replaceAll('{count}','42'))}</div>` : '';
+      const winner = preview==='ready' ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases">${demoCard(play,t('listeners').replaceAll('{count}','42'))}</div>` : '';
       return `<section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title" data-cms-rendered>
         <div class="award-panel"><div class="award-intro">${heading('monthly-award-title')}${block('description')}
           <details><summary>${t('rulesTitle')}</summary>${block('rules')}</details>
@@ -97,8 +116,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
       </section>`;
     }
     case 'plans': {
-      const terms = locale==='sr' ? ['Do 3 pesme ukupno i 150 MB za audio i omote.','7 € mesečno','Do 20 pesama ukupno i 1 GB za audio i omote.']
-        : ['Up to 3 tracks total and 150 MB for audio and artwork.','€7 per month','Up to 20 tracks total and 1 GB for audio and artwork.'];
+      const terms = planTerms[locale];
       return `<section class="shell plans" id="paketi" aria-labelledby="plans-title" data-cms-rendered>
         <div class="section-head">${heading('plans-title')}</div>
         <div class="plans-grid">
@@ -116,7 +134,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
           ${value.equalizer?'<div class="home-signal chart-signal" data-home-signal="chart" data-home-cue aria-hidden="true"></div>':''}</div>
           <div class="chart-board"><div class="vote-periods" aria-label="${t('period')}">
             ${['week','month','year'].map(field=>`<button type="button" data-period="${field}" aria-pressed="${field==='week'}">${t(field)}</button>`).join('')}
-          </div><div class="releases" id="vote-list">${paragraph || (preview ? demoCard(play,'42 '+t('many'),t('vote')) : '')}</div></div>
+          </div><div class="releases" id="vote-list">${paragraph || (preview ? demoCard(play,'42 '+t('many'),t('vote'),false,1) : '')}</div></div>
         </div></section>`;
     }
     case 'player':

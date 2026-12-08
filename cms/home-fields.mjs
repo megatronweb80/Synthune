@@ -6,7 +6,7 @@ const body = (key,label,sr,en) => ({key,label,kind:'rich',initial:value(...[sr,e
 const toggle = (key,label) => ({key,label,kind:'flag',initial:true});
 const style = (key,label,background,foreground) => ({key,label,kind:'colors',initial:{background,foreground}});
 const action = (key,label,sr,en,href) => ({key,label,kind:'action',initial:{
-  label:value(sr,en),href,background:'#82dfd0',foreground:'#0b2327'
+  label:value(sr,en),href,background:'#2447df',foreground:'#ffffff'
 }});
 const h2 = (sr,en) => text('heading','Naslov sekcije',sr,en,110,'H2');
 const h3 = (key,label,sr,en) => text(key,label,sr,en,110,'H3');
@@ -18,7 +18,7 @@ export const homeSections = {
       text('brand','Naziv uz logo','Synthune','Synthune',50),
       text('login','Link za prijavu','Prijava','Sign in',45),
       text('register','Dugme za registraciju','Registracija','Sign up',45),
-      style('registerColors','Boje dugmeta za registraciju','#82dfd0','#0b2327'))
+      style('registerColors','Boje dugmeta za registraciju','#2447df','#ffffff'))
   ]},
   radio:{title:'Synthune Radio',groups:[
     group('Naslov stanice i opis',h2('Synthune Radio','Synthune Radio'),
@@ -31,7 +31,7 @@ export const homeSections = {
       text('resume','Radio je pauziran','Nastavi radio','Resume radio'),
       text('playlist','Dodavanje u plejlistu','Dodaj u plejlistu','Add to playlist'),
       text('openTrack','Oznaka za otvaranje pesme','Otvori pesmu','Open track'),
-      style('colors','Boje dugmeta za radio','#82dfd0','#0b2327')),
+      style('colors','Boje dugmeta za radio','#ffffff','#1737bd')),
     group('Poruke i animacije',
       text('loading','Učitavanje','Pripremamo sledeće pesme…','Finding the next tracks…',180),
       text('empty','Nema dostupnih pesama','Radio trenutno nema dostupnih pesama.','Radio has no playable tracks right now.',180),
@@ -78,7 +78,7 @@ export const homeSections = {
       text('weekly','Opcija za slušanja ove nedelje','Najslušanije ove nedelje','Most listened to this week',90),
       text('total','Opcija za ukupna slušanja','Najslušanije ukupno','Most listened to overall',90),
       text('mix','Tekst dugmeta za miks','Oko sveta','Around the world',65),
-      style('colors','Boje dugmeta za miks','#82dfd0','#0b2327')),
+      style('colors','Boje dugmeta za miks','#2447df','#ffffff')),
     group('Rezultati i greške',text('one','Jedan rezultat','1 rezultat','1 result',80),
       text('many','Više rezultata · zadrži {count}','{count} rezultata','{count} results',100),
       text('empty','Nema rezultata','Nema pesama za izabrane filtere.','No tracks match the selected filters.',180),
@@ -120,7 +120,7 @@ export const homeSections = {
       text('find','Dugme za pronalazak pesme','Pronađi pesmu za glasanje','Find a track to vote for',80),
       text('vote','Daj glas','Glasaj','Vote',45),text('withdraw','Povuci glas','Povuci glas','Remove vote',45),
       text('signIn','Prijava za glasanje','Prijavi se za glasanje','Sign in to vote',60),
-      style('colors','Boje dugmadi za glasanje','#1b3240','#f8f6ee')),
+      style('colors','Boje dugmadi za glasanje','#edf0fd','#1835a8')),
     group('Rezultati i poruke',text('one','Jedan glas','glas','vote',45),text('many','Više glasova','glasova','votes',45),
       text('empty','Nema glasova','Još nema glasova za ovaj period.','There are no votes for this period yet.',180),
       text('unavailable','Top-liste nedostupne','Top-liste trenutno nisu dostupne.','Charts are currently unavailable.',180),

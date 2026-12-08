@@ -7,8 +7,8 @@
   --ink:#faf7ee;
   --muted:#bdd0d3;
   --accent:#95ecdb;
-  --error:#ffb8ae;
-  font:16px Geist,system-ui,sans-serif;
+  --error:#a73030;
+  font:16px var(--font-interface);
   background:var(--page);
   color:var(--ink);
 }
@@ -28,7 +28,7 @@ p,h1,h2,h3,h4 { margin:0; }
 }
 .cms-brand,.cms-top-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .cms-brand > div { display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
-.cms-brand strong { font-size:1.17rem; letter-spacing:-.035em; }
+.cms-brand strong { font:800 1.3rem/1 var(--font-display); letter-spacing:-.035em; }
 .cms-brand span { color:var(--muted); font-size:.83rem; }
 .cms-brand a { margin-left:9px; font-size:.83rem; }
 .save-state { font-size:.82rem; color:var(--muted); text-align:right; }
@@ -68,7 +68,7 @@ p,h1,h2,h3,h4 { margin:0; }
   display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
 }
 .editor-heading { margin-bottom:15px; }
-.editor-heading h1 { font-size:clamp(1.75rem,4vw,2.45rem); line-height:1.08; letter-spacing:-.055em; }
+.editor-heading h1 { font:760 clamp(1.75rem,4vw,2.65rem)/1.2 var(--font-display); }
 .segmented { display:flex; padding:3px; gap:2px; border:1px solid var(--line); border-radius:9px; background:var(--control); }
 .segmented button { min-height:33px; padding:4px 8px; background:transparent; border:0; border-radius:6px; color:var(--muted); font-size:.78rem; }
 .segmented button:is([aria-pressed=true],[aria-current=page]) { color:var(--accent); background:#21434a; }
@@ -80,7 +80,7 @@ p,h1,h2,h3,h4 { margin:0; }
 .cms-areas button:is(:hover,[aria-current=page]) { color:var(--accent); }
 .cms-areas button[aria-current=page] { border-bottom-color:var(--accent); }
 .editor-group { min-width:0; margin:0 0 13px; border:1px solid var(--line); border-radius:13px; background:var(--panel); padding:clamp(13px,2vw,22px); }
-.editor-group h2 { font-size:1.12rem; letter-spacing:-.02em; margin-bottom:14px; }
+.editor-group h2 { font:720 1.14rem/1.2 var(--font-display); margin-bottom:14px; }
 .editor-group h3 { font-size:.98rem; }
 .editor-note { margin:5px 0; color:var(--muted); font-size:.83rem; line-height:1.55; }
 .field { display:grid; gap:6px; min-width:0; font-size:.87rem; font-weight:640; margin-bottom:13px; }
@@ -91,7 +91,7 @@ p,h1,h2,h3,h4 { margin:0; }
   border:1px solid var(--line); border-radius:8px;
 }
 .field textarea { resize:vertical; min-height:88px; }
-.field.major input { font-size:clamp(1.22rem,3vw,1.64rem); font-weight:670; letter-spacing:-.035em; }
+.field.major input { font-family:var(--font-display); font-size:clamp(1.22rem,3vw,1.64rem); font-weight:750; letter-spacing:-.025em; }
 .editor-group > .field-row:not(:last-child) { margin-bottom:13px; }
 .field input[type=range],input[type=checkbox] { accent-color:var(--accent); }
 .field.check { display:flex; gap:9px; align-items:center; min-height:27px; }
@@ -102,11 +102,11 @@ p,h1,h2,h3,h4 { margin:0; }
   min-width:34px; min-height:32px; padding:4px 7px; color:var(--muted); background:transparent;
   border:1px solid transparent; border-radius:5px; font-size:.8rem;
 }
-.editor-toolbar button:hover,.editor-toolbar button[aria-pressed=true] { color:var(--accent); border-color:var(--line); background:#213e47; }
+.editor-toolbar button:hover,.editor-toolbar button[aria-pressed=true] { color:var(--accent); border-color:var(--line); background:var(--theme-raised); }
 .rich-editor .tiptap { min-height:130px; padding:12px; font-size:1rem; line-height:1.55; overflow-wrap:anywhere; }
 .rich-editor .tiptap:focus-visible { outline:none; }
 .rich-editor .tiptap p + p { margin-top:.65em; }
-.feature-image { display:block; max-height:190px; width:100%; object-fit:cover; border-radius:8px; background:#0a121a; }
+.feature-image { display:block; max-height:190px; width:100%; object-fit:cover; border-radius:8px; background:var(--theme-raised); }
 .image-file { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:9px; }
 .file-control { display:inline-flex; align-items:center; cursor:pointer; }
 .file-control:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
@@ -166,3 +166,5 @@ dialog p { color:var(--muted); margin-block:8px; }
   .cms-workspace { grid-template-columns:minmax(0,1fr); }
   .preview { position:static; }
 }
+
+.segmented:has([data-locale]) { flex-wrap: wrap; max-width: 100%; }

@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {ApiError,currentUser,json,listTracks,readJson} from './accounts.mjs';
+import {ApiError,currentUser,json,readJson} from './accounts.mjs';
 import {cmsRole} from './cms-roles.mjs';
-import {defaultImage,imagePattern,normalizeHome,usedImages} from '../cms/content.mjs';
+import {builtInImages,imagePattern,normalizeHome,usedImages} from '../cms/content.mjs';
 import baseline from '../site-content/home.json' with {type:'json'};
 
 const imageLimit = 768 * 1024;
@@ -129,10 +129,6 @@ async function publishDraft(query, publisher, actor, revision) {
       return saved;
     }
     const document = validatedDocument(job.document,true);
-    if (document.hero.featured?.id.length === 32 &&
-      !(await listTracks(query,null,document.hero.featured.id)).length) {
-      throw new ApiError(400,'Istaknuta pesma više nije javna. U Hero sekciji izaberi drugu pesmu.');
-    }
     if (baseline.release === 'initial') {
       await query(`INSERT INTO site_cms_releases(release,revision,document,verified_at)
         VALUES ('initial',0,$1::jsonb,now()) ON CONFLICT DO NOTHING`,[JSON.stringify(baseline.document)]);
@@ -169,7 +165,7 @@ export function createCmsApi(query, {publish, origin, role = cmsRole, fetcher = 
           const [draft,images,history] = await Promise.all([
             getDraft(query),query('SELECT name,original_name FROM site_cms_images ORDER BY added_at DESC,name',[]),getReleases(query)
           ]);
-          return json({draft,published:baseline.document,images:[{name:defaultImage,original_name:'Synthune · originalna Hero slika'},...images],
+          return json({draft,published:baseline.document,images:[...Object.entries(builtInImages).map(([name,original_name])=>({name,original_name})),...images],
             history,role:access,publishEnabled:Boolean(publish)});
         }
         if (path.startsWith('/api/cms/media/')) return await readImage(query,path.split('/').at(-1));

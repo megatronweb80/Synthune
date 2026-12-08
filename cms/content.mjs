@@ -1,7 +1,13 @@
 import {homeSections} from './home-fields.mjs';
 
-export const locales = ['sr', 'en'];
-export const defaultImage = 'hero-listeners.jpg';
+import {homePath, locales} from './locales.mjs';
+export {homePath, locales} from './locales.mjs';
+export const builtInImages = {
+  'hero-listeners-daylight.jpg': 'Synthune · Fotografija na dnevnom svetlu',
+  'hero-listeners-mono.jpg': 'Synthune · Crno-bela Hero slika',
+  'hero-listeners-ember.jpg': 'Synthune · Hero sa toplim svetlom',
+  'hero-listeners.jpg': 'Synthune · originalna Hero slika'
+};
 export const imagePattern = /^[a-f0-9]{64}\.webp$/;
 const tags = {paragraph:'p', bulletList:'ul', orderedList:'ol', listItem:'li'};
 export const emptyRichText = () => ({type:'doc', content:[{type:'paragraph'}]});
@@ -60,16 +66,16 @@ function cleanRich(doc) {
 function string(value, limit, name, required = false) {
   const text = typeof value === 'string' ? value.trim() : '';
   if (text.length > limit) throw new Error(`${name} može imati najviše ${limit} znakova.`);
-  if (required && !text) throw new Error(`Popuni polje „${name}“ na oba jezika pre objave.`);
+  if (required && !text) throw new Error(`Popuni polje „${name}“ pre objave.`);
   return text;
 }
 
 function translated(value, limit, name, required) {
-  return Object.fromEntries(locales.map(locale => [locale, string(value?.[locale],limit,name,required)]));
+  return Object.fromEntries(locales.map(locale => [locale, string(value?.[locale] ?? (locale !== 'sr' ? value?.en : undefined),limit,name,required)]));
 }
 
 function rich(value) {
-  return Object.fromEntries(locales.map(locale => [locale, cleanRich(value?.[locale])]));
+  return Object.fromEntries(locales.map(locale => [locale, cleanRich(value?.[locale] ?? (locale !== 'sr' ? value?.en : undefined))]));
 }
 
 function link(value, label, required) {
@@ -96,12 +102,12 @@ function color(value, fallback) {
 }
 
 export function buttonContrast(background, foreground) {
-  return contrast(background || '#0b141a',foreground);
+  return contrast(background || '#dce6ff',foreground);
 }
 
 function button(value, name, secondary, ready) {
-  const background = color(value?.background,secondary ? '' : '#96eee7');
-  const foreground = color(value?.foreground,secondary ? '#b5e6e7' : '#081619');
+  const background = color(value?.background,secondary ? '' : '#2447df');
+  const foreground = color(value?.foreground,secondary ? '#1b2d6f' : '#ffffff');
   if (ready && buttonContrast(background,foreground) < 4.5) {
     throw new Error(`Povećaj kontrast teksta i pozadine za „${name}“ na najmanje 4.5:1.`);
   }
@@ -118,7 +124,7 @@ function links(values, name, ready) {
 }
 
 function imageFile(value) {
-  if (value === defaultImage || (typeof value === 'string' && imagePattern.test(value))) return value;
+  if (typeof value === 'string' && (Object.hasOwn(builtInImages,value) || imagePattern.test(value))) return value;
   throw new Error('Izaberi sliku iz biblioteke.');
 }
 
@@ -140,7 +146,7 @@ function normalizeSection(schema, source, ready) {
     }
     const text = translated(value,field.max,field.label,ready);
     if (ready && field.initial.sr.includes('{count}') && locales.some(locale=>!text[locale].includes('{count}'))) {
-      throw new Error(`Zadrži {count} u polju „${field.label}“ na oba jezika.`);
+      throw new Error(`Zadrži {count} u polju „${field.label}“ u svim verzijama koje objavljuješ.`);
     }
     return [field.key,text];
   })));
@@ -153,11 +159,7 @@ export function normalizeHome(input, ready = false) {
   if (!hero || !faq || !seo || !Array.isArray(faq.items) || faq.items.length > 24) {
     throw new Error('Struktura početne nije ispravna. FAQ može imati do 24 pitanja.');
   }
-  const featured = hero.featured;
-  if (featured && (typeof featured.id !== 'string' || !/^(?:[0-5]|[a-f0-9]{32})$/.test(featured.id))) {
-    throw new Error('Izaberi ispravnu istaknutu pesmu.');
-  }
-  const canonical = translated(seo.canonical,400,'Kanonski URL');
+  const canonical = Object.fromEntries(locales.map(locale => [locale,string(seo.canonical?.[locale],400,'Kanonski URL')]));
   for (const locale of locales) {
     if (canonical[locale] && !safeLink(canonical[locale]).startsWith('https://')) throw new Error('Kanonski URL mora početi sa https://.');
   }
@@ -172,8 +174,6 @@ export function normalizeHome(input, ready = false) {
       image:{file:imageFile(hero.image?.file),alt:translated(hero.image?.alt,180,'Alt tekst slike',ready),
         x:position(hero.image?.x,62),y:position(hero.image?.y,48)},
       equalizer:hero.equalizer !== false,
-      featured:featured ? {id:featured.id,title:string(featured.title,100,'Istaknuta pesma',ready),
-        artist:translated(featured.artist,135,'Autor istaknute pesme',ready)} : null,
       primary:button(hero.primary,'Glavno dugme',false,ready),
       secondary:button(hero.secondary,'Pomoćno dugme',true,ready)
     },
@@ -214,7 +214,7 @@ export function renderRichText(node) {
 }
 
 export function publicImage(file) {
-  return file === defaultImage ? '/' + defaultImage : '/cms-media/' + encodeURIComponent(file);
+  return Object.hasOwn(builtInImages,file) ? '/' + file : '/cms-media/' + encodeURIComponent(file);
 }
 
 function renderButton(button, locale, isPrimary) {
@@ -225,8 +225,6 @@ function renderButton(button, locale, isPrimary) {
 
 export function renderHero(hero, locale, image = publicImage) {
   const second = [escapeHtml(hero.secondLine[locale]),hero.accent[locale] && `<em>${escapeHtml(hero.accent[locale])}</em>`].filter(Boolean).join(' ');
-  const feature = hero.featured;
-  const playLabel = locale === 'sr' ? 'Pusti' : 'Play';
   return `<section class="hero shell" data-cms-rendered>
     <div class="intro">
       <h1>${escapeHtml(hero.headline[locale])}${second ? '<br>' + second : ''}</h1>
@@ -236,7 +234,6 @@ export function renderHero(hero, locale, image = publicImage) {
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}" alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
-      ${feature ? `<figcaption data-hero-track="${escapeHtml(feature.id)}"><div><strong>${escapeHtml(feature.title)}</strong><span>${escapeHtml(feature.artist[locale])}</span></div><button class="play" type="button" data-sample="${escapeHtml(feature.id)}" aria-label="${playLabel} ${escapeHtml(feature.title)}" aria-pressed="false">▶</button></figcaption>` : ''}
     </figure>
   </section>`;
 }
@@ -258,10 +255,6 @@ export function renderFaq(faq, locale) {
   </section>`;
 }
 
-export function homePath(locale) {
-  return locale === 'en' ? '/index-en.html' : '/';
-}
-
 export function renderSeo(seo, locale, origin) {
   const canonical = language => seo.canonical[language] || new URL(homePath(language),origin).href;
   const absoluteImage = new URL(publicImage(seo.socialImage),origin).href;
@@ -271,8 +264,7 @@ export function renderSeo(seo, locale, origin) {
 <meta name="description" content="${description}" data-cms-rendered>
 <meta name="robots" content="${seo.indexable ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${escapeHtml(canonical(locale))}">
-<link rel="alternate" hreflang="sr" href="${escapeHtml(canonical('sr'))}">
-<link rel="alternate" hreflang="en" href="${escapeHtml(canonical('en'))}">
+${locales.map(language => `<link rel="alternate" hreflang="${language}" href="${escapeHtml(canonical(language))}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical('sr'))}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${escapeHtml(canonical(locale))}">

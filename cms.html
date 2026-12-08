@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Administracija sajta — Synthune</title>
-<link rel="icon" href="/synthune-icon.png" type="image/png">
-<link rel="stylesheet" href="/fonts/geist.css">
+<link rel="icon" href="/synthune-icon-daylight.png" type="image/png">
+<link rel="stylesheet" href="/fonts/typography.css">
 <link rel="stylesheet" href="/cms.css">
 <link rel="stylesheet" href="/workspace-switch.css">
 <link rel="stylesheet" href="/form-layout.css">
+<link rel="stylesheet" href="/experience.css">
 </head>
-<body>
+<body class="site-admin">
 <header class="cms-topbar">
   <div class="cms-brand">
-    <img src="/synthune-icon.png" width="34" height="34" alt="">
+    <img src="/synthune-icon-daylight.png" width="34" height="34" alt="">
     <div><strong>Synthune</strong></div>
     <a href="/">Nazad na sajt</a>
   </div>
@@ -57,6 +58,10 @@
       <div class="segmented" role="group" aria-label="Jezik sadržaja">
         <button type="button" data-locale="sr" aria-pressed="true">Srpski</button>
         <button type="button" data-locale="en" aria-pressed="false">English</button>
+        <button type="button" data-locale="es" aria-pressed="false">Español</button>
+        <button type="button" data-locale="de" aria-pressed="false">Deutsch</button>
+        <button type="button" data-locale="pt" aria-pressed="false">Português</button>
+        <button type="button" data-locale="fr" aria-pressed="false">Français</button>
       </div>
     </div>
     <div id="fields"></div>
@@ -109,7 +114,6 @@
   <option value="/pristup.html?mode=login">Prijava</option><option value="/pristup.html?mode=register">Registracija</option>
   <option value="/studio.html">Dashboard</option>
 </datalist>
-<script src="/catalog.js"></script>
 <script type="module" src="/cms-editor.js"></script>
 </body>
 </html>

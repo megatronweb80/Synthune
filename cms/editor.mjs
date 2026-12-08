@@ -3,8 +3,8 @@ import StarterKit from '@tiptap/starter-kit';
 import {homeSections} from './home-fields.mjs';
 import {renderHeader,renderPublicSection} from './home-sections.mjs';
 import {
-  buttonContrast,defaultImage,emptyRichText,escapeHtml as escape,normalizeHome,renderFaq,
-  renderFooter,renderHero,safeLink
+  buttonContrast,builtInImages,emptyRichText,escapeHtml as escape,normalizeHome,renderFaq,
+  homePath,renderFooter,renderHero,safeLink
 } from './content.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -27,9 +27,9 @@ let locale = 'sr';
 let displayWidth = 1120;
 let previewMode = 'ready';
 let draft, revision, published, role, publishEnabled;
-let images = [], tracks = [], history = [];
+let images = [], history = [];
 let dirty = false, busy = false, dragging, mediaDestination, linkEditor, previewTimer, pollTimer;
-const mediaUrl = file => file === defaultImage ? '/' + defaultImage : '/api/cms/media/' + encodeURIComponent(file);
+const mediaUrl = file => Object.hasOwn(builtInImages,file) ? '/' + file : '/api/cms/media/' + encodeURIComponent(file);
 const changedSections = () => Object.keys(draft).filter(key => JSON.stringify(draft[key]) !== JSON.stringify(published[key]));
 
 async function api(path = '', options) {
@@ -190,9 +190,6 @@ function range(axis, title) {
 }
 
 function heroFields() {
-  const selected = draft.hero.featured;
-  const choices = tracks.slice();
-  if (selected && !choices.some(track => track.id === selected.id)) choices.unshift({id:selected.id,title:selected.title,artist:selected.artist[locale]});
   return group('Naslov i opis',
     localized('hero.headline','Glavni naslov',{max:85,major:true,type:'H1'}) +
     `<div class="field-row">${localized('hero.secondLine','Drugi red',{max:85})}${localized('hero.accent','Naglašeni deo',{max:70})}</div>` +
@@ -201,10 +198,7 @@ function heroFields() {
       localized('hero.image.alt','Alt tekst za sliku',{max:180}) +
       `<div class="field-row">${range('x','Kadar levo / desno')}${range('y','Kadar gore / dole')}</div>`) +
     buttonFields('hero.primary','Glavno dugme') + buttonFields('hero.secondary','Pomoćno dugme') +
-    group('Istaknuta pesma i efekti',`<label class="field">Pesma u donjem uglu slike
-      <select id="featured-track"><option value="">Prikaži samo sliku</option>${choices.map(track =>
-        `<option value="${escape(track.id)}" ${selected?.id === track.id ? 'selected' : ''}>${escape(track.title)} · ${escape(track.artist)}</option>`).join('')}</select></label>` +
-      check('hero.equalizer','Prikaži ekvilajzer preko slike'));
+    group('Efekat na slici',check('hero.equalizer','Prikaži ekvilajzer preko slike'));
 }
 
 function repeatedItem(path,index,total,heading,body) {
@@ -362,7 +356,7 @@ function renderPreview() {
       const {title,description,canonical,socialImage,socialTitle,socialDescription} = content.seo;
       const name = title[locale];
       const copy = description[locale];
-      seo.innerHTML = `<div class="search-preview"><span>${escape(canonical[locale] || `synthune.netlify.app${locale==='en'?'/index-en.html':''}`)}</span>
+      seo.innerHTML = `<div class="search-preview"><span>${escape(canonical[locale] || `synthune.netlify.app${homePath(locale)}`)}</span>
         <strong>${escape(name)}</strong><p>${escape(copy)}</p></div>
         <div class="social-preview"><img src="${escape(mediaUrl(socialImage))}" alt="">
         <strong>${escape(socialTitle[locale] || name)}</strong><p>${escape(socialDescription[locale] || copy)}</p></div>`;
@@ -375,7 +369,7 @@ function renderPreview() {
       footer:renderFaq(content.faq,locale) + `<footer class="footer">${renderFooter(content.footer,locale)}</footer>`
     };
     frame.srcdoc = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-      <link rel="stylesheet" href="/fonts/geist.css"><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/account-menu.css">
+      <link rel="stylesheet" href="/fonts/typography.css"><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/account-menu.css"><link rel="stylesheet" href="/experience.css">
       <style>body{padding-top:12px}a,button{pointer-events:none}.help{padding-top:25px}.hero-signal::after{content:'▂▅▃▆▇▄▃▅';letter-spacing:.12em}.guest-account[hidden]{display:flex}.public-player{position:relative;margin-top:20px}</style>
       </head><body class="homepage">${previews[section] ?? renderPublicSection(section,content[section],locale,previewMode)}</body></html>`;
     resizePreview();
@@ -537,14 +531,7 @@ fields.addEventListener('input',event => {
 fields.addEventListener('change',event => {
   const control = event.target;
   if (control.dataset.upload && control.files[0]) uploadImage(control.files[0],control.dataset.upload);
-  if (control.id === 'featured-track') {
-    const track = tracks.find(item=>item.id===control.value);
-    if (!control.value) write('hero.featured',null);
-    else if (track) {
-      const label = track.artist + (track.country ? ` · ${track.country}` : '');
-      write('hero.featured',{id:track.id,title:track.title,artist:{sr:label,en:track.country==='Srbija'?`${track.artist} · Serbia`:label}});
-    }
-  }
+
 });
 
 document.addEventListener('click',event => {
@@ -674,7 +661,6 @@ try {
   setDraft(data.draft);
   published = normalizeHome(data.published);
   ({images,history,role,publishEnabled} = data);
-  tracks = demo.slice();
   $('#cms-workspace-switch').hidden = false;
   $('#cms-areas').hidden = role !== 'publisher';
   $('#editor-history').hidden = role === 'publisher';
@@ -683,16 +669,6 @@ try {
   showCmsView(new URLSearchParams(location.search).get('view'));
   pollDeploy(history[0]);
   message(role === 'publisher' && !publishEnabled ? 'Za objavu je potrebno povezati GitHub App. Čuvanje nacrta je dostupno.' : '');
-  fetch('/api/tracks').then(response => response.ok && response.json()).then(catalog => {
-    if (!catalog) return;
-    tracks.push(...catalog.tracks);
-    const select = $('#featured-track');
-    if (select) for (const track of catalog.tracks) {
-      if (![...select.options].some(option => option.value === track.id)) {
-        select.add(new Option(`${track.title} · ${track.artist}`,track.id));
-      }
-    }
-  }).catch(() => {});
 } catch (error) {
   message(error.message,true);
   if (error.status === 401) {

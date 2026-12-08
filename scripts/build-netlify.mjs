@@ -3,11 +3,12 @@ import {cp, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {locales, normalizeHome, renderFaq, renderFooter, renderHero, renderSeo, usedImages} from '../cms/content.mjs';
+import {languageTag} from '../cms/locales.mjs';
 import {renderHeader,renderHomeCopy,renderPublicSection} from '../cms/home-sections.mjs';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
-const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|demo-[0-5]\.wav|hero-listeners\.jpg|(?:synthune-icon|google-signin)\.png)$/;
+const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|demo-[0-5]\.wav|hero-listeners(?:-ember|-mono|-daylight)?\.jpg|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png)$/;
 const entry = JSON.parse(await readFile(new URL('site-content/home.json',root),'utf8'));
 const content = normalizeHome(entry.document,true);
 const origin = process.env.URL || 'https://synthune.netlify.app';
@@ -25,7 +26,7 @@ await build({
 
 const cssAndScripts = [
   ...files.map(file => file.name).filter(name => /\.(?:css|js)$/.test(name)),
-  'fonts/geist.css','cms-editor.js'
+  'fonts/typography.css','cms-editor.js'
 ];
 const versions = new Map(await Promise.all(cssAndScripts.map(async name => [
   name, createHash('sha256').update(await readFile(new URL(name,output))).digest('hex').slice(0,16)
@@ -47,7 +48,7 @@ await Promise.all(usedImages(content).map(file =>
 
 const home = await readFile(new URL('index.html',root),'utf8');
 for (const locale of locales) {
-  let html = home.replace('<html lang="sr-Latn">',`<html lang="${locale === 'sr' ? 'sr-Latn' : 'en'}" data-cms-locale="${locale}">`);
+  let html = home.replace('<html lang="sr-Latn">',`<html lang="${languageTag(locale)}" data-cms-locale="${locale}">`);
   html = section(html,'seo',renderSeo(content.seo,locale,origin));
   html = section(html,'header',renderHeader(content.header,locale));
   html = section(html,'hero',renderHero(content.hero,locale));
@@ -57,7 +58,7 @@ for (const locale of locales) {
   html = section(html,'faq',renderFaq(content.faq,locale));
   html = section(html,'footer',renderFooter(content.footer,locale));
   html = section(html,'home-copy',renderHomeCopy(content,locale));
-  await writeFile(new URL(locale === 'sr' ? 'index.html' : 'index-en.html',output),versionAssets(html));
+  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),versionAssets(html));
 }
 for (const file of files.filter(file => file.name.endsWith('.html') && file.name !== 'index.html')) {
   const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));

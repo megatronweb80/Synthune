@@ -1,6 +1,7 @@
 const i18n = (() => {
   const storageKey = 'frekvencija-language';
-  const supported = ['sr', 'en'];
+  const names = {sr:'Srpski', en:'English', es:'Español', de:'Deutsch', pt:'Português', fr:'Français'};
+  const supported = Object.keys(names);
   const languageOf = tag => tag.toLowerCase().split('-')[0];
   let preference;
   try { preference = localStorage.getItem(storageKey); } catch {}
@@ -9,7 +10,7 @@ const i18n = (() => {
     : browserLanguages.map(languageOf).find(code => supported.includes(code)) || 'en';
   const pageLocale = document.documentElement.dataset.cmsLocale;
   const language = supported.includes(pageLocale) ? pageLocale : preferred;
-  const locale = language === 'sr' ? 'sr-Latn' : 'en';
+  const locale = language === 'sr' ? 'sr-Latn' : language;
   const english = new Map(Object.entries({
     'Synthune — AI muzika iz celog sveta': 'Synthune — AI music from around the world',
     'Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.': 'Discover and publish music made with AI from around the world on Synthune.',
@@ -484,10 +485,19 @@ const i18n = (() => {
     'Otpremanje fajla nije završeno. Pokušaj ponovo.': 'The file upload did not finish. Try again.',
     'Otpremanje pesama trenutno nije dostupno.': 'Track uploads are currently unavailable.'
   }));
-  const text = source => language === 'en' ? english.get(source) ?? source : source;
+  const dictionary = typeof synthuneTranslations === 'undefined' ? undefined : synthuneTranslations[language];
+  function text(source) {
+    if (language === 'sr') return source;
+    const fallback = english.get(source) ?? source;
+    return dictionary && Object.hasOwn(dictionary, fallback) ? dictionary[fallback] : fallback;
+  }
+  const homePath = (code = language) => code === 'sr' ? '/' : `/index-${code}.html`;
   function error(message) {
     const limit = typeof message === 'string' && /^(Audio fajl|Omot|Profilna slika) može imati do (\d+) MB\.$/.exec(message);
-    if (language === 'en' && limit) return text(limit[1]) + ' can be up to ' + limit[2] + ' MB.';
+    if (language !== 'sr' && limit) {
+      const template = text('{file} can be up to {size} MB.');
+      return template.replace('{file}', text(limit[1])).replace('{size}', limit[2]);
+    }
     return text(message || 'Server trenutno nije dostupan.');
   }
   function googleAuthMessage(code) {
@@ -509,24 +519,35 @@ const i18n = (() => {
       if (node.parentElement?.closest('script, style, [data-language-picker]') ||
         (pageLocale && node.parentElement?.closest('[data-cms-rendered]'))) continue;
       const source = node.data.trim();
-      if (english.has(source)) node.data = node.data.replace(source, text(source));
+      if (english.has(source) || (dictionary && Object.hasOwn(dictionary, source))) node.data = node.data.replace(source, text(source));
     }
     for (const element of root.querySelectorAll('[aria-label], [placeholder], [alt], meta[name="description"]')) {
       if (pageLocale && element.closest('[data-cms-rendered]') && !element.matches('nav[data-cms-rendered]')) continue;
       for (const attribute of ['aria-label', 'placeholder', 'alt', 'content']) {
         const source = element.getAttribute(attribute);
-        if (english.has(source)) element.setAttribute(attribute, text(source));
+        if (english.has(source) || (dictionary && Object.hasOwn(dictionary, source))) element.setAttribute(attribute, text(source));
       }
     }
   }
   function goToLanguage(code) {
-    location.replace((code === 'en' ? '/index-en.html' : '/') + location.search + location.hash);
+    location.replace(homePath(code) + location.search + location.hash);
   }
   function setup() {
-    if (pageLocale === 'sr' && preferred === 'en') goToLanguage('en');
+    if (pageLocale === 'sr' && preferred !== 'sr') {
+      goToLanguage(preferred);
+      return;
+    }
+    if (pageLocale && pageLocale !== 'sr') {
+      try { localStorage.setItem(storageKey, language); } catch {}
+    }
     document.documentElement.lang = locale;
     localize(document);
     document.querySelectorAll('[data-language-picker]').forEach(select => {
+      select.replaceChildren(...supported.map(code => {
+        const option = new Option(names[code], code);
+        option.lang = code === 'sr' ? 'sr-Latn' : code;
+        return option;
+      }));
       select.value = language;
       select.setAttribute('aria-label', text('Jezik'));
       select.addEventListener('change', () => {
@@ -537,7 +558,7 @@ const i18n = (() => {
       });
     });
   }
-  return { text, error, googleAuthMessage, locale, setup, englishText: source => english.get(source) ?? source };
+  return { text, error, googleAuthMessage, locale, homePath, setup, englishText: source => english.get(source) ?? source };
 })();
 const t = i18n.text;
 i18n.setup();

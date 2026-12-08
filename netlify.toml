@@ -17,7 +17,7 @@
     Cache-Control = "no-cache, must-revalidate"
 
 [[headers]]
-  for = "/index-en*"
+  for = "/index-*.html"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
 

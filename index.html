@@ -2,8 +2,8 @@
 <html lang="sr-Latn">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/png" href="synthune-icon.png">
-<link rel="stylesheet" href="fonts/geist.css">
+<link rel="icon" type="image/png" href="synthune-icon-daylight.png">
+<link rel="stylesheet" href="fonts/typography.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- cms:seo -->
 <meta name="description" content="Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="playlists.css">
 <link rel="stylesheet" href="account-menu.css">
+<link rel="stylesheet" href="experience.css">
 </head>
 <body class="homepage">
 <a class="skip" href="#main">Pređi na sadržaj</a>
@@ -20,8 +21,10 @@
 <header class="header">
   <div class="shell topbar">
     <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a>
-    <nav aria-label="Glavna navigacija" data-cms-rendered><a href="#slusaj">Slušaj</a><a href="#radio">Radio</a><a href="#autori">Za autore</a><a href="#top-liste">Top-liste</a></nav>
-    <div class="entry">
+    <nav aria-label="Glavna navigacija" data-cms-rendered><a href="#slusaj">Slušaj</a><a href="#radio">Radio</a><a href="#top-liste">Top-liste</a></nav>
+    <button class="home-menu-toggle" type="button" aria-controls="home-menu" aria-expanded="false">Meni</button>
+    <div class="entry" id="home-menu">
+      <a href="#autori">Za autore</a>
       <select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select>
       <div class="guest-account" data-guest-account hidden>
         <a href="pristup.html?mode=login">Prijava</a>
@@ -48,12 +51,11 @@
     <div class="intro">
       <h1>AI muzika<br>iz celog <em>sveta.</em></h1>
       <p>Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI.</p>
-      <div class="actions"><a class="button" href="#slusaj">Preslušaj izbor</a><a class="quiet" href="#autori">Kako se objavljuje</a></div>
+      <div class="actions"><a class="button" href="#otkrij">Preslušaj izbor</a><a class="quiet" href="#autori">Kako se objavljuje</a></div>
     </div>
     <figure class="feature">
-      <img src="hero-listeners.jpg" alt="Troje mladih prijatelja uživa u muzici pod plavim i tirkiznim svetlima" width="1536" height="1024" fetchpriority="high">
+      <img src="hero-listeners-daylight.jpg" alt="Troje prijatelja uz muziku na krovu po sunčanom danu" width="1536" height="1024" fetchpriority="high">
       <div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>
-      <figcaption><div><strong>Neon posle kiše</strong><span>Luma Circuit · Srbija</span></div><button class="play" type="button" data-sample="0" aria-label="Pusti Neon posle kiše" aria-pressed="false">▶</button></figcaption>
     </figure>
   </section>
   <!-- /cms:hero -->
@@ -87,6 +89,22 @@
     <div class="discovery-shelves" id="discovery-shelves"></div>
   </section>
 <!-- /cms:discovery -->
+<!-- cms:charts -->
+  <section class="charts-info" id="top-liste">
+    <div class="shell charts-layout">
+      <div class="charts-intro"><div class="section-head"><h2>Top-liste publike</h2><p>Izbor publike po glasovima</p></div>
+      <p class="chart-method">Prijavi se i klikni na „Glasaj“ uz pesmu u katalogu ili na top-listi. Autori ne mogu da glasaju za pesme koje su objavili. U listu ulaze glasovi dati u izabranom periodu. Isti glas ulazi u sve periode kojima pripada.</p>
+      <div class="home-signal chart-signal" data-home-signal="chart" data-home-cue aria-hidden="true"></div></div>
+      <div class="chart-board">
+      <div class="vote-periods" aria-label="Period top-liste">
+        <button type="button" data-period="week" aria-pressed="true">Nedeljna</button>
+        <button type="button" data-period="month" aria-pressed="false">Mesečna</button>
+        <button type="button" data-period="year" aria-pressed="false">Godišnja</button>
+      </div>
+      <div class="releases" id="vote-list"></div></div>
+    </div>
+  </section>
+<!-- /cms:charts -->
 <!-- cms:award -->
   <section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title">
     <div class="award-panel">
@@ -143,22 +161,7 @@
     <p class="plan-rules">Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa.</p>
   </section>
 <!-- /cms:plans -->
-<!-- cms:charts -->
-  <section class="charts-info" id="top-liste">
-    <div class="shell charts-layout">
-      <div class="charts-intro"><div class="section-head"><h2>Top-liste publike</h2><p>Izbor publike po glasovima</p></div>
-      <p class="chart-method">Prijavi se i klikni na „Glasaj“ uz pesmu u katalogu ili na top-listi. Autori ne mogu da glasaju za pesme koje su objavili. U listu ulaze glasovi dati u izabranom periodu. Isti glas ulazi u sve periode kojima pripada.</p>
-      <div class="home-signal chart-signal" data-home-signal="chart" data-home-cue aria-hidden="true"></div></div>
-      <div class="chart-board">
-      <div class="vote-periods" aria-label="Period top-liste">
-        <button type="button" data-period="week" aria-pressed="true">Nedeljna</button>
-        <button type="button" data-period="month" aria-pressed="false">Mesečna</button>
-        <button type="button" data-period="year" aria-pressed="false">Godišnja</button>
-      </div>
-      <div class="releases" id="vote-list"></div></div>
-    </div>
-  </section>
-<!-- /cms:charts -->
+
   <!-- cms:faq -->
   <section class="shell help" id="pravila">
     <div><h2>Česta pitanja i pravila</h2><div class="faq-rings" data-home-cue aria-hidden="true"><i></i><i></i><i></i></div></div><div class="faq-list">
@@ -169,7 +172,7 @@
   </section>
   <!-- /cms:faq -->
 </main>
-<footer class="footer"><div class="footer-pulse" data-home-cue aria-hidden="true"></div><!-- cms:footer --><div class="shell"><strong>Synthune</strong><a href="#slusaj">Slušaj</a><a href="#pravila">Pravila zajednice</a></div><!-- /cms:footer --></footer>
+<footer class="footer"><!-- cms:footer --><div class="shell"><strong>Synthune</strong><a href="#slusaj">Slušaj</a><a href="#pravila">Pravila zajednice</a></div><!-- /cms:footer --></footer>
 <!-- cms:player -->
 <aside class="public-player" id="public-player" aria-label="Muzički plejer" hidden>
   <div class="now"><img id="now-cover" src="cover-0.jpg" alt="" width="42" height="42"><div><button id="now-title" type="button"></button><span id="now-artist"></span></div></div>
@@ -181,6 +184,7 @@
 <div id="vote-feedback" role="status"></div>
 <dialog id="track-dialog" aria-labelledby="track-title"></dialog>
 <dialog id="playlist-picker" aria-labelledby="playlist-picker-title"></dialog>
+<script src="i18n-translations.js"></script>
 <script src="i18n.js"></script>
 <script src="account-menu.js"></script>
 <script src="catalog.js"></script>

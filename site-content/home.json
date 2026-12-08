@@ -4,11 +4,19 @@
     "radio": {
       "heading": {
         "sr": "Synthune Radio",
-        "en": "Synthune Radio"
+        "en": "Synthune Radio",
+        "es": "Radio Synthune",
+        "de": "Synthune Radio",
+        "pt": "Rádio Synthune",
+        "fr": "Radio Synthune"
       },
       "station": {
         "sr": "Global Mix",
-        "en": "Global Mix"
+        "en": "Global Mix",
+        "es": "Mezcla global",
+        "de": "Globaler Mix",
+        "pt": "Mistura global",
+        "fr": "Mix mondial"
       },
       "description": {
         "sr": {
@@ -38,43 +46,131 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Música con IA de todo el catálogo, canción tras canción. Pon la radio y sigue explorando."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "KI-Musik aus dem ganzen Katalog, Titel für Titel. Starte das Radio und entdecke weiter."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Música com IA de todo o catálogo, faixa após faixa. Liga a rádio e continua a explorar."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "De la musique par IA de tout le catalogue, titre après titre. Lance la radio et poursuis tes découvertes."
+                }
+              ]
+            }
+          ]
         }
       },
       "play": {
         "sr": "Pusti radio",
-        "en": "Play radio"
+        "en": "Play radio",
+        "es": "Escuchar la radio",
+        "de": "Radio starten",
+        "pt": "Ouvir a rádio",
+        "fr": "Écouter la radio"
       },
       "pause": {
         "sr": "Pauziraj radio",
-        "en": "Pause radio"
+        "en": "Pause radio",
+        "es": "Pausar la radio",
+        "de": "Radio pausieren",
+        "pt": "Pausar a rádio",
+        "fr": "Mettre la radio en pause"
       },
       "resume": {
         "sr": "Nastavi radio",
-        "en": "Resume radio"
+        "en": "Resume radio",
+        "es": "Reanudar la radio",
+        "de": "Radio fortsetzen",
+        "pt": "Retomar a rádio",
+        "fr": "Reprendre la radio"
       },
       "playlist": {
         "sr": "Dodaj u plejlistu",
-        "en": "Add to playlist"
+        "en": "Add to playlist",
+        "es": "Añadir a la lista",
+        "de": "Zur Playlist hinzufügen",
+        "pt": "Adicionar à playlist",
+        "fr": "Ajouter à la playlist"
       },
       "openTrack": {
         "sr": "Otvori pesmu",
-        "en": "Open track"
+        "en": "Open track",
+        "es": "Abrir canción",
+        "de": "Titel öffnen",
+        "pt": "Abrir faixa",
+        "fr": "Ouvrir le titre"
       },
       "colors": {
-        "background": "#82dfd0",
-        "foreground": "#0b2327"
+        "background": "#ffffff",
+        "foreground": "#1737bd"
       },
       "loading": {
         "sr": "Pripremamo sledeće pesme…",
-        "en": "Finding the next tracks…"
+        "en": "Finding the next tracks…",
+        "es": "Buscando las próximas canciones…",
+        "de": "Nächste Titel werden gesucht…",
+        "pt": "A procurar as próximas faixas…",
+        "fr": "Recherche des prochains titres…"
       },
       "empty": {
         "sr": "Radio trenutno nema dostupnih pesama.",
-        "en": "Radio has no playable tracks right now."
+        "en": "Radio has no playable tracks right now.",
+        "es": "La radio no tiene canciones disponibles.",
+        "de": "Derzeit sind keine Titel im Radio verfügbar.",
+        "pt": "A rádio não tem faixas disponíveis de momento.",
+        "fr": "Aucun titre n’est disponible sur la radio."
       },
       "blocked": {
         "sr": "Klikni da nastaviš radio.",
-        "en": "Click to resume the radio."
+        "en": "Click to resume the radio.",
+        "es": "Pulsa para reanudar la radio.",
+        "de": "Klicke, um das Radio fortzusetzen.",
+        "pt": "Clica para retomar a rádio.",
+        "fr": "Clique pour reprendre la radio."
       },
       "disc": true,
       "orbit": true,
@@ -83,38 +179,70 @@
     "discovery": {
       "heading": {
         "sr": "Otkrij muziku",
-        "en": "Discover music"
+        "en": "Discover music",
+        "es": "Descubrir música",
+        "de": "Musik entdecken",
+        "pt": "Descobrir música",
+        "fr": "Découvrir la musique"
       },
       "record": true,
       "weekly": {
         "sr": "Najslušanije ove nedelje",
-        "en": "Most listened to this week"
+        "en": "Most listened to this week",
+        "es": "Lo más escuchado esta semana",
+        "de": "Diese Woche am meisten gehört",
+        "pt": "As mais ouvidas desta semana",
+        "fr": "Les plus écoutés cette semaine"
       },
       "weeklyEmpty": {
         "sr": "Još nema zabeleženih slušanja ove nedelje.",
-        "en": "No listens have been recorded this week yet."
+        "en": "No listens have been recorded this week yet.",
+        "es": "Aún no hay escuchas esta semana.",
+        "de": "Diese Woche wurden noch keine Wiedergaben erfasst.",
+        "pt": "Ainda não há audições registadas esta semana.",
+        "fr": "Aucune écoute enregistrée cette semaine."
       },
       "latest": {
         "sr": "Novo na platformi Synthune",
-        "en": "New on Synthune"
+        "en": "New on Synthune",
+        "es": "Novedades en Synthune",
+        "de": "Neu auf Synthune",
+        "pt": "Novidades no Synthune",
+        "fr": "Nouveautés sur Synthune"
       },
       "latestEmpty": {
         "sr": "Još nema novih pesama.",
-        "en": "No new tracks yet."
+        "en": "No new tracks yet.",
+        "es": "Aún no hay canciones nuevas.",
+        "de": "Noch keine neuen Titel.",
+        "pt": "Ainda não há faixas novas.",
+        "fr": "Aucun nouveau titre pour le moment."
       },
       "rediscover": {
         "sr": "Otkrij ponovo",
-        "en": "Rediscover"
+        "en": "Rediscover",
+        "es": "Redescubrir",
+        "de": "Wiederentdecken",
+        "pt": "Redescobrir",
+        "fr": "Redécouvrir"
       },
       "rediscoverEmpty": {
         "sr": "Još nema pesama za ponovno otkrivanje.",
-        "en": "There are no tracks to rediscover yet."
+        "en": "There are no tracks to rediscover yet.",
+        "es": "Aún no hay canciones para redescubrir.",
+        "de": "Noch keine Titel zum Wiederentdecken.",
+        "pt": "Ainda não há faixas para redescobrir.",
+        "fr": "Aucun titre à redécouvrir pour le moment."
       }
     },
     "award": {
       "heading": {
         "sr": "Najslušanija pesma meseca",
-        "en": "Most listened to track of the month"
+        "en": "Most listened to track of the month",
+        "es": "Canción más escuchada del mes",
+        "de": "Meistgehörter Titel des Monats",
+        "pt": "Faixa mais ouvida do mês",
+        "fr": "Titre le plus écouté du mois"
       },
       "description": {
         "sr": {
@@ -144,11 +272,71 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "El reconocimiento es para la canción con más oyentes únicos en el último mes completo. Cada oyente cuenta una vez por canción."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Die Auszeichnung geht an den Titel mit den meisten eindeutigen Hörern im letzten abgeschlossenen Kalendermonat. Jede Person zählt pro Titel einmal."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "O prémio vai para a faixa com mais ouvintes únicos no último mês civil completo. Cada ouvinte conta uma vez por faixa."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cette distinction revient au titre qui a réuni le plus d’auditeurs uniques le mois civil précédent. Chaque auditeur compte une fois par titre."
+                }
+              ]
+            }
+          ]
         }
       },
       "rulesTitle": {
         "sr": "Kako se bira pesma meseca?",
-        "en": "How is the track of the month chosen?"
+        "en": "How is the track of the month chosen?",
+        "es": "¿Cómo se elige la canción del mes?",
+        "de": "Wie wird der Titel des Monats ermittelt?",
+        "pt": "Como é escolhida a faixa do mês?",
+        "fr": "Comment le titre du mois est-il choisi ?"
       },
       "rules": {
         "sr": {
@@ -178,33 +366,113 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Participan las canciones publicadas. Las escuchas del propio artista no cuentan. En caso de empate, se comparte el reconocimiento. El mes se calcula en horario de Belgrado. Las reglas son iguales para todos los planes."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Veröffentlichte Titel sind teilnahmeberechtigt. Eigene Wiedergaben der Künstler zählen nicht. Bei Gleichstand teilen sich die Titel die Auszeichnung. Der Kalendermonat richtet sich nach Belgrader Zeit. Die Regeln gelten für alle Tarife."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "As faixas publicadas são elegíveis. As audições na conta do próprio artista não contam. Em caso de empate, o prémio é partilhado. O mês civil segue a hora de Belgrado. As regras são iguais para todos os planos."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Les titres publiés sont éligibles. Les écoutes depuis le compte de l’artiste ne comptent pas. En cas d’égalité, les titres se partagent la distinction. Le mois civil suit l’heure de Belgrade. Les mêmes règles s’appliquent à toutes les offres."
+                }
+              ]
+            }
+          ]
         }
       },
       "badge": {
         "sr": "Najslušanija pesma meseca",
-        "en": "Most listened to track of the month"
+        "en": "Most listened to track of the month",
+        "es": "Canción más escuchada del mes",
+        "de": "Meistgehörter Titel des Monats",
+        "pt": "Faixa mais ouvida do mês",
+        "fr": "Titre le plus écouté du mois"
       },
       "listeners": {
         "sr": "Jedinstveni slušaoci u ovom mesecu: {count}",
-        "en": "Unique listeners this month: {count}"
+        "en": "Unique listeners this month: {count}",
+        "es": "Oyentes únicos este mes: {count}",
+        "de": "Eindeutige Hörer diesen Monat: {count}",
+        "pt": "Ouvintes únicos este mês: {count}",
+        "fr": "Auditeurs uniques ce mois-ci : {count}"
       },
       "loading": {
         "sr": "Učitavanje rezultata…",
-        "en": "Loading results…"
+        "en": "Loading results…",
+        "es": "Cargando resultados…",
+        "de": "Ergebnisse werden geladen…",
+        "pt": "A carregar resultados…",
+        "fr": "Chargement des résultats…"
       },
       "empty": {
         "sr": "Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.",
-        "en": "No eligible tracks recorded any listens for this month."
+        "en": "No eligible tracks recorded any listens for this month.",
+        "es": "Ninguna canción elegible registró escuchas este mes.",
+        "de": "Diesen Monat wurden für keinen teilnahmeberechtigten Titel Wiedergaben erfasst.",
+        "pt": "Nenhuma faixa elegível registou audições este mês.",
+        "fr": "Aucun titre éligible n’a enregistré d’écoute ce mois-ci."
       },
       "unavailable": {
         "sr": "Rezultat trenutno nije dostupan.",
-        "en": "The result is temporarily unavailable."
+        "en": "The result is temporarily unavailable.",
+        "es": "El resultado no está disponible temporalmente.",
+        "de": "Das Ergebnis ist vorübergehend nicht verfügbar.",
+        "pt": "O resultado está temporariamente indisponível.",
+        "fr": "Le résultat est temporairement indisponible."
       }
     },
     "catalog": {
       "heading": {
         "sr": "Istraži katalog",
-        "en": "Browse the catalog"
+        "en": "Browse the catalog",
+        "es": "Explorar el catálogo",
+        "de": "Katalog durchsuchen",
+        "pt": "Explorar o catálogo",
+        "fr": "Explorer le catalogue"
       },
       "description": {
         "sr": {
@@ -234,97 +502,237 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Escucha sin cuenta"
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ohne Konto hören"
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ouve sem conta"
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Écoute sans compte"
+                }
+              ]
+            }
+          ]
         }
       },
       "search": {
         "sr": "Pretraga",
-        "en": "Search"
+        "en": "Search",
+        "es": "Buscar",
+        "de": "Suchen",
+        "pt": "Pesquisar",
+        "fr": "Rechercher"
       },
       "placeholder": {
         "sr": "Pesma, autor, zemlja ili jezik",
-        "en": "Track, artist, country, or language"
+        "en": "Track, artist, country, or language",
+        "es": "Canción, artista, país o idioma",
+        "de": "Titel, Künstler, Land oder Sprache",
+        "pt": "Faixa, artista, país ou idioma",
+        "fr": "Titre, artiste, pays ou langue"
       },
       "region": {
         "sr": "Region",
-        "en": "Region"
+        "en": "Region",
+        "es": "Región",
+        "de": "Region",
+        "pt": "Região",
+        "fr": "Région"
       },
       "allRegions": {
         "sr": "Svi regioni",
-        "en": "All regions"
+        "en": "All regions",
+        "es": "Todas las regiones",
+        "de": "Alle Regionen",
+        "pt": "Todas as regiões",
+        "fr": "Toutes les régions"
       },
       "genre": {
         "sr": "Žanr",
-        "en": "Genre"
+        "en": "Genre",
+        "es": "Género",
+        "de": "Genre",
+        "pt": "Género",
+        "fr": "Genre"
       },
       "allGenres": {
         "sr": "Svi žanrovi",
-        "en": "All genres"
+        "en": "All genres",
+        "es": "Todos los géneros",
+        "de": "Alle Genres",
+        "pt": "Todos os géneros",
+        "fr": "Tous les genres"
       },
       "country": {
         "sr": "Zemlja",
-        "en": "Country"
+        "en": "Country",
+        "es": "País",
+        "de": "Land",
+        "pt": "País",
+        "fr": "Pays"
       },
       "allCountries": {
         "sr": "Sve zemlje",
-        "en": "All countries"
+        "en": "All countries",
+        "es": "Todos los países",
+        "de": "Alle Länder",
+        "pt": "Todos os países",
+        "fr": "Tous les pays"
       },
       "language": {
         "sr": "Jezik",
-        "en": "Language"
+        "en": "Language",
+        "es": "Idioma",
+        "de": "Sprache",
+        "pt": "Idioma",
+        "fr": "Langue"
       },
       "allLanguages": {
         "sr": "Svi jezici",
-        "en": "All languages"
+        "en": "All languages",
+        "es": "Todos los idiomas",
+        "de": "Alle Sprachen",
+        "pt": "Todos os idiomas",
+        "fr": "Toutes les langues"
       },
       "order": {
         "sr": "Redosled",
-        "en": "Sort by"
+        "en": "Sort by",
+        "es": "Ordenar por",
+        "de": "Sortieren nach",
+        "pt": "Ordenar por",
+        "fr": "Trier par"
       },
       "newest": {
         "sr": "Najnovije",
-        "en": "Newest"
+        "en": "Newest",
+        "es": "Más recientes",
+        "de": "Neueste",
+        "pt": "Mais recentes",
+        "fr": "Les plus récents"
       },
       "weekly": {
         "sr": "Najslušanije ove nedelje",
-        "en": "Most listened to this week"
+        "en": "Most listened to this week",
+        "es": "Lo más escuchado esta semana",
+        "de": "Diese Woche am meisten gehört",
+        "pt": "As mais ouvidas desta semana",
+        "fr": "Les plus écoutés cette semaine"
       },
       "total": {
         "sr": "Najslušanije ukupno",
-        "en": "Most listened to overall"
+        "en": "Most listened to overall",
+        "es": "Lo más escuchado en total",
+        "de": "Insgesamt am meisten gehört",
+        "pt": "As mais ouvidas de sempre",
+        "fr": "Les plus écoutés de tous les temps"
       },
       "mix": {
         "sr": "Oko sveta",
-        "en": "Around the world"
+        "en": "Around the world",
+        "es": "Vuelta al mundo",
+        "de": "Um die Welt",
+        "pt": "À volta do mundo",
+        "fr": "Autour du monde"
       },
       "colors": {
-        "background": "#82dfd0",
-        "foreground": "#0b2327"
+        "background": "#2447df",
+        "foreground": "#ffffff"
       },
       "one": {
         "sr": "1 rezultat",
-        "en": "1 result"
+        "en": "1 result",
+        "es": "1 resultado",
+        "de": "1 Ergebnis",
+        "pt": "1 resultado",
+        "fr": "1 résultat"
       },
       "many": {
         "sr": "{count} rezultata",
-        "en": "{count} results"
+        "en": "{count} results",
+        "es": "{count} resultados",
+        "de": "{count} Ergebnisse",
+        "pt": "{count} resultados",
+        "fr": "{count} résultats"
       },
       "empty": {
         "sr": "Nema pesama za izabrane filtere.",
-        "en": "No tracks match the selected filters."
+        "en": "No tracks match the selected filters.",
+        "es": "Ninguna canción coincide con los filtros.",
+        "de": "Keine Titel entsprechen den gewählten Filtern.",
+        "pt": "Nenhuma faixa corresponde aos filtros escolhidos.",
+        "fr": "Aucun titre ne correspond aux filtres sélectionnés."
       },
       "unavailable": {
         "sr": "Javni katalog trenutno nije dostupan.",
-        "en": "The public catalog is currently unavailable."
+        "en": "The public catalog is currently unavailable.",
+        "es": "El catálogo público no está disponible en este momento.",
+        "de": "Der öffentliche Katalog ist derzeit nicht verfügbar.",
+        "pt": "O catálogo público está indisponível de momento.",
+        "fr": "Le catalogue public est actuellement indisponible."
       },
       "audioError": {
         "sr": "Zvuk nije dostupan. Pokušaj ponovo.",
-        "en": "Audio is unavailable. Try again."
+        "en": "Audio is unavailable. Try again.",
+        "es": "El audio no está disponible. Inténtalo de nuevo.",
+        "de": "Audio ist nicht verfügbar. Versuch es erneut.",
+        "pt": "O áudio está indisponível. Tenta novamente.",
+        "fr": "L’audio est indisponible. Réessaie."
       }
     },
     "authors": {
       "heading": {
         "sr": "Od ideje do objave",
-        "en": "From idea to release"
+        "en": "From idea to release",
+        "es": "De la idea al lanzamiento",
+        "de": "Von der Idee zur Veröffentlichung",
+        "pt": "Da ideia ao lançamento",
+        "fr": "De l’idée à la sortie"
       },
       "description": {
         "sr": {
@@ -354,11 +762,71 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sube el audio, la portada y la historia de la canción. Los oyentes pueden encontrar tu música por tu país o por el idioma de la letra."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Lade Audio, Cover und die Geschichte zum Titel hoch. Dein Publikum kann deine Musik nach deinem Land oder nach der Sprache des Titels finden."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Carrega o áudio, a capa e a história da faixa. Os ouvintes podem encontrar a tua música pelo teu país ou pelo idioma da faixa."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ajoute ton audio, ta pochette et l’histoire du titre. Les auditeurs peuvent trouver ta musique par ton pays ou par la langue du titre."
+                }
+              ]
+            }
+          ]
         }
       },
       "step1": {
         "sr": "Dodaj pesmu i omot",
-        "en": "Add your track and artwork"
+        "en": "Add your track and artwork",
+        "es": "Añade la canción y su portada",
+        "de": "Füge den Titel und das Cover hinzu",
+        "pt": "Adiciona a faixa e a capa",
+        "fr": "Ajoute le titre et la pochette"
       },
       "stepCopy1": {
         "sr": {
@@ -388,11 +856,71 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Usa archivos que tengas derecho a publicar."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Verwende Dateien, die du veröffentlichen darfst."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Usa ficheiros que tens autorização para publicar."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Utilise des fichiers que tu as le droit de publier."
+                }
+              ]
+            }
+          ]
         }
       },
       "step2": {
         "sr": "Unesi podatke za katalog",
-        "en": "Fill in the track details"
+        "en": "Fill in the track details",
+        "es": "Completa los datos de la canción",
+        "de": "Ergänze die Titelinformationen",
+        "pt": "Preenche os dados da faixa",
+        "fr": "Renseigne les informations du titre"
       },
       "stepCopy2": {
         "sr": {
@@ -422,11 +950,71 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Añade el título, el nombre artístico, el país, el idioma y el género."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Gib Titel, Künstlernamen, Land, Sprache und Genre an."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Indica o título, nome artístico, país, idioma e género."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Indique le titre, le nom d’artiste, le pays, la langue et le genre."
+                }
+              ]
+            }
+          ]
         }
       },
       "step3": {
         "sr": "Pošalji na pregled",
-        "en": "Submit for review"
+        "en": "Submit for review",
+        "es": "Enviar a revisión",
+        "de": "Zur Prüfung einreichen",
+        "pt": "Enviar para revisão",
+        "fr": "Soumettre pour validation"
       },
       "stepCopy3": {
         "sr": {
@@ -456,39 +1044,115 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Describe tu aportación y cómo usaste la IA. La canción se publica tras la aprobación."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Beschreibe deinen Beitrag und den Einsatz von KI. Dein Titel wird nach der Freigabe veröffentlicht."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Descreve o teu contributo e como usaste IA. A faixa fica pública depois de aprovada."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Décris ta contribution et ton usage de l’IA. Ton titre est publié après validation."
+                }
+              ]
+            }
+          ]
         }
       },
       "guest": {
         "label": {
           "sr": "Napravi nalog za autore",
-          "en": "Create an artist account"
+          "en": "Create an artist account",
+          "es": "Crear cuenta de artista",
+          "de": "Künstlerkonto erstellen",
+          "pt": "Criar conta de artista",
+          "fr": "Créer un compte artiste"
         },
         "href": "/pristup.html?mode=register",
-        "background": "#82dfd0",
-        "foreground": "#0b2327"
+        "background": "#2447df",
+        "foreground": "#ffffff"
       },
       "member": {
         "label": {
           "sr": "Moje pesme",
-          "en": "My tracks"
+          "en": "My tracks",
+          "es": "Mis canciones",
+          "de": "Meine Titel",
+          "pt": "As minhas faixas",
+          "fr": "Mes titres"
         },
         "href": "/studio.html?view=mine",
-        "background": "#82dfd0",
-        "foreground": "#0b2327"
+        "background": "#2447df",
+        "foreground": "#ffffff"
       }
     },
     "plans": {
       "heading": {
         "sr": "Paketi za autore",
-        "en": "Plans for artists"
+        "en": "Plans for artists",
+        "es": "Planes para artistas",
+        "de": "Tarife für Künstler",
+        "pt": "Planos para artistas",
+        "fr": "Offres pour les artistes"
       },
       "free": {
         "sr": "Besplatni",
-        "en": "Free"
+        "en": "Free",
+        "es": "Gratis",
+        "de": "Kostenlos",
+        "pt": "Gratuito",
+        "fr": "Gratuit"
       },
       "pro": {
         "sr": "Synthune Pro",
-        "en": "Synthune Pro"
+        "en": "Synthune Pro",
+        "es": "Synthune Pro",
+        "de": "Synthune Pro",
+        "pt": "Synthune Pro",
+        "fr": "Synthune Pro"
       },
       "proStatus": {
         "sr": {
@@ -514,6 +1178,62 @@
                 {
                   "type": "text",
                   "text": "Pro subscriptions are coming later."
+                }
+              ]
+            }
+          ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Las suscripciones Pro llegarán más adelante."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Pro-Abos folgen später."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "As subscrições Pro chegarão mais tarde."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "L’abonnement Pro sera proposé plus tard."
                 }
               ]
             }
@@ -548,17 +1268,81 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Los borradores, las canciones en revisión y las publicadas ocupan espacio mientras se guarden sus archivos. La votación y la moderación siguen las mismas reglas en ambos planes."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Entwürfe, Titel in Prüfung und veröffentlichte Titel belegen Speicher, solange ihre Dateien gespeichert sind. Für Abstimmung und Moderation gelten in beiden Tarifen dieselben Regeln."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Os rascunhos, as faixas em revisão e as publicadas ocupam espaço enquanto os ficheiros estiverem guardados. As regras de votação e moderação são iguais nos dois planos."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Les brouillons, les titres en cours de validation et les titres publiés occupent de l’espace tant que leurs fichiers sont stockés. Les règles de vote et de modération sont les mêmes pour les deux offres."
+                }
+              ]
+            }
+          ]
         }
       }
     },
     "charts": {
       "heading": {
         "sr": "Top-liste publike",
-        "en": "Listener charts"
+        "en": "Listener charts",
+        "es": "Listas del público",
+        "de": "Publikumscharts",
+        "pt": "Tops do público",
+        "fr": "Classements du public"
       },
       "subtitle": {
         "sr": "Izbor publike po glasovima",
-        "en": "Listeners’ choice by votes"
+        "en": "Listeners’ choice by votes",
+        "es": "Selección del público por votos",
+        "de": "Publikumswahl nach Stimmen",
+        "pt": "Escolhas do público por votos",
+        "fr": "Choix du public selon les votes"
       },
       "description": {
         "sr": {
@@ -588,128 +1372,296 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Inicia sesión y pulsa Votar junto a una canción elegible del catálogo o de la lista. Los artistas no pueden votar por sus propias canciones. Cada lista cuenta los votos de su periodo."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Melde dich an und klicke neben einem wählbaren Titel im Katalog oder in den Charts auf Abstimmen. Künstler können nicht für eigene Titel stimmen. Jede Liste zählt die Stimmen ihres Zeitraums."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Inicia sessão e clica em Votar junto a uma faixa elegível no catálogo ou nos tops. Os artistas não podem votar nas próprias faixas. Cada top conta os votos do respetivo período."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Connecte-toi et clique sur Voter à côté d’un titre éligible dans le catalogue ou les classements. Les artistes ne peuvent pas voter pour leurs propres titres. Chaque classement compte les votes de sa période."
+                }
+              ]
+            }
+          ]
         }
       },
       "equalizer": true,
       "period": {
         "sr": "Period top-liste",
-        "en": "Chart period"
+        "en": "Chart period",
+        "es": "Periodo de la lista",
+        "de": "Zeitraum der Charts",
+        "pt": "Período do top",
+        "fr": "Période du classement"
       },
       "week": {
         "sr": "Nedeljna",
-        "en": "Weekly"
+        "en": "Weekly",
+        "es": "Semanal",
+        "de": "Wöchentlich",
+        "pt": "Semanal",
+        "fr": "Hebdomadaire"
       },
       "month": {
         "sr": "Mesečna",
-        "en": "Monthly"
+        "en": "Monthly",
+        "es": "Mensual",
+        "de": "Monatlich",
+        "pt": "Mensal",
+        "fr": "Mensuel"
       },
       "year": {
         "sr": "Godišnja",
-        "en": "Yearly"
+        "en": "Yearly",
+        "es": "Anual",
+        "de": "Jährlich",
+        "pt": "Anual",
+        "fr": "Annuel"
       },
       "find": {
         "sr": "Pronađi pesmu za glasanje",
-        "en": "Find a track to vote for"
+        "en": "Find a track to vote for",
+        "es": "Buscar una canción para votar",
+        "de": "Titel zum Abstimmen finden",
+        "pt": "Encontrar uma faixa para votar",
+        "fr": "Trouver un titre pour lequel voter"
       },
       "vote": {
         "sr": "Glasaj",
-        "en": "Vote"
+        "en": "Vote",
+        "es": "Votar",
+        "de": "Abstimmen",
+        "pt": "Votar",
+        "fr": "Voter"
       },
       "withdraw": {
         "sr": "Povuci glas",
-        "en": "Remove vote"
+        "en": "Remove vote",
+        "es": "Retirar voto",
+        "de": "Stimme zurückziehen",
+        "pt": "Retirar voto",
+        "fr": "Retirer mon vote"
       },
       "signIn": {
         "sr": "Prijavi se za glasanje",
-        "en": "Sign in to vote"
+        "en": "Sign in to vote",
+        "es": "Inicia sesión para votar",
+        "de": "Zum Abstimmen anmelden",
+        "pt": "Inicia sessão para votar",
+        "fr": "Connecte-toi pour voter"
       },
       "colors": {
-        "background": "#1b3240",
-        "foreground": "#f8f6ee"
+        "background": "#edf0fd",
+        "foreground": "#1835a8"
       },
       "one": {
         "sr": "glas",
-        "en": "vote"
+        "en": "vote",
+        "es": "voto",
+        "de": "Stimme",
+        "pt": "voto",
+        "fr": "vote"
       },
       "many": {
         "sr": "glasova",
-        "en": "votes"
+        "en": "votes",
+        "es": "votos",
+        "de": "Stimmen",
+        "pt": "votos",
+        "fr": "votes"
       },
       "empty": {
         "sr": "Još nema glasova za ovaj period.",
-        "en": "There are no votes for this period yet."
+        "en": "There are no votes for this period yet.",
+        "es": "Aún no hay votos en este periodo.",
+        "de": "Für diesen Zeitraum gibt es noch keine Stimmen.",
+        "pt": "Ainda não há votos neste período.",
+        "fr": "Aucun vote pour cette période."
       },
       "unavailable": {
         "sr": "Top-liste trenutno nisu dostupne.",
-        "en": "Charts are currently unavailable."
+        "en": "Charts are currently unavailable.",
+        "es": "Las listas no están disponibles en este momento.",
+        "de": "Die Charts sind derzeit nicht verfügbar.",
+        "pt": "Os tops estão indisponíveis de momento.",
+        "fr": "Les classements sont actuellement indisponibles."
       },
       "ownTrack": {
         "sr": "Sopstvena pesma · glasanje nedostupno",
-        "en": "Your track · voting unavailable"
+        "en": "Your track · voting unavailable",
+        "es": "Tu canción · no puedes votar",
+        "de": "Dein Titel · Abstimmung nicht möglich",
+        "pt": "A tua faixa · voto indisponível",
+        "fr": "Ton titre · vote indisponible"
       },
       "voteUnavailable": {
         "sr": "Glasanje trenutno nije dostupno.",
-        "en": "Voting is currently unavailable."
+        "en": "Voting is currently unavailable.",
+        "es": "La votación no está disponible en este momento.",
+        "de": "Die Abstimmung ist derzeit nicht verfügbar.",
+        "pt": "A votação está indisponível de momento.",
+        "fr": "Le vote est actuellement indisponible."
       },
       "voteSaved": {
         "sr": "Glas je sačuvan.",
-        "en": "Vote saved."
+        "en": "Vote saved.",
+        "es": "Voto guardado.",
+        "de": "Stimme gespeichert.",
+        "pt": "Voto guardado.",
+        "fr": "Vote enregistré."
       },
       "voteRemoved": {
         "sr": "Glas je povučen.",
-        "en": "Vote removed."
+        "en": "Vote removed.",
+        "es": "Voto retirado.",
+        "de": "Stimme zurückgezogen.",
+        "pt": "Voto retirado.",
+        "fr": "Vote retiré."
       }
     },
     "player": {
       "label": {
         "sr": "Muzički plejer",
-        "en": "Music player"
+        "en": "Music player",
+        "es": "Reproductor de música",
+        "de": "Musikplayer",
+        "pt": "Leitor de música",
+        "fr": "Lecteur de musique"
       },
       "radio": {
         "sr": "Radio",
-        "en": "Radio"
+        "en": "Radio",
+        "es": "Radio",
+        "de": "Radio",
+        "pt": "Rádio",
+        "fr": "Radio"
       },
       "open": {
         "sr": "Otvori pesmu",
-        "en": "Open track"
+        "en": "Open track",
+        "es": "Abrir canción",
+        "de": "Titel öffnen",
+        "pt": "Abrir faixa",
+        "fr": "Ouvrir le titre"
       },
       "play": {
         "sr": "Pusti",
-        "en": "Play"
+        "en": "Play",
+        "es": "Reproducir",
+        "de": "Abspielen",
+        "pt": "Reproduzir",
+        "fr": "Lire"
       },
       "pause": {
         "sr": "Pauziraj",
-        "en": "Pause"
+        "en": "Pause",
+        "es": "Pausa",
+        "de": "Pause",
+        "pt": "Pausa",
+        "fr": "Pause"
       },
       "prev": {
         "sr": "Prethodna pesma",
-        "en": "Previous track"
+        "en": "Previous track",
+        "es": "Canción anterior",
+        "de": "Vorheriger Titel",
+        "pt": "Faixa anterior",
+        "fr": "Titre précédent"
       },
       "next": {
         "sr": "Sledeća pesma",
-        "en": "Next track"
+        "en": "Next track",
+        "es": "Canción siguiente",
+        "de": "Nächster Titel",
+        "pt": "Faixa seguinte",
+        "fr": "Titre suivant"
       },
       "seek": {
         "sr": "Pozicija u pesmi",
-        "en": "Playback position"
+        "en": "Playback position",
+        "es": "Posición de reproducción",
+        "de": "Wiedergabeposition",
+        "pt": "Posição de reprodução",
+        "fr": "Position de lecture"
       },
       "close": {
         "sr": "Zatvori plejer",
-        "en": "Close player"
+        "en": "Close player",
+        "es": "Cerrar reproductor",
+        "de": "Player schließen",
+        "pt": "Fechar leitor",
+        "fr": "Fermer le lecteur"
       }
     },
     "hero": {
       "headline": {
         "sr": "AI muzika",
-        "en": "AI music"
+        "en": "AI music",
+        "es": "Música con IA",
+        "de": "KI-Musik",
+        "pt": "Música com IA",
+        "fr": "Musique par IA"
       },
       "secondLine": {
         "sr": "iz celog",
-        "en": "without"
+        "en": "without",
+        "es": "sin",
+        "de": "ohne",
+        "pt": "sem",
+        "fr": "sans"
       },
       "accent": {
         "sr": "sveta.",
-        "en": "borders."
+        "en": "borders.",
+        "es": "fronteras.",
+        "de": "Grenzen.",
+        "pt": "fronteiras.",
+        "fr": "frontières."
       },
       "description": {
         "sr": {
@@ -739,67 +1691,143 @@
               ]
             }
           ]
+        },
+        "es": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Descubre canciones de distintos países o comparte la música que creaste con IA."
+                }
+              ]
+            }
+          ]
+        },
+        "de": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Entdecke Titel aus verschiedenen Ländern oder teile die Musik, die du mit KI erstellt hast."
+                }
+              ]
+            }
+          ]
+        },
+        "pt": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Descobre faixas de vários países ou partilha a música que criaste com IA."
+                }
+              ]
+            }
+          ]
+        },
+        "fr": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Découvre des titres de différents pays ou partage la musique que tu as créée avec l’IA."
+                }
+              ]
+            }
+          ]
         }
       },
       "image": {
-        "file": "hero-listeners.jpg",
+        "file": "hero-listeners-daylight.jpg",
         "alt": {
-          "sr": "Troje mladih prijatelja uživa u muzici pod plavim i tirkiznim svetlima",
-          "en": "Three young friends enjoying music under blue and teal lights"
+          "sr": "Troje prijatelja uz muziku na krovu po sunčanom danu",
+          "en": "Three friends enjoying music on a sunny rooftop",
+          "es": "Tres amigos disfrutan de la música en una azotea soleada",
+          "de": "Drei Freunde genießen Musik auf einer sonnigen Dachterrasse",
+          "pt": "Três amigos desfrutam de música num terraço ao sol",
+          "fr": "Trois amis profitent de la musique sur un toit ensoleillé"
         },
-        "x": 62,
-        "y": 48
+        "x": 50,
+        "y": 50
       },
       "equalizer": true,
-      "featured": {
-        "id": "0",
-        "title": "Neon posle kiše",
-        "artist": {
-          "sr": "Luma Circuit · Srbija",
-          "en": "Luma Circuit · Serbia"
-        }
-      },
       "primary": {
         "label": {
           "sr": "Preslušaj izbor",
-          "en": "Explore the music"
+          "en": "Explore the music",
+          "es": "Explorar la música",
+          "de": "Musik entdecken",
+          "pt": "Explorar a música",
+          "fr": "Explorer la musique"
         },
-        "href": "#slusaj",
-        "background": "#96eee7",
-        "foreground": "#081619"
+        "href": "#otkrij",
+        "background": "#2447df",
+        "foreground": "#ffffff"
       },
       "secondary": {
         "label": {
           "sr": "Kako se objavljuje",
-          "en": "How to publish"
+          "en": "How to publish",
+          "es": "Cómo publicar",
+          "de": "So veröffentlichst du Musik",
+          "pt": "Como publicar",
+          "fr": "Comment publier"
         },
         "href": "#autori",
         "background": "",
-        "foreground": "#b5e6e7"
+        "foreground": "#1b2d6f"
       }
     },
     "header": {
       "brand": {
         "sr": "Synthune",
-        "en": "Synthune"
+        "en": "Synthune",
+        "es": "Synthune",
+        "de": "Synthune",
+        "pt": "Synthune",
+        "fr": "Synthune"
       },
       "login": {
         "sr": "Prijava",
-        "en": "Sign in"
+        "en": "Sign in",
+        "es": "Iniciar sesión",
+        "de": "Anmelden",
+        "pt": "Iniciar sessão",
+        "fr": "Se connecter"
       },
       "register": {
         "sr": "Registracija",
-        "en": "Sign up"
+        "en": "Sign up",
+        "es": "Registrarse",
+        "de": "Registrieren",
+        "pt": "Criar conta",
+        "fr": "S’inscrire"
       },
       "registerColors": {
-        "background": "#82dfd0",
-        "foreground": "#0b2327"
+        "background": "#2447df",
+        "foreground": "#ffffff"
       },
       "links": [
         {
           "label": {
             "sr": "Slušaj",
-            "en": "Listen"
+            "en": "Listen",
+            "es": "Escuchar",
+            "de": "Hören",
+            "pt": "Ouvir",
+            "fr": "Écouter"
           },
           "href": "#slusaj",
           "visible": true
@@ -807,7 +1835,11 @@
         {
           "label": {
             "sr": "Radio",
-            "en": "Radio"
+            "en": "Radio",
+            "es": "Radio",
+            "de": "Radio",
+            "pt": "Rádio",
+            "fr": "Radio"
           },
           "href": "#radio",
           "visible": true
@@ -815,7 +1847,11 @@
         {
           "label": {
             "sr": "Za autore",
-            "en": "For artists"
+            "en": "For artists",
+            "es": "Para artistas",
+            "de": "Für Künstler",
+            "pt": "Para artistas",
+            "fr": "Pour les artistes"
           },
           "href": "#autori",
           "visible": true
@@ -823,7 +1859,11 @@
         {
           "label": {
             "sr": "Top-liste",
-            "en": "Charts"
+            "en": "Charts",
+            "es": "Listas",
+            "de": "Charts",
+            "pt": "Tops",
+            "fr": "Classements"
           },
           "href": "#top-liste",
           "visible": true
@@ -833,13 +1873,21 @@
     "footer": {
       "brand": {
         "sr": "Synthune",
-        "en": "Synthune"
+        "en": "Synthune",
+        "es": "Synthune",
+        "de": "Synthune",
+        "pt": "Synthune",
+        "fr": "Synthune"
       },
       "links": [
         {
           "label": {
             "sr": "Slušaj",
-            "en": "Listen"
+            "en": "Listen",
+            "es": "Escuchar",
+            "de": "Hören",
+            "pt": "Ouvir",
+            "fr": "Écouter"
           },
           "href": "#slusaj",
           "visible": true
@@ -847,7 +1895,11 @@
         {
           "label": {
             "sr": "Pravila zajednice",
-            "en": "Community rules"
+            "en": "Community rules",
+            "es": "Normas de la comunidad",
+            "de": "Community-Regeln",
+            "pt": "Regras da comunidade",
+            "fr": "Règles de la communauté"
           },
           "href": "#pravila",
           "visible": true
@@ -857,13 +1909,21 @@
     "faq": {
       "heading": {
         "sr": "Česta pitanja i pravila",
-        "en": "FAQ and community rules"
+        "en": "FAQ and community rules",
+        "es": "Preguntas frecuentes y normas",
+        "de": "FAQ und Community-Regeln",
+        "pt": "Perguntas frequentes e regras",
+        "fr": "FAQ et règles de la communauté"
       },
       "items": [
         {
           "question": {
             "sr": "Šta ovde spada u AI muziku?",
-            "en": "What counts as AI music?"
+            "en": "What counts as AI music?",
+            "es": "¿Qué se considera música con IA?",
+            "de": "Was zählt als KI-Musik?",
+            "pt": "O que conta como música com IA?",
+            "fr": "Qu’est-ce que la musique par IA ?"
           },
           "answer": {
             "sr": {
@@ -893,13 +1953,73 @@
                   ]
                 }
               ]
+            },
+            "es": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "La IA puede ayudar a crear voces, instrumentales o la producción. Explica en la descripción cómo la utilizaste y cuál fue tu aportación."
+                    }
+                  ]
+                }
+              ]
+            },
+            "de": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "KI kann bei Gesang, Instrumentals oder Produktion helfen. Erkläre in der Titelbeschreibung, wie du sie eingesetzt hast und was dein Beitrag war."
+                    }
+                  ]
+                }
+              ]
+            },
+            "pt": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A IA pode ajudar na criação de vozes, instrumentais ou na produção. Explica na descrição como a usaste e qual foi o teu contributo."
+                    }
+                  ]
+                }
+              ]
+            },
+            "fr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "L’IA peut aider à créer les voix, les instrumentaux ou à produire le titre. Explique dans la description comment tu l’as utilisée et ce que tu as apporté."
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
           "question": {
             "sr": "Šta smem da objavim?",
-            "en": "What can I publish?"
+            "en": "What can I publish?",
+            "es": "¿Qué puedo publicar?",
+            "de": "Was kann ich veröffentlichen?",
+            "pt": "O que posso publicar?",
+            "fr": "Que puis-je publier ?"
           },
           "answer": {
             "sr": {
@@ -929,13 +2049,73 @@
                   ]
                 }
               ]
+            },
+            "es": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Publica música hecha con IA, con datos precisos y audio reproducible. Necesitas autorización para el audio, la portada y las voces reconocibles. Se prohíben el spam, la suplantación y el acoso."
+                    }
+                  ]
+                }
+              ]
+            },
+            "de": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Veröffentliche KI-Musik mit korrekten Angaben und abspielbarem Audio. Für Audio, Cover und erkennbare Stimmen brauchst du eine Genehmigung. Spam, Identitätsmissbrauch und Belästigung sind verboten."
+                    }
+                  ]
+                }
+              ]
+            },
+            "pt": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Publica música criada com IA, com dados corretos e áudio reproduzível. Precisas de autorização para o áudio, a capa e as vozes reconhecíveis. Spam, usurpação de identidade e assédio são proibidos."
+                    }
+                  ]
+                }
+              ]
+            },
+            "fr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Publie de la musique créée avec l’IA, avec des informations exactes et un audio lisible. Tu dois avoir les autorisations pour l’audio, la pochette et les voix reconnaissables. Le spam, l’usurpation d’identité et le harcèlement sont interdits."
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
           "question": {
             "sr": "Kako radi pregled pesama?",
-            "en": "How does track review work?"
+            "en": "How does track review work?",
+            "es": "¿Cómo se revisan las canciones?",
+            "de": "Wie werden Titel geprüft?",
+            "pt": "Como funciona a revisão das faixas?",
+            "fr": "Comment les titres sont-ils validés ?"
           },
           "answer": {
             "sr": {
@@ -965,13 +2145,73 @@
                   ]
                 }
               ]
+            },
+            "es": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Un moderador escucha cada canción antes de publicarla. Las canciones en revisión son privadas. En Mis canciones puedes ver la decisión y los motivos de cambios o rechazos. Puedes tener hasta tres canciones pendientes."
+                    }
+                  ]
+                }
+              ]
+            },
+            "de": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Ein Moderator hört jeden Titel vor der Veröffentlichung an. Titel in Prüfung bleiben privat. Unter Meine Titel siehst du Entscheidungen und Feedback zu Änderungen oder Ablehnungen. Bis zu drei Titel können gleichzeitig ausstehen."
+                    }
+                  ]
+                }
+              ]
+            },
+            "pt": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Um moderador ouve cada faixa antes da publicação. As faixas em revisão são privadas. Em As minhas faixas podes ver a decisão e os motivos de pedidos de alteração ou rejeições. Podes ter até três faixas pendentes."
+                    }
+                  ]
+                }
+              ]
+            },
+            "fr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Un modérateur écoute chaque titre avant sa publication. Les titres en cours de validation sont privés. Dans Mes titres, tu vois la décision et les motifs des modifications demandées ou des refus. Tu peux avoir jusqu’à trois titres en attente."
+                    }
+                  ]
+                }
+              ]
             }
           }
         },
         {
           "question": {
             "sr": "Treba li mi nalog za slušanje?",
-            "en": "Do I need an account to listen?"
+            "en": "Do I need an account to listen?",
+            "es": "¿Necesito una cuenta para escuchar?",
+            "de": "Brauche ich ein Konto zum Hören?",
+            "pt": "Preciso de uma conta para ouvir ?",
+            "fr": "Faut-il un compte pour écouter ?"
           },
           "answer": {
             "sr": {
@@ -1001,6 +2241,62 @@
                   ]
                 }
               ]
+            },
+            "es": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Cualquiera puede escuchar el catálogo público. Para publicar necesitas una cuenta. Los visitantes con acceso a este servidor pueden escuchar las canciones publicadas."
+                    }
+                  ]
+                }
+              ]
+            },
+            "de": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alle können den öffentlichen Katalog hören. Zum Veröffentlichen brauchst du ein Konto. Veröffentlichte Titel sind für Besucher verfügbar, die diesen Server erreichen."
+                    }
+                  ]
+                }
+              ]
+            },
+            "pt": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Qualquer pessoa pode ouvir o catálogo público. Para publicar precisas de uma conta. As faixas publicadas estão disponíveis para quem tiver acesso a este servidor."
+                    }
+                  ]
+                }
+              ]
+            },
+            "fr": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Tout le monde peut écouter le catalogue public. Il faut un compte pour publier. Les titres publiés sont accessibles aux visiteurs qui peuvent accéder à ce serveur."
+                    }
+                  ]
+                }
+              ]
             }
           }
         }
@@ -1009,11 +2305,19 @@
     "seo": {
       "title": {
         "sr": "Synthune — AI muzika iz celog sveta",
-        "en": "Synthune — AI music from around the world"
+        "en": "Synthune — AI music from around the world",
+        "es": "Synthune — Música con IA de todo el mundo",
+        "de": "Synthune — KI-Musik aus aller Welt",
+        "pt": "Synthune — Música com IA de todo o mundo",
+        "fr": "Synthune — Musique par IA du monde entier"
       },
       "description": {
         "sr": "Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.",
-        "en": "Discover and publish music made with AI from around the world on Synthune."
+        "en": "Discover and publish music made with AI from around the world on Synthune.",
+        "es": "Descubre y publica música hecha con IA de todo el mundo en Synthune.",
+        "de": "Entdecke und veröffentliche KI-Musik aus aller Welt auf Synthune.",
+        "pt": "Descobre e publica música criada com IA de todo o mundo no Synthune.",
+        "fr": "Découvre et publie de la musique créée avec l’IA du monde entier sur Synthune."
       },
       "canonical": {
         "sr": "",
@@ -1021,13 +2325,21 @@
       },
       "socialTitle": {
         "sr": "Synthune — AI muzika iz celog sveta",
-        "en": "Synthune — AI music from around the world"
+        "en": "Synthune — AI music from around the world",
+        "es": "Synthune — Música con IA de todo el mundo",
+        "de": "Synthune — KI-Musik aus aller Welt",
+        "pt": "Synthune — Música com IA de todo o mundo",
+        "fr": "Synthune — Musique par IA du monde entier"
       },
       "socialDescription": {
         "sr": "Synthune je platforma za otkrivanje i objavljivanje muzike nastale uz pomoć AI, iz svih krajeva sveta.",
-        "en": "Discover and publish music made with AI from around the world on Synthune."
+        "en": "Discover and publish music made with AI from around the world on Synthune.",
+        "es": "Descubre y publica música hecha con IA de todo el mundo en Synthune.",
+        "de": "Entdecke und veröffentliche KI-Musik aus aller Welt auf Synthune.",
+        "pt": "Descobre e publica música criada com IA de todo o mundo no Synthune.",
+        "fr": "Découvre et publie de la musique créée avec l’IA du monde entier sur Synthune."
       },
-      "socialImage": "hero-listeners.jpg",
+      "socialImage": "hero-listeners-daylight.jpg",
       "indexable": true
     }
   }

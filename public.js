@@ -12,11 +12,42 @@ const status = find(playlistView ? '#shared-playlist-status' : profileView ? '#a
 if (playlistView || profileView) {
   document.documentElement.classList.add(playlistView ? 'shared-playlist-view' : 'author-view');
   find(playlistView ? '#shared-playlist-page' : '#author-page').hidden = false;
-  document.querySelectorAll('.topbar nav a[href^="#"], .footer a[href^="#"]').forEach(link => {
-    const home = document.documentElement.dataset.cmsLocale === 'en' ? 'index-en.html' : 'index.html';
+  document.querySelectorAll('.topbar nav a[href^="#"], #home-menu a[href^="#"], .footer a[href^="#"]').forEach(link => {
+    const home = i18n.homePath();
     link.setAttribute('href', home + link.getAttribute('href'));
   });
 }
+const sectionLinks = document.querySelectorAll('.topbar nav a[href^="#"], #home-menu a[href^="#"]');
+function updateSectionLinks() {
+  for (const link of sectionLinks) {
+    if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+updateSectionLinks();
+window.addEventListener('hashchange', updateSectionLinks);
+const menuToggle = find('.home-menu-toggle');
+const homeMenu = find('#home-menu');
+if (menuToggle && homeMenu) {
+  const header = find('.homepage .header');
+  new ResizeObserver(([entry]) => {
+    document.documentElement.style.setProperty('--home-header-height', `${entry.borderBoxSize[0].blockSize}px`);
+  }).observe(header);
+  const closeMenu = () => menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.addEventListener('click', () => {
+    menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') === 'false'));
+  });
+  homeMenu.addEventListener('click', event => {
+    if (event.target.closest('a[href^="#"]')) closeMenu();
+  });
+  find('.topbar').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      menuToggle.focus();
+    }
+  });
+}
+
 const search = find('#catalog-search');
 const region = find('#catalog-region');
 const genre = find('#catalog-genre');
@@ -109,8 +140,9 @@ async function loadMonthlyAward() {
   } catch {}
 }
 
-function trackCard(track, {caption = catalogFacet('genre', track.genre).label, featured = false, voting = true, showAward = true} = {}) {
-  return `<article class="${featured ? 'release-cover' : 'release-row'}">
+function trackCard(track, {caption = catalogFacet('genre', track.genre).label, featured = false, voting = true, showAward = true, rank = null} = {}) {
+  return `<article class="${featured ? 'release-cover' : 'release-row'}${rank === null ? '' : ' ranked-release'}">
+    ${rank === null ? '' : `<span class="chart-rank">${rank}</span>`}
     <img src="${safe(artwork(track))}" width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
     <div>
       <h3><button class="track-link" data-track="${track.id}">${safe(track.title)}</button></h3>
@@ -126,17 +158,17 @@ function trackCard(track, {caption = catalogFacet('genre', track.genre).label, f
 
 function renderDiscovery() {
   const newest = ranked(catalog, 'released');
-  const older = newest.slice(2);
+  const older = newest.slice(3);
   const weekNumber = Math.floor(Date.now() / (7 * 86400000));
-  const offset = weekNumber % older.length;
+  const offset = weekNumber % Math.max(older.length, 1);
   const rediscovered = older.slice(offset).concat(older.slice(0, offset));
   const shelves = [
-    ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
     ['latest','Novo na platformi Synthune','Još nema novih pesama.', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
+    ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
     ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => catalogFacet('genre', track.genre).label]
   ];
   find('#discovery-shelves').innerHTML = shelves.map(([key,title,empty,tracks,caption]) =>
-    `<section class="discovery-shelf"><h3>${safe(homeText('discovery',key,title))}</h3><div class="releases">${tracks.length ? tracks.slice(0, 2).map((track, index) => trackCard(track, {caption:caption(track), featured:index === 0, voting:false})).join('') : `<p>${safe(homeText('discovery',key+'Empty',empty))}</p>`}</div></section>`
+    `<section class="discovery-shelf shelf-${key}"><h3>${safe(homeText('discovery',key,title))}</h3><div class="releases">${tracks.length ? tracks.slice(0, 3).map(track => trackCard(track, {caption:caption(track), featured:key === 'latest', voting:false})).join('') : `<p>${safe(homeText('discovery',key+'Empty',empty))}</p>`}</div></section>`
   ).join('');
 }
 
@@ -145,10 +177,10 @@ function renderVotes() {
     button.setAttribute('aria-pressed', String(button.dataset.period === period));
   });
   const entries = voteState?.charts[period] || [];
-  const cards = entries.flatMap(({track, count}) => {
+  const cards = entries.flatMap(({track, count}, index) => {
     const song = catalog.find(item => item.id === track);
     const unit = count === 1 ? homeText('charts','one','glas') : homeText('charts','many','glasova');
-    return song ? [trackCard(song, {caption:count + ' ' + unit})] : [];
+    return song ? [trackCard(song, {caption:count + ' ' + unit, rank:index + 1})] : [];
   });
   const message = voteState ? homeText('charts','empty','Još nema glasova za ovaj period.') : homeText('charts','unavailable','Top-liste trenutno nisu dostupne.');
   find('#vote-list').innerHTML = cards.length ? cards.join('') :
@@ -664,8 +696,6 @@ async function initializeCatalog() {
     status.textContent = homeText('catalog','unavailable','Javni katalog trenutno nije dostupan.');
   }
   if (!playlistView && !profileView) {
-    const featured = find('[data-hero-track]');
-    if (featured) featured.hidden = !catalog.some(track => track.id === featured.dataset.heroTrack);
     fillFilters();
     renderDiscovery();
     renderMonthlyAward();

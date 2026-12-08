@@ -5,7 +5,7 @@
 .account-menu-trigger {
   display:flex; align-items:center; gap:8px; min-height:44px; max-width:200px;
   padding:4px 11px 4px 5px; border:1px solid #42636a; border-radius:999px;
-  background:#142830; color:var(--ink); font:600 .84rem Geist,system-ui,sans-serif;
+  background:#142830; color:var(--ink); font:600 .84rem var(--font-interface);
 }
 .account-menu-trigger:hover,.account-menu-trigger[aria-expanded="true"] { background:#1c373e; border-color:var(--accent); }
 .account-menu-avatar {
