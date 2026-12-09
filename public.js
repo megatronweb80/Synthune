@@ -465,8 +465,9 @@ function updatePlayer() {
     button.setAttribute('aria-pressed', String(playing));
   });
   const toggle = find('#public-toggle');
-  toggle.textContent = audio.paused ? '▶' : 'Ⅱ';
-  toggle.setAttribute('aria-label', homeText('player',audio.paused?'play':'pause',audio.paused?'Pusti':'Pauziraj'));
+  const isPlaying = !audio.paused && !audio.ended;
+  toggle.toggleAttribute('data-playing', isPlaying);
+  toggle.setAttribute('aria-label', homeText('player',isPlaying?'pause':'play',isPlaying?'Pauziraj':'Pusti'));
   updateTimeline();
   updateRadioControls();
 }

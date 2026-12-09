@@ -60,17 +60,20 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
       const station = value.disc || value.orbit || value.equalizer;
       return `<section class="shell radio-section" id="radio" aria-labelledby="radio-heading" data-cms-rendered>
         <div class="radio-card">
-          <div class="radio-copy">${heading('radio-heading')}<h3 class="station-name">${t('station')}</h3>${block('description')}
-            <div class="radio-actions">
-              <button class="button cms-colored" ${colors(value.colors)} id="radio-toggle" type="button" aria-pressed="${playing}" ${loading?'disabled':''}>${t(state)}</button>
-              <button class="radio-track" id="radio-track" type="button" ${playing||paused?'':'hidden'}>${preview?'Neon posle kiše':''}</button>
-              <span id="radio-author" hidden></span>
-              <button type="button" id="radio-playlist" class="playlist-add" ${playing||paused?'':'hidden'}>${t('playlist')}</button>
-            </div><p id="radio-status" role="status">${['empty','blocked'].includes(preview)?t(preview):''}</p>
-          </div>
           ${station?`<div class="radio-art" data-home-cue aria-hidden="true">
             ${value.orbit?'<div class="radio-orbit"></div>':''}${value.disc?'<div class="radio-disc"></div>':''}
             ${value.equalizer?`<div class="radio-meter">${cue}</div>`:''}</div>`:''}
+          <div class="radio-copy">
+            <p class="station-name">${t('station')}</p>${heading('radio-heading')}${block('description')}
+            <div class="radio-current">
+              <button class="radio-track" id="radio-track" type="button" ${playing||paused?'':'hidden'}>${preview?'Neon posle kiše':''}</button>
+              <span id="radio-author" hidden></span>
+            </div><p id="radio-status" role="status">${['empty','blocked'].includes(preview)?t(preview):''}</p>
+          </div>
+          <div class="radio-actions">
+            <button class="button cms-colored" ${colors(value.colors)} id="radio-toggle" type="button" aria-pressed="${playing}" ${loading?'disabled':''}>${t(state)}</button>
+            <button type="button" id="radio-playlist" class="playlist-add" ${playing||paused?'':'hidden'}>${t('playlist')}</button>
+          </div>
         </div></section>`;
     }
     case 'discovery': {
@@ -157,12 +160,18 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
     }
     case 'player':
       return `<aside class="public-player" id="public-player" aria-label="${t('label')}" ${preview ? '' : 'hidden'} data-cms-rendered>
-        <div class="now"><img id="now-cover" src="cover-0.jpg" loading="lazy" alt="" width="42" height="42"><div><button id="now-title" type="button">${preview?'Neon posle kiše':''}</button><span id="now-artist">${preview?'Luma Circuit':''}</span></div></div>
-        <div class="transport"><div class="transport-buttons"><span id="player-radio" class="player-radio" ${preview?'':'hidden'}>${t('radio')}</span>
-        <button id="public-prev" aria-label="${t('prev')}">⏮</button><button id="public-toggle" aria-label="${t('play')}">▶</button><button id="public-next" aria-label="${t('next')}">⏭</button></div>
-        <div class="timeline"><span id="public-elapsed">0:00</span><input id="public-seek" type="range" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="public-total">0:00</span></div></div>
-        <div class="player-actions"><button id="public-queue" type="button" aria-label="${t('queue')}" aria-haspopup="dialog" aria-controls="public-queue-dialog"><span aria-hidden="true">☷</span></button>
-        <button class="player-close" id="public-close" aria-label="${t('close')}">✕</button></div>
+        <div class="now">
+          <img id="now-cover" src="cover-0.jpg" loading="lazy" alt="" width="48" height="48">
+          <div class="now-copy"><button id="now-title" type="button">${preview?'Neon posle kiše':''}</button>
+            <div class="now-meta"><span id="now-artist">${preview?'Luma Circuit':''}</span><span id="player-radio" class="player-radio" ${preview?'':'hidden'}>${t('radio')}</span></div>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="transport-buttons"><button type="button" id="public-prev" aria-label="${t('prev')}"></button><button type="button" id="public-toggle" aria-label="${t('play')}"></button><button type="button" id="public-next" aria-label="${t('next')}"></button></div>
+          <div class="timeline"><span id="public-elapsed">0:00</span><input id="public-seek" type="range" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="public-total">0:00</span></div>
+        </div>
+        <div class="player-actions"><button id="public-queue" type="button" aria-label="${t('queue')}" aria-haspopup="dialog" aria-controls="public-queue-dialog"></button>
+          <button type="button" class="player-close" id="public-close" aria-label="${t('close')}"></button></div>
       </aside>`;
   }
   throw new Error('Nepoznata sekcija početne.');
