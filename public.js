@@ -10,6 +10,18 @@ const requestedPlaylist = trackPage ? null : publicParams.get('plejlista');
 const requestedAuthor = !trackPage && requestedPlaylist === null ? publicParams.get('autor') : null;
 const playlistView = requestedPlaylist !== null;
 const profileView = requestedAuthor !== null;
+const catalogView = !trackPage && !playlistView && !profileView && publicParams.get('view') === 'catalog';
+const catalogUrl = filters => i18n.homePath() + '?' + new URLSearchParams({view:'catalog', ...filters});
+if (catalogView) document.documentElement.classList.add('public-catalog-view');
+document.querySelectorAll('.topbar nav a[href="#slusaj"], .footer a[href="#slusaj"]').forEach(link => {
+  link.href = catalogUrl();
+  if (catalogView) link.setAttribute('aria-current','page');
+});
+if (catalogView) {
+  document.querySelectorAll('.topbar nav a[href^="#"], #home-menu a[href^="#"], .footer a[href^="#"]').forEach(link => {
+    link.href = i18n.homePath() + link.getAttribute('href');
+  });
+}
 const status = find(trackPage ? '#track-page-status' : playlistView ? '#shared-playlist-status' : profileView ? '#author-audio-status' : '#audio-status');
 if (trackPage || playlistView || profileView) {
   if (!trackPage) {
@@ -57,8 +69,11 @@ if (menuToggle && homeMenu) {
 }
 
 const search = find('#catalog-search');
+if (catalogView) search.value = (publicParams.get('q') || '').slice(0,120);
+let initialGenre = catalogView ? publicParams.get('genre') : null;
 const region = find('#catalog-region');
 const genre = find('#catalog-genre');
+const genreButtons = find('#catalog-genres');
 const country = find('#catalog-country');
 const language = find('#catalog-language');
 const order = find('#catalog-order');
@@ -99,8 +114,8 @@ const metrics = track => ({
 const trackListening = watchListening(audio, trackId => {
   const count = dialog.querySelector('[data-listen-count]');
   if (count?.dataset.listenCount === trackId) count.textContent = listenCountLabel(trackId);
-  if (!playlistView && !profileView) renderDiscovery();
-  if (!playlistView && !profileView && order.value !== 'released') renderCatalog();
+  if (!trackPage && !playlistView && !profileView) renderDiscovery();
+  if (!trackPage && !playlistView && !profileView && order.value !== 'released') renderCatalog();
   else updatePlayer();
 });
 function ranked(tracks, field) {
@@ -124,7 +139,7 @@ function awardBadge(track) {
 function renderMonthlyAward() {
   const result = find('#monthly-award-result');
   if (!monthlyAward) {
-    result.innerHTML = `<p>${safe(homeText('award','unavailable','Rezultat trenutno nije dostupan.'))}</p>`;
+    result.innerHTML = `<div class="award-status"><p>${safe(homeText('award','unavailable','Rezultat trenutno nije dostupan.'))}</p></div>`;
     return;
   }
   const number = new Intl.NumberFormat(i18n.locale);
@@ -132,12 +147,13 @@ function renderMonthlyAward() {
     const track = catalog.find(item => item.id === winner.track);
     if (!track) return [];
     const caption = homeText('award','listeners','Jedinstveni slušaoci u ovom mesecu: {count}').replaceAll('{count}',number.format(winner.listeners));
-    return [trackCard(track, {caption,voting:false,showAward:false})];
+    return [trackCard(track, {caption,featured:true,voting:false,showAward:false,pageLink:true})];
   });
   const empty = monthlyAward.winners.length ? homeText('award','unavailable','Rezultat trenutno nije dostupan.')
     : homeText('award','empty','Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.');
   result.innerHTML = `<h3>${safe(formatAwardMonth())}</h3>${cards.length
-    ? `<div class="releases">${cards.join('')}</div>` : `<p>${safe(empty)}</p>${!monthlyAward.winners.length ? newTracksLink() : ''}`}`;
+    ? `<div class="releases award-tracks">${cards.join('')}</div>`
+    : `<div class="award-status"><p>${safe(empty)}</p>${!monthlyAward.winners.length ? newTracksLink() : ''}</div>`}`;
 }
 
 async function loadMonthlyAward() {
@@ -169,8 +185,66 @@ function newTracksLink() {
   return `<a class="discovery-link" href="#new-tracks">${safe(homeText('discovery','exploreNew','Otkrij nove pesme'))}</a>`;
 }
 
+const heroFeatured = find('.hero-featured');
+const heroTrackIntro = find('.hero-track-intro');
+const heroTrackArt = find('.hero-track-art');
+const heroArtwork = find('.hero .feature > img');
+const demoPortraits = ['neon','kai','kai','kai','sara','neon'];
+const portrait = track => track.demo ? '/puls-avatar-' + demoPortraits[track.id] + '.jpg' : artwork(track);
+let featuredTimer;
+function scheduleFeatured() {
+  clearTimeout(featuredTimer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  featuredTimer = setTimeout(() => {
+    if (!heroFeatured.closest('.hero').matches(':focus-within,:hover') && !document.hidden && audio.paused) {
+      const options = [...heroFeatured.querySelectorAll('[data-featured]')];
+      const index = options.findIndex(option => option.dataset.featured === selectedFeatured);
+      if (options.length > 1) selectFeatured(options[(index + 1) % options.length].dataset.featured);
+      else scheduleFeatured();
+    } else scheduleFeatured();
+  },7000);
+}
+let selectedFeatured = '';
+
+function selectFeatured(id) {
+  const track = id && catalog.find(item => item.id === id);
+  selectedFeatured = track ? id : '';
+  for (const button of heroFeatured.querySelectorAll('[data-featured]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.featured === selectedFeatured));
+  }
+  find('.hero > .intro:first-child').hidden = Boolean(track);
+  heroTrackIntro.hidden = heroTrackArt.hidden = !track;
+  heroArtwork.classList.toggle('hero-photo-muted',Boolean(track));
+  scheduleFeatured();
+  if (!track) return;
+  heroTrackArt.src = artwork(track);
+  heroTrackIntro.innerHTML = `<p class="hero-track-genre">${safe(catalogFacet('genre',track.genre).label)}</p>
+    <h1>${safe(track.title)}</h1><p class="hero-track-artist"><img src="${safe(portrait(track))}" width="40" height="40" alt=""><span>${authorLink(track)}<small>${safe(catalogFacet('country',track.country).label)}</small></span></p>
+    <div class="actions"><button class="button hero-track-play" type="button" data-sample="${safe(track.id)}" aria-pressed="false">▶ ${t('Pusti pesmu')}</button>
+      <a class="quiet" href="${safe(trackUrl(track.id))}">${t('Javna stranica')}</a></div>`;
+  updatePlayer();
+}
+
+function renderFeatured(newest) {
+  const tracks = newest.slice(0, 3);
+  const key = tracks.map(track => track.id).join(',');
+  if (!heroFeatured || catalogView || heroFeatured.dataset.tracks === key) return;
+  heroFeatured.dataset.tracks = key;
+  const previous = document.activeElement?.closest('[data-featured]');
+  const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${safe(track.id)}" aria-pressed="false">
+    <img src="${safe(artwork(track))}" width="80" height="48" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
+  </button>`).join('');
+  heroFeatured.innerHTML = `<h2>${safe(homeText('discovery','featured','Izdvojeno'))}</h2><div class="hero-feature-list">
+    <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${safe(find('.hero .feature > img').getAttribute('src'))}" alt="" width="80" height="48">
+    <span><strong>${safe(homeText('radio','heading','Synthune Radio'))}</strong><small>${safe(homeText('radio','station','Global Mix'))}</small></span></button>${options}</div>`;
+  heroFeatured.hidden = false;
+  selectFeatured(tracks.some(track => track.id === selectedFeatured) ? selectedFeatured : '');
+  if (previous) [...heroFeatured.querySelectorAll('[data-featured]')].find(button => button.dataset.featured === previous.dataset.featured)?.focus({preventScroll:true});
+}
+
 function renderDiscovery() {
   const newest = ranked(catalog, 'released');
+  renderFeatured(newest);
   const older = newest.slice(3);
   const weekNumber = Math.floor(Date.now() / (7 * 86400000));
   const offset = weekNumber % Math.max(older.length, 1);
@@ -180,13 +254,35 @@ function renderDiscovery() {
     ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
     ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => catalogFacet('genre', track.genre).label]
   ];
-  find('#discovery-shelves').innerHTML = shelves.map(([key,title,empty,tracks,caption]) =>
+  const arrows = `<div class="shelf-actions">
+    <button type="button" data-shelf-scroll="-1" aria-label="${t('Prethodne pesme')}">‹</button>
+    <button type="button" data-shelf-scroll="1" aria-label="${t('Naredne pesme')}">›</button></div>`;
+  const shelf = ([key,title,empty,tracks,caption]) =>
     `<section class="discovery-shelf shelf-${key}"${key === 'latest' ? ' id="new-tracks"' : ''}>
-      <h3>${safe(homeText('discovery',key,title))}</h3>
-      ${key === 'weekly' ? `<p class="shelf-metric">${safe(homeText('discovery','weeklyMetric','Po broju jedinstvenih slušalaca'))}</p>` : ''}
-      <div class="releases">${tracks.length ? tracks.slice(0, 3).map(track => trackCard(track, {caption:caption(track), featured:key === 'latest', voting:false})).join('') : `<div class="shelf-empty"><p>${safe(homeText('discovery',key+'Empty',empty))}</p>${key === 'weekly' && newest.length ? newTracksLink() : ''}</div>`}</div>
-    </section>`
-  ).join('');
+      <div class="shelf-heading"><div><h3>${safe(homeText('discovery',key,title))}</h3>
+      ${key === 'weekly' ? `<p class="shelf-metric">${safe(homeText('discovery','weeklyMetric','Po broju jedinstvenih slušalaca'))}</p>` : ''}</div>
+      <div class="shelf-tools"><a href="${safe(catalogUrl())}">${t('Katalog')}</a>${arrows}</div></div>
+      <div class="releases">${tracks.length ? tracks.slice(0,12).map(track => trackCard(track, {caption:caption(track),featured:true,voting:false,pageLink:true})).join('') : `<div class="shelf-empty"><p>${safe(homeText('discovery',key+'Empty',empty))}</p></div>`}</div>
+    </section>`;
+  const genres = new Map();
+  const artists = new Map();
+  for (const track of newest) {
+    const {key, label} = catalogFacet('genre',track.genre);
+    if (key) genres.set(key,{label,count:(genres.get(key)?.count || 0) + 1});
+    const authorKey = track.author_id || (track.demo ? track.artist : '');
+    if (authorKey && !artists.has(authorKey)) artists.set(authorKey,track);
+  }
+  const genreImages = ['music','gaming','art','talk'];
+  const genreCards = [...genres].sort(([,a],[,b]) => b.count - a.count).slice(0,4).map(([key,item],index) =>
+    `<a class="puls-genre" href="${safe(catalogUrl({genre:key}))}"><img src="${safe(homeText('discovery','genreImage'+(index+1),'/puls-'+genreImages[index]+'.jpg'))}" alt="" loading="lazy">
+      <span><strong>${safe(item.label)}</strong><small>${safe(item.count === 1 ? homeText('catalog','one','1 rezultat') : homeText('catalog','many','{count} rezultata').replaceAll('{count}',item.count))}</small></span><b aria-hidden="true">↗</b></a>`).join('');
+  const artistCards = [...artists.values()].slice(0,12).map(track =>
+    `<a class="puls-artist" href="${safe(track.author_id ? authorUrl(track.author_id) : catalogUrl({q:track.artist}))}"><img src="${safe(portrait(track))}" width="112" height="112" alt="" loading="lazy">
+      <strong>${safe(track.artist)}</strong><small>${safe(catalogFacet('country',track.country).label)}</small></a>`).join('');
+  find('#discovery-shelves').innerHTML = shelf(shelves[0])
+    + (genreCards ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','genres','Istraži žanrove'))}</h3></div><div class="puls-genres">${genreCards}</div></section>` : '')
+    + (artistCards ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','artists','Autori za otkrivanje'))}</h3>${arrows}</div><div class="releases puls-artists">${artistCards}</div></section>` : '')
+    + shelf(shelves[1]) + shelf(shelves[2]);
 }
 
 function renderVotes() {
@@ -304,7 +400,7 @@ const catalogControls = [[region, 'region'], [genre, 'genre'], [country, 'countr
 
 function fillFilters() {
   for (const [select, field] of catalogControls) {
-    const selection = select.value;
+    const selection = select.value || (select === genre ? initialGenre : '');
     select.length = 1;
     const values = new Map();
     for (const track of catalog) {
@@ -314,10 +410,23 @@ function fillFilters() {
     const sorted = [...values].sort(([, a], [, b]) => a.localeCompare(b, i18n.locale));
     for (const [key, label] of sorted) select.add(new Option(label, key));
     if (values.has(selection)) select.value = selection;
+    if (select === genre && select.value) initialGenre = null;
+  }
+  if (genreButtons) {
+    genreButtons.replaceChildren(...Array.from(genre.options, option => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.catalogGenre = option.value;
+      button.textContent = option.textContent;
+      return button;
+    }));
   }
 }
 
 function renderCatalog() {
+  genreButtons?.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.catalogGenre === genre.value));
+  });
   const terms = catalogSearchTerms(search.value);
   const activeFilters = catalogControls.filter(([select]) => select.value);
   const chips = activeFilters.map(([select]) => [select.id, select.selectedOptions[0].textContent]);
@@ -350,7 +459,7 @@ function updatePlayer() {
       (current?.id === button.dataset.sample ? current : null);
     if (!track) return;
     const playing = track.id === current?.id && !audio.paused && !audio.ended;
-    button.textContent = (playing ? 'Ⅱ' : '▶') + (button.classList.contains('track-page-play') ?
+    button.textContent = (playing ? 'Ⅱ' : '▶') + (button.matches('.track-page-play,.hero-track-play') ?
       ' ' + t(playing ? 'Pauziraj' : 'Pusti pesmu') : '');
     button.setAttribute('aria-label', homeText('player',playing?'pause':'play',playing?'Pauziraj':'Pusti') + ' ' + track.title);
     button.setAttribute('aria-pressed', String(playing));
@@ -569,6 +678,16 @@ function showTrack(track, writeHistory = true) {
 document.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.hasAttribute('data-featured')) {
+    selectFeatured(button.dataset.featured);
+    return;
+  }
+  if (button.dataset.shelfScroll) {
+    const releases = button.closest('.discovery-shelf').querySelector('.releases');
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    releases.scrollBy({left: Number(button.dataset.shelfScroll) * releases.clientWidth, behavior});
+    return;
+  }
   if (button.dataset.playlistTrack) {
     openPlaylistPicker(catalog.find(track => track.id === button.dataset.playlistTrack));
     return;
@@ -639,7 +758,14 @@ find('#active-filters').addEventListener('click', event => {
     if (id === 'all' || control.id === id) control.value = '';
   }
   renderCatalog();
-  (find('#active-filters button') || (id === 'all' ? search : document.getElementById(id))).focus();
+  const focusTarget = id === genre.id ? genreButtons?.querySelector('[aria-pressed="true"]') : document.getElementById(id);
+  (find('#active-filters button') || focusTarget || search).focus();
+});
+genreButtons?.addEventListener('click', event => {
+  const button = event.target.closest('[data-catalog-genre]');
+  if (!button) return;
+  genre.value = button.dataset.catalogGenre;
+  renderCatalog();
 });
 search.addEventListener('input', renderCatalog);
 for (const control of [region, genre, country, language, order]) control.addEventListener('change', renderCatalog);

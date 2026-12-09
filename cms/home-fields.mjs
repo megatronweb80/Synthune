@@ -3,6 +3,7 @@ const text = (key,label,sr,en,max=120,level='') => ({key,label,kind:'text',initi
 const body = (key,label,sr,en) => ({key,label,kind:'rich',initial:value(...[sr,en].map(copy=>({
   type:'doc',content:[{type:'paragraph',content:[{type:'text',text:copy}]}]
 })))});
+const image = (key,label,initial) => ({key,label,kind:'image',initial});
 const toggle = (key,label) => ({key,label,kind:'flag',initial:true});
 const style = (key,label,background,foreground) => ({key,label,kind:'colors',initial:{background,foreground}});
 const action = (key,label,sr,en,href) => ({key,label,kind:'action',initial:{
@@ -39,13 +40,19 @@ export const homeSections = {
       toggle('disc','Prikaži rotirajuću ploču'),toggle('orbit','Prikaži krugove oko ploče'),toggle('equalizer','Prikaži ekvilajzer'))
   ],states:{ready:'Spreman',playing:'Reprodukcija',paused:'Pauza',loading:'Učitavanje',empty:'Bez pesama',blocked:'Traži klik'}},
   discovery:{title:'Otkrij muziku',groups:[
-    group('Naslov sekcije',h2('Otkrij muziku','Discover music'),toggle('record','Prikaži animirani vinil')),
+    group('Naslov sekcije',h2('Otkrij muziku','Discover music'),
+      text('featured','Naslov izbora u Hero sekciji','Izdvojeno','Featured',80),toggle('record','Prikaži animirani vinil')),
     group('Nedeljna polica',h3('weekly','Naslov police','Najslušanije ove nedelje','Most listened to this week'),
       text('weeklyMetric','Oznaka metrike','Po broju jedinstvenih slušalaca','Ranked by unique listeners',100),
       text('weeklyEmpty','Poruka bez slušanja','Još nema zabeleženih slušanja ove nedelje.','No listens have been recorded this week yet.',180)),
     group('Nove pesme',h3('latest','Naslov police','Novo na platformi Synthune','New on Synthune'),
       text('exploreNew','Link ka novim pesmama','Otkrij nove pesme','Discover new tracks',60),
       text('latestEmpty','Poruka bez novih pesama','Još nema novih pesama.','No new tracks yet.',180)),
+    group('Žanrovi i autori',h3('genres','Naslov žanrova','Istraži žanrove','Browse by genre'),
+      h3('artists','Naslov za autore','Autori za otkrivanje','Discover artists')),
+    group('Slike kartica žanrova',image('genreImage1','Prva kartica','puls-music.jpg'),
+      image('genreImage2','Druga kartica','puls-gaming.jpg'),image('genreImage3','Treća kartica','puls-art.jpg'),
+      image('genreImage4','Četvrta kartica','puls-talk.jpg')),
     group('Starije pesme',h3('rediscover','Naslov police','Otkrij ponovo','Rediscover'),
       text('rediscoverEmpty','Poruka bez pesama','Još nema pesama za ponovno otkrivanje.','There are no tracks to rediscover yet.',180))
   ],states:{ready:'Primer kartica',empty:'Prazne police'}},
@@ -88,6 +95,7 @@ export const homeSections = {
       text('audioError','Reprodukcija nije dostupna','Zvuk nije dostupan. Pokušaj ponovo.','Audio is unavailable. Try again.',180))
   ],states:{ready:'Primer kataloga',empty:'Bez rezultata',unavailable:'Greška'}},
   authors:{title:'Za autore',groups:[
+    group('Poziv za autore',h3('bannerTitle','Naslov poziva','Objavi svoju muziku','Release your music'),image('bannerImage','Pozadinska fotografija','puls-music.jpg')),
     group('Naslov i opis',h2('Od ideje do objave','From idea to release'),
       body('description','Uvod','Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.',
         'Upload your audio, artwork, and the story behind the track. Listeners can find your music by your country or by the language of the song.')),

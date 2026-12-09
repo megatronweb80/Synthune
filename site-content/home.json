@@ -145,8 +145,8 @@
         "fr": "Ouvrir le titre"
       },
       "colors": {
-        "background": "#ffffff",
-        "foreground": "#1737bd"
+        "background": "#fafafa",
+        "foreground": "#111113"
       },
       "loading": {
         "sr": "Pripremamo sledeće pesme…",
@@ -249,6 +249,30 @@
         "de": "Nach Anzahl einzelner Hörer",
         "pt": "Por número de ouvintes únicos",
         "fr": "Par nombre d’auditeurs uniques"
+      },
+      "featured": {
+        "sr": "Izdvojeno",
+        "en": "Featured",
+        "es": "Destacado",
+        "de": "Highlights",
+        "pt": "Em destaque",
+        "fr": "À la une"
+      },
+      "genres": {
+        "sr": "Istraži žanrove",
+        "en": "Browse by genre",
+        "es": "Explora por género",
+        "de": "Nach Genre stöbern",
+        "pt": "Explorar por gênero",
+        "fr": "Explorer par genre"
+      },
+      "artists": {
+        "sr": "Autori za otkrivanje",
+        "en": "Discover artists",
+        "es": "Descubre artistas",
+        "de": "Entdecke Künstler",
+        "pt": "Descubra artistas",
+        "fr": "Découvrir les artistes"
       }
     },
     "award": {
@@ -697,8 +721,8 @@
         "fr": "Autour du monde"
       },
       "colors": {
-        "background": "#2447df",
-        "foreground": "#ffffff"
+        "background": "#fafafa",
+        "foreground": "#111113"
       },
       "one": {
         "sr": "1 rezultat",
@@ -1128,8 +1152,8 @@
           "fr": "Créer un compte artiste"
         },
         "href": "/pristup.html?mode=register",
-        "background": "#2447df",
-        "foreground": "#ffffff"
+        "background": "#fafafa",
+        "foreground": "#111113"
       },
       "member": {
         "label": {
@@ -1141,8 +1165,16 @@
           "fr": "Mes titres"
         },
         "href": "/studio.html?view=mine",
-        "background": "#2447df",
-        "foreground": "#ffffff"
+        "background": "#fafafa",
+        "foreground": "#111113"
+      },
+      "bannerTitle": {
+        "sr": "Objavi svoju muziku",
+        "en": "Release your music",
+        "es": "Publica tu música",
+        "de": "Veröffentliche deine Musik",
+        "pt": "Publique sua música",
+        "fr": "Publiez votre musique"
       }
     },
     "plans": {
@@ -1512,8 +1544,8 @@
         "fr": "Connecte-toi pour voter"
       },
       "colors": {
-        "background": "#edf0fd",
-        "foreground": "#1835a8"
+        "background": "#242427",
+        "foreground": "#fafafa"
       },
       "one": {
         "sr": "glas",
@@ -1790,19 +1822,19 @@
         }
       },
       "image": {
-        "file": "hero-listeners-daylight.jpg",
+        "file": "puls-hero.jpg",
         "alt": {
-          "sr": "Troje prijatelja uz muziku na krovu po sunčanom danu",
-          "en": "Three friends enjoying music on a sunny rooftop",
-          "es": "Tres amigos disfrutan de la música en una azotea soleada",
-          "de": "Drei Freunde genießen Musik auf einer sonnigen Dachterrasse",
-          "pt": "Três amigos desfrutam de música num terraço ao sol",
-          "fr": "Trois amis profitent de la musique sur un toit ensoleillé"
+          "sr": "RGB osvetljena postavka za striming",
+          "en": "RGB-lit streaming setup",
+          "es": "Equipo de streaming con luces RGB",
+          "de": "Streaming-Setup mit RGB-Beleuchtung",
+          "pt": "Estação de streaming iluminada em RGB",
+          "fr": "Configuration de streaming éclairée en RGB"
         },
         "x": 50,
         "y": 50
       },
-      "equalizer": true,
+      "equalizer": false,
       "primary": {
         "label": {
           "sr": "Pusti Synthune Radio",
@@ -1813,8 +1845,8 @@
           "fr": "Écouter Synthune Radio"
         },
         "href": "#radio",
-        "background": "#2447df",
-        "foreground": "#ffffff"
+        "background": "#fafafa",
+        "foreground": "#111113"
       },
       "secondary": {
         "label": {
@@ -1826,8 +1858,8 @@
           "fr": "Découvrir de nouveaux titres"
         },
         "href": "#otkrij",
-        "background": "",
-        "foreground": "#1b2d6f"
+        "background": "#202024",
+        "foreground": "#fafafa"
       }
     },
     "header": {
@@ -1856,8 +1888,8 @@
         "fr": "S’inscrire"
       },
       "registerColors": {
-        "background": "#2447df",
-        "foreground": "#ffffff"
+        "background": "#fafafa",
+        "foreground": "#111113"
       },
       "links": [
         {
@@ -1944,7 +1976,15 @@
           "href": "#pravila",
           "visible": true
         }
-      ]
+      ],
+      "description": {
+        "sr": "Otkrij AI muziku iz celog sveta.",
+        "en": "Discover AI music from around the world.",
+        "es": "Descubre música con IA de todo el mundo.",
+        "de": "Entdecke KI-Musik aus aller Welt.",
+        "pt": "Descubra músicas de IA do mundo todo.",
+        "fr": "Découvrez la musique IA du monde entier."
+      }
     },
     "faq": {
       "heading": {
@@ -2379,7 +2419,7 @@
         "pt": "Descobre e publica música criada com IA de todo o mundo no Synthune.",
         "fr": "Découvre et publie de la musique créée avec l’IA du monde entier sur Synthune."
       },
-      "socialImage": "hero-listeners-daylight.jpg",
+      "socialImage": "puls-hero.jpg",
       "indexable": true
     }
   }

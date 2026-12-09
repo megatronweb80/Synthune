@@ -3,6 +3,11 @@ import {homeSections} from './home-fields.mjs';
 import {homePath, locales} from './locales.mjs';
 export {homePath, locales} from './locales.mjs';
 export const builtInImages = {
+  'puls-hero.jpg': 'Puls · naslovna fotografija',
+  'puls-music.jpg': 'Puls · muzička scena',
+  'puls-gaming.jpg': 'Puls · igračka oprema',
+  'puls-art.jpg': 'Puls · umetnički studio',
+  'puls-talk.jpg': 'Puls · radni prostor',
   'hero-listeners-daylight.jpg': 'Synthune · Fotografija na dnevnom svetlu',
   'hero-listeners-mono.jpg': 'Synthune · Crno-bela Hero slika',
   'hero-listeners-ember.jpg': 'Synthune · Hero sa toplim svetlom',
@@ -135,6 +140,7 @@ function position(value, fallback) {
 function normalizeSection(schema, source, ready) {
   return Object.fromEntries(schema.groups.flatMap(group => group.fields.map(field => {
     const value = source?.[field.key] ?? field.initial;
+    if (field.kind === 'image') return [field.key,imageFile(value)];
     if (field.kind === 'rich') return [field.key,rich(value)];
     if (field.kind === 'flag') return [field.key,value !== false];
     if (field.kind === 'action') return [field.key,button(value,field.label,false,ready)];
@@ -178,7 +184,11 @@ export function normalizeHome(input, ready = false) {
       secondary:button(hero.secondary,'Pomoćno dugme',true,ready)
     },
     header:{...normalizeSection(homeSections.header,input.header,ready),links:links(input.header?.links,'Glavni meni',ready)},
-    footer:{brand:translated(input.footer?.brand,80,'Tekst u footeru',ready),links:links(input.footer?.links,'Footer',ready)},
+    footer:{
+      brand:translated(input.footer?.brand,80,'Tekst u footeru',ready),
+      description:translated(input.footer?.description,160,'Opis u footeru'),
+      links:links(input.footer?.links,'Footer',ready)
+    },
     faq:{heading:translated(faq.heading,110,'H2 · Naslov FAQ sekcije',ready),
       items:faq.items.map((item,index) => ({
         question:translated(item?.question,160,`FAQ · pitanje ${index+1}`,ready),
@@ -223,21 +233,32 @@ function renderButton(button, locale, isPrimary) {
   return `<a class="${isPrimary ? 'button' : 'quiet'} cms-hero-cta" ${button.href ? `href="${escapeHtml(button.href)}"` : ''}${isPrimary && button.href === '#radio' ? ' data-start-radio' : ''} style="--cms-button-fg:${color}${background}">${escapeHtml(button.label[locale])}</a>`;
 }
 
-export function renderHero(hero, locale, image = publicImage) {
+export function renderHero(hero, locale, image = publicImage, featuredPreview) {
   const second = [escapeHtml(hero.secondLine[locale]),hero.accent[locale] && `<em>${escapeHtml(hero.accent[locale])}</em>`].filter(Boolean).join(' ');
-  const responsive = hero.image.file === 'hero-listeners-daylight.jpg'
-    ? ' srcset="/hero-listeners-daylight-640.jpg 640w, /hero-listeners-daylight-1024.jpg 1024w, /hero-listeners-daylight.jpg 1536w" sizes="(max-width: 740px) 94vw, (max-width: 1440px) 48vw, 687px"'
+  const responsive = hero.image.file === 'puls-hero.jpg'
+    ? ' srcset="/puls-hero-small.jpg 768w, /puls-hero.jpg 1920w" sizes="100vw"'
+    : hero.image.file === 'hero-listeners-daylight.jpg'
+    ? ' srcset="/hero-listeners-daylight-640.jpg 640w, /hero-listeners-daylight-1024.jpg 1024w, /hero-listeners-daylight.jpg 1536w" sizes="100vw"'
     : '';
   return `<section class="hero shell" data-cms-rendered>
     <div class="intro">
-      <h1>${escapeHtml(hero.headline[locale])}${second ? '<br>' + second : ''}</h1>
+      <p class="hero-track-genre">Synthune</p>
+      <h1>${escapeHtml(hero.headline[locale])}${second ? ' ' + second : ''}</h1>
       <div class="hero-description">${renderRichText(hero.description[locale])}</div>
       <div class="actions">${renderButton(hero.primary,locale,true)}${renderButton(hero.secondary,locale,false)}</div>
     </div>
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
+      <img class="hero-track-art" alt="" width="512" height="512" hidden>
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
     </figure>
+    <div class="intro hero-track-intro" hidden></div>
+    <aside class="hero-featured"${featuredPreview ? '' : ' hidden'}>
+      ${featuredPreview ? `<h2>${escapeHtml(featuredPreview)}</h2><div class="hero-feature-list">
+        <button type="button" class="hero-feature-option" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="80" height="48"><span><strong>Synthune Radio</strong><small>Global Mix</small></span></button>
+        <button type="button" class="hero-feature-option" aria-pressed="false"><img src="/cover-0.jpg" alt="" width="80" height="48"><span><strong>Neon posle kiše</strong><small>Luma Circuit</small></span></button>
+      </div>` : ''}
+    </aside>
   </section>`;
 }
 
@@ -247,13 +268,20 @@ export function renderLinks(links, locale) {
 }
 
 export function renderFooter(footer, locale) {
-  return `<div class="shell" data-cms-rendered><strong>${escapeHtml(footer.brand[locale])}</strong>${renderLinks(footer.links,locale)}</div>`;
+  const brand = escapeHtml(footer.brand[locale]);
+  const description = escapeHtml(footer.description[locale]);
+  return `<div class="shell" data-cms-rendered>
+    <div class="footer-identity"><a class="brand" href="${homePath(locale)}">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
+      ${description ? `<p>${description}</p>` : ''}</div>
+    <nav>${renderLinks(footer.links,locale)}</nav>
+  </div>`;
 }
 
 export function renderFaq(faq, locale) {
   const questions = faq.items.map(item => `<details><summary>${escapeHtml(item.question[locale])}</summary>${renderRichText(item.answer[locale])}</details>`).join('');
   return `<section class="shell help" id="pravila" aria-labelledby="faq-heading" data-cms-rendered>
-    <div><h2 id="faq-heading">${escapeHtml(faq.heading[locale])}</h2><div class="faq-rings" data-home-cue aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <h2 id="faq-heading">${escapeHtml(faq.heading[locale])}</h2>
     <div class="faq-list">${questions}</div>
   </section>`;
 }
@@ -278,5 +306,7 @@ ${locales.map(language => `<link rel="alternate" hreflang="${language}" href="${
 }
 
 export function usedImages(document) {
-  return [...new Set([document.hero.image.file,document.seo.socialImage])].filter(file => imagePattern.test(file));
+  const sectionImages = Object.entries(homeSections).flatMap(([key,schema]) => schema.groups.flatMap(group =>
+    group.fields.filter(field => field.kind === 'image').map(field => document[key][field.key])));
+  return [...new Set([document.hero.image.file,document.seo.socialImage,...sectionImages])].filter(file => imagePattern.test(file));
 }

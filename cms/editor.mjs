@@ -286,6 +286,7 @@ function showCmsView(requested, updateUrl = false) {
 function sectionFields(key) {
   return homeSections[key].groups.map(({title,fields:definitions})=>group(title,definitions.map(field=>{
     const path = `${key}.${field.key}`;
+    if (field.kind === 'image') return imageField(path,field.label);
     if (field.kind === 'rich') return rte(`${path}.${locale}`,field.label);
     if (field.kind === 'flag') return check(path,field.label);
     if (field.kind === 'action') return `<h3>${field.label}</h3>` + localized(`${path}.label`,'Tekst dugmeta',{max:60}) +
@@ -308,7 +309,7 @@ function renderEditor() {
   switch (section) {
     case 'hero': fields.innerHTML = heroFields(); break;
     case 'header': fields.innerHTML = sectionFields('header') + group('Stavke glavnog menija',linkFields('header.links')); break;
-    case 'footer': fields.innerHTML = group('Sadržaj footera',localized('footer.brand','Tekst uz linkove',{max:80})+linkFields('footer.links')); break;
+    case 'footer': fields.innerHTML = group('Sadržaj footera',localized('footer.brand','Naziv uz logo',{max:80})+localized('footer.description','Kratak opis',{max:160})+linkFields('footer.links')); break;
     case 'faq': fields.innerHTML = faqFields(); break;
     case 'seo': fields.innerHTML = seoFields(); break;
     case 'history': fields.innerHTML = historyFields(); break;
@@ -363,15 +364,15 @@ function renderPreview() {
       return;
     }
     const previews = {
-      hero:renderHero(content.hero,locale,mediaUrl),
-      header:renderHeader(content.header,locale) + renderHero(content.hero,locale,mediaUrl),
+      hero:renderHero(content.hero,locale,mediaUrl,content.discovery.featured[locale]),
+      header:renderHeader(content.header,locale) + renderHero(content.hero,locale,mediaUrl,content.discovery.featured[locale]),
       faq:renderFaq(content.faq,locale),
       footer:renderFaq(content.faq,locale) + `<footer class="footer">${renderFooter(content.footer,locale)}</footer>`
     };
     frame.srcdoc = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
       <link rel="stylesheet" href="/fonts/typography.css"><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/account-menu.css"><link rel="stylesheet" href="/experience.css">
       <style>body{padding-top:12px}a,button{pointer-events:none}.help{padding-top:25px}.hero-signal::after{content:'▂▅▃▆▇▄▃▅';letter-spacing:.12em}.guest-account[hidden]{display:flex}.public-player{position:relative;margin-top:20px}</style>
-      </head><body class="homepage">${previews[section] ?? renderPublicSection(section,content[section],locale,previewMode)}</body></html>`;
+      </head><body class="homepage">${previews[section] ?? renderPublicSection(section,content[section],locale,previewMode,mediaUrl)}</body></html>`;
     resizePreview();
   } catch (failure) {
     error.textContent = failure.message;

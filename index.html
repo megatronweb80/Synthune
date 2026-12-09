@@ -52,14 +52,18 @@
   <!-- cms:hero -->
   <section class="hero shell">
     <div class="intro">
-      <h1>AI muzika<br>iz celog <em>sveta.</em></h1>
+      <p class="hero-track-genre">Synthune</p>
+      <h1>AI muzika iz celog <em>sveta.</em></h1>
       <p>Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI.</p>
       <div class="actions"><a class="button" href="#radio" data-start-radio>Pusti Synthune Radio</a><a class="quiet" href="#otkrij">Otkrij nove pesme</a></div>
     </div>
     <figure class="feature">
-      <img src="hero-listeners-daylight.jpg" srcset="hero-listeners-daylight-640.jpg 640w, hero-listeners-daylight-1024.jpg 1024w, hero-listeners-daylight.jpg 1536w" sizes="(max-width: 740px) 94vw, (max-width: 1440px) 48vw, 687px" alt="Troje prijatelja uz muziku na krovu po sunčanom danu" width="1536" height="1024" fetchpriority="high">
+      <img src="puls-hero.jpg" srcset="puls-hero-small.jpg 768w, puls-hero.jpg 1920w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high">
+      <img class="hero-track-art" alt="" width="512" height="512" hidden>
       <div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>
     </figure>
+    <div class="intro hero-track-intro" hidden></div>
+    <aside class="hero-featured" hidden></aside>
   </section>
   <!-- /cms:hero -->
 <!-- cms:discovery -->
@@ -119,23 +123,30 @@
           <p>U izbor ulaze javno objavljene pesme autora. Slušanje sa naloga autora ne računa se za njegovu pesmu. Kod izjednačenja pesme dele priznanje. Mesec se računa po vremenu u Beogradu. Pravila važe za sve pakete.</p>
         </details>
       </div>
-      <div class="award-result" id="monthly-award-result" aria-live="polite"><p>Učitavanje rezultata…</p></div>
+      <div class="award-result" id="monthly-award-result" aria-live="polite"><div class="award-status"><p>Učitavanje rezultata…</p></div></div>
     </div>
   </section>
 <!-- /cms:award -->
 <!-- cms:catalog -->
   <section class="listen" id="slusaj">
     <div class="shell">
-      <div class="section-head"><h2>Istraži katalog</h2><p>Slušanje bez naloga</p></div>
-      <div class="catalog-browser"><div class="catalog-controls" data-home-cue>
-        <label>Pretraga<input id="catalog-search" type="search" placeholder="Pesma, autor, zemlja ili jezik"></label>
-        <label>Region<select id="catalog-region"><option value="">Svi regioni</option></select></label>
-        <label>Žanr<select id="catalog-genre"><option value="">Svi žanrovi</option></select></label>
-        <label>Zemlja<select id="catalog-country"><option value="">Sve zemlje</option></select></label>
-        <label>Jezik<select id="catalog-language"><option value="">Svi jezici</option></select></label>
-        <label>Redosled<select id="catalog-order"><option value="released">Najnovije</option><option value="weekly">Najslušanije ove nedelje</option><option value="total">Najslušanije ukupno</option></select></label>
-        <button class="button" type="button" id="mix">▶ &nbsp; Oko sveta</button>
+      <div class="catalog-heading"><div><h2 id="catalog-title">Istraži katalog</h2><p>Slušanje bez naloga</p></div>
+        <label class="catalog-search"><span class="visually-hidden">Pretraga</span><input id="catalog-search" type="search" placeholder="Pesma, autor, zemlja ili jezik"></label>
       </div>
+      <div class="catalog-browser">
+        <div class="catalog-toolbar">
+          <div class="catalog-genres" id="catalog-genres" role="group" aria-label="Žanr"><button type="button" data-catalog-genre="" aria-pressed="true">Svi žanrovi</button></div>
+          <div class="catalog-quick-actions">
+            <label class="catalog-order"><span class="visually-hidden">Redosled</span><select id="catalog-order"><option value="released">Najnovije</option><option value="weekly">Najslušanije ove nedelje</option><option value="total">Najslušanije ukupno</option></select></label>
+            <button class="button" type="button" id="mix">▶ &nbsp; Oko sveta</button>
+          </div>
+        </div>
+        <div class="catalog-controls">
+          <label>Region<select id="catalog-region"><option value="">Svi regioni</option></select></label>
+          <label>Zemlja<select id="catalog-country"><option value="">Sve zemlje</option></select></label>
+          <label>Jezik<select id="catalog-language"><option value="">Svi jezici</option></select></label>
+          <select id="catalog-genre" hidden><option value="">Svi žanrovi</option></select>
+        </div>
       <div class="catalog-results"><div id="active-filters" hidden></div><p class="result-count" id="catalog-count" role="status"></p>
       <div class="releases" id="release-list"></div></div></div>
       <p id="audio-status" role="status"></p><audio id="sample" preload="none"></audio>

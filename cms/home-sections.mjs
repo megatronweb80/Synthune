@@ -1,4 +1,4 @@
-import {escapeHtml as escape,renderLinks,renderRichText} from './content.mjs';
+import {escapeHtml as escape,publicImage,renderLinks,renderRichText} from './content.mjs';
 import {homePath, languageTag, localeNames, locales} from './locales.mjs';
 import {homeSections} from './home-fields.mjs';
 
@@ -47,7 +47,7 @@ const demoCard = (play,caption='',vote='',featured=false,rank=null) => `<article
   <button class="play" type="button" aria-label="${play}">▶</button>${vote ? `<div class="vote-slot"><button class="vote-button cms-colored" type="button">${vote}</button></div>` : ''}
 </article>`;
 
-export function renderPublicSection(key,value,locale,preview = null) {
+export function renderPublicSection(key,value,locale,preview = null,image = publicImage) {
   const t = field => escape(value[field][locale]);
   const rich = field => renderRichText(value[field][locale]);
   const block = (field,className = '') => `<div class="cms-rich${className ? ' '+className : ''}">${rich(field)}</div>`;
@@ -74,34 +74,51 @@ export function renderPublicSection(key,value,locale,preview = null) {
         </div></section>`;
     }
     case 'discovery': {
-      const shelves = preview ? ['latest','weekly','rediscover'].map(field =>
-        `<section class="discovery-shelf shelf-${field}"><h3>${t(field)}</h3>${field==='weekly'? `<p class="shelf-metric">${t('weeklyMetric')}</p>`:''}<div class="releases">${preview==='empty'?
-          `<p>${t(field+'Empty')}</p>`:demoCard(play,'','',field === 'latest')}</div></section>`).join('') : '';
+      const shelves = preview ? ['latest','genres','artists','weekly','rediscover'].map(field => {
+        const items = field === 'genres' ? `<div class="puls-genres">${['Synthwave','Ambient','Rap','Pop'].map((genre,index) =>
+          `<div class="puls-genre"><img src="${escape(image(value['genreImage'+(index+1)]))}" alt=""><span><strong>${genre}</strong></span></div>`).join('')}</div>`
+          : field === 'artists' ? '<div class="releases puls-artists"><div class="puls-artist"><img src="/puls-avatar-neon.jpg" alt=""><strong>Luma Circuit</strong></div></div>'
+          : `<div class="releases">${preview === 'empty' ? `<p>${t(field+'Empty')}</p>` : demoCard(play,'','',true)}</div>`;
+        return `<section class="discovery-shelf shelf-${field}"><div class="shelf-heading"><div><h3>${t(field)}</h3>
+          ${field === 'weekly' ? `<p class="shelf-metric">${t('weeklyMetric')}</p>` : ''}</div></div>${items}</section>`;
+      }).join('') : '';
       return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered>
-        <div class="section-head">${heading('discovery-title')}</div>
+        <div class="section-head discovery-a11y-heading">${heading('discovery-title')}</div>
         ${value.record?'<div class="discovery-record" data-home-cue aria-hidden="true"></div>':''}
         <div class="discovery-shelves" id="discovery-shelves">${shelves}</div></section>`;
     }
     case 'award': {
-      const winner = preview==='ready' ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases">${demoCard(play,t('listeners').replaceAll('{count}','42'))}</div>` : '';
+      const winner = preview==='ready' ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases award-tracks">${demoCard(play,t('listeners').replaceAll('{count}','42'),'',true)}</div>` : '';
       return `<section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title" data-cms-rendered>
         <div class="award-panel"><div class="award-intro">${heading('monthly-award-title')}${block('description')}
           <details><summary>${t('rulesTitle')}</summary>${block('rules')}</details>
-        </div><div class="award-result" id="monthly-award-result" aria-live="polite">${winner || `<p>${t(preview || 'loading')}</p>`}</div>
+        </div><div class="award-result" id="monthly-award-result" aria-live="polite">${winner || `<div class="award-status"><p>${t(preview || 'loading')}</p></div>`}</div>
         </div></section>`;
     }
     case 'catalog': {
       const filter = (field,initial) => `<label>${t(field)}<select id="catalog-${field}">${option('',t(initial))}</select></label>`;
       const list = preview==='ready' ? demoCard(play) : '';
       const count = preview==='empty'?t('empty'):list?t('one'):'';
-      return `<section class="listen" id="slusaj" data-cms-rendered>
-        <div class="shell"><div class="section-head">${heading()}${block('description')}</div>
-          <div class="catalog-browser"><div class="catalog-controls" data-home-cue>
-            <label>${t('search')}<input id="catalog-search" type="search" placeholder="${t('placeholder')}"></label>
-            ${filter('region','allRegions')}${filter('genre','allGenres')}${filter('country','allCountries')}${filter('language','allLanguages')}
-            <label>${t('order')}<select id="catalog-order">${option('released',t('newest'))}${option('weekly',t('weekly'))}${option('total',t('total'))}</select></label>
-            <button class="button cms-colored" ${colors(value.colors)} type="button" id="mix" ${preview==='empty'?'disabled':''}>▶ &nbsp; ${t('mix')}</button>
-          </div><div class="catalog-results"><div id="active-filters" hidden></div><p class="result-count" id="catalog-count" role="status">${count}</p>
+      return `<section class="listen" id="slusaj" aria-labelledby="catalog-title" data-cms-rendered>
+        <div class="shell"><div class="catalog-heading">
+          <div>${heading('catalog-title')}${block('description')}</div>
+          <label class="catalog-search"><span class="visually-hidden">${t('search')}</span><input id="catalog-search" type="search" placeholder="${t('placeholder')}"></label>
+        </div>
+        <div class="catalog-browser">
+          <div class="catalog-toolbar">
+            <div class="catalog-genres" id="catalog-genres" role="group" aria-label="${t('genre')}">
+              <button type="button" data-catalog-genre="" aria-pressed="true">${t('allGenres')}</button>
+            </div>
+            <div class="catalog-quick-actions">
+              <label class="catalog-order"><span class="visually-hidden">${t('order')}</span><select id="catalog-order">${option('released',t('newest'))}${option('weekly',t('weekly'))}${option('total',t('total'))}</select></label>
+              <button class="button cms-colored" ${colors(value.colors)} type="button" id="mix" ${preview==='empty'?'disabled':''}>▶ &nbsp; ${t('mix')}</button>
+            </div>
+          </div>
+          <div class="catalog-controls">
+            ${filter('region','allRegions')}${filter('country','allCountries')}${filter('language','allLanguages')}
+            <select id="catalog-genre" hidden>${option('',t('allGenres'))}</select>
+          </div>
+          <div class="catalog-results"><div id="active-filters" hidden></div><p class="result-count" id="catalog-count" role="status">${count}</p>
           <div class="releases" id="release-list">${list}</div></div></div>
           <p id="audio-status" role="status">${preview==='unavailable'?t('unavailable'):''}</p><audio id="sample" preload="none"></audio>
         </div></section>`;
@@ -109,10 +126,11 @@ export function renderPublicSection(key,value,locale,preview = null) {
     case 'authors': {
       const action = (field,attribute) => `<a class="button cms-colored" ${colors(value[field])} href="${escape(value[field].href)}" ${attribute}>${escape(value[field].label[locale])}</a>`;
       return `<section class="shell authors" id="autori" data-cms-rendered>
-        <div>${heading()}${block('description')}${action('guest',preview==='ready'?'':'data-guest-account hidden')}
-          ${action('member',preview==='member'?'':'data-signed-in-account hidden')}</div>
-        <ol class="steps" data-home-cue>${[1,2,3].map(index=>
-          `<li><span class="step-number" aria-hidden="true">${index}</span><h3>${t('step'+index)}</h3>${block('stepCopy'+index)}</li>`).join('')}</ol>
+        <div class="author-process">${heading()}<ol class="steps" data-home-cue>${[1,2,3].map(index=>
+          `<li><span class="step-number" aria-hidden="true">0${index}</span><h3>${t('step'+index)}</h3>${block('stepCopy'+index)}</li>`).join('')}</ol></div>
+        <div class="author-cta"><img src="${escape(image(value.bannerImage))}" loading="lazy" alt="">
+          <div class="author-cta-copy"><h3>${t('bannerTitle')}</h3>${block('description')}</div><div class="author-cta-actions">${action('guest',preview==='ready'?'':'data-guest-account hidden')}
+          ${action('member',preview==='member'?'':'data-signed-in-account hidden')}</div></div>
       </section>`;
     }
     case 'plans': {
@@ -153,7 +171,7 @@ export function renderPublicSection(key,value,locale,preview = null) {
 export function renderHomeCopy(content,locale) {
   const copy = Object.fromEntries(Object.entries(homeSections).map(([key,section])=>[
     key,Object.fromEntries(section.groups.flatMap(group=>group.fields
-      .filter(field=>field.kind==='text').map(field=>[field.key,content[key][field.key][locale]])))
+      .filter(field=>['text','image'].includes(field.kind)).map(field=>[field.key,field.kind==='image' ? publicImage(content[key][field.key]) : content[key][field.key][locale]])))
   ]));
   const json = JSON.stringify(copy).replaceAll('<','\\u003c');
   return `<script id="cms-home-copy" type="application/json">${json}</script>`;

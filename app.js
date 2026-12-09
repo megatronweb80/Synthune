@@ -23,6 +23,7 @@ studioMenuToggle.closest('.side').addEventListener('keydown', event => {
 const studioDateFormat = new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeStyle:'short', timeZone:'Europe/Belgrade'});
 let tracks = demo.slice();
 let myTracks = [];
+let studioAccount;
 let authorQuota = null;
 let quotaUnavailable = false;
 let quotaRequest;
@@ -469,10 +470,24 @@ function renderMyTracks() {
       <button type="button" ${track.status === 'changes' || track.status === 'draft' ? 'class="primary"' : ''} data-edit-track="${escape(track.id)}">${t(track.status === 'changes' ? 'Uredi i pošalji ponovo' : track.status === 'draft' ? 'Nastavi nacrt' : editableStatuses.has(track.status) ? 'Uredi' : 'Otvori pesmu')}</button>
       ${track.status === 'published' ? `<a href="${escape(trackUrl(track.id))}">${t('Javna stranica')}</a>` : ''}
     </div></article>`).join('');
-  return `<section class="author-dashboard"><div class="heading"><h1>${t('Moje pesme')}</h1>
-    <button class="primary" data-new-track>${t('Nova pesma')}</button></div>
-    ${planUsagePanel(true)}
-    ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</section>`;
+  const name = studioAccount?.name || '';
+  const avatarUrl = studioAccount?.avatar;
+  const avatar = typeof avatarUrl === 'string' && /^\/media\/authors\/[a-f0-9]{32}\/avatar(?:\?v=[a-zA-Z0-9_-]+)?$/.test(avatarUrl)
+    ? `<img src="${escape(avatarUrl)}" alt="">` : `<span aria-hidden="true">${escape(Array.from(name.trim())[0] || 'S')}</span>`;
+  const summary = [['Sve pesme',myTracks.length],['Objavljene pesme',myTracks.filter(track => track.status === 'published').length],
+    ['Na pregledu',myTracks.filter(track => track.status === 'pending').length],['Nacrti',myTracks.filter(track => track.status === 'draft').length]];
+  return `<section class="author-dashboard puls-dashboard">
+    <div class="puls-dashboard-heading"><div class="puls-studio-avatar">${avatar}</div>
+      <div><p>${escape(name)}</p><h1>${t('Moje pesme')}</h1></div>
+      <button type="button" data-page="profile">${t('Moj profil')} ↗</button>
+    </div>
+    <div class="puls-studio-publish"><figure><img src="/puls-music.jpg" alt=""><div class="puls-studio-avatar">${avatar}</div></figure>
+      <div><h2>${t('Nova pesma')}</h2><p>${t('Pesma će biti vidljiva u katalogu kada je moderator odobri.')}</p>
+        <button class="primary" data-new-track>＋ ${t('Nova pesma')}</button></div>
+    </div>
+    <div class="puls-studio-metrics">${summary.map(([label,count])=>`<div><p>${t(label)}</p><strong>${number.format(count)}</strong></div>`).join('')}</div>
+    <div class="puls-studio-recent">${planUsagePanel(true)}<div><h2>${t('Moje pesme')}</h2>
+      ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</div></div></section>`;
 }
 
 function sharePublishedTrack(track) {
@@ -1513,12 +1528,13 @@ async function initializeStudio() {
       location.replace('pristup.html?mode=login');
       return;
     }
+    studioAccount = user;
     $('#studio-workspace-switch').hidden = false;
     $('[data-site-administration]').hidden = !user.cms_role;
     $('[data-page="moderation"]').hidden = !user.is_moderator;
     const params = new URLSearchParams(location.search);
     const view = params.get('view');
-    if (view === 'profile' || view === 'mine' || view === 'plans') page = view;
+    page = ['discover','profile','mine','plans'].includes(view) ? view : 'mine';
     if (view === 'moderation' && user.is_moderator) page = 'moderation';
     if (params.has('google')) {
       page = 'profile';

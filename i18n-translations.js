@@ -1,5 +1,10 @@
 const synthuneTranslations = {
   "es": {
+    "All tracks": "Todas las canciones",
+    "In review": "En revisión",
+    "Drafts": "Borradores",
+    "Previous tracks": "Canciones anteriores",
+    "Next tracks": "Canciones siguientes",
     "Play track": "Reproducir canción",
     "More from this artist": "Más de este artista",
     "More from this genre": "Más de este género",
@@ -501,6 +506,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "La subida del archivo no se completó. Inténtalo de nuevo."
   },
   "de": {
+    "All tracks": "Alle Titel",
+    "In review": "In Prüfung",
+    "Drafts": "Entwürfe",
+    "Previous tracks": "Vorherige Titel",
+    "Next tracks": "Nächste Titel",
     "Play track": "Titel abspielen",
     "More from this artist": "Mehr von diesem Künstler",
     "More from this genre": "Mehr aus diesem Genre",
@@ -1002,6 +1012,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "Der Datei-Upload wurde nicht abgeschlossen. Versuch es erneut."
   },
   "pt": {
+    "All tracks": "Todas as faixas",
+    "In review": "Em revisão",
+    "Drafts": "Rascunhos",
+    "Previous tracks": "Faixas anteriores",
+    "Next tracks": "Próximas faixas",
     "Play track": "Reproduzir faixa",
     "More from this artist": "Mais deste artista",
     "More from this genre": "Mais deste género",
@@ -1503,6 +1518,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "O carregamento do ficheiro não terminou. Tenta novamente."
   },
   "fr": {
+    "All tracks": "Tous les titres",
+    "In review": "En cours de validation",
+    "Drafts": "Brouillons",
+    "Previous tracks": "Titres précédents",
+    "Next tracks": "Titres suivants",
     "Play track": "Écouter le titre",
     "More from this artist": "Autres titres de cet artiste",
     "More from this genre": "Autres titres de ce genre",
