@@ -366,7 +366,7 @@ function renderPreview() {
     const featured = {preview:true,heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]};
     const previews = {
       hero:renderHero(content.hero,locale,mediaUrl,featured),
-      header:renderHeader(content.header,locale) + renderHero(content.hero,locale,mediaUrl,featured),
+      header:renderHeader(content.header,locale,true) + renderHero(content.hero,locale,mediaUrl,featured),
       faq:renderFaq(content.faq,locale),
       footer:renderFaq(content.faq,locale) + `<footer class="footer">${renderFooter(content.footer,locale)}</footer>`
     };

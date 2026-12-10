@@ -254,9 +254,9 @@ export function renderHero(hero, locale, image = publicImage, featured) {
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
+      <img class="hero-track-art" alt="" hidden>
     </figure>
     <div class="hero-side">
-      <img class="hero-track-art" alt="" width="512" height="512" hidden>
       <aside class="hero-featured"${featured.preview ? '' : ' hidden'}>
         <h2>${escapeHtml(featured.heading)}</h2><div class="hero-feature-list">
           <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="96" height="54"><span><strong>${escapeHtml(featured.radio)}</strong><small>${escapeHtml(featured.station)}</small></span></button>
@@ -268,9 +268,9 @@ export function renderHero(hero, locale, image = publicImage, featured) {
   </section>`;
 }
 
-export function renderLinks(links, locale) {
+export function renderLinks(links, locale, {hiddenHref} = {}) {
   return links.filter(item => item.visible && item.href && item.label[locale])
-    .map(item => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label[locale])}</a>`).join('');
+    .map(item => `<a href="${escapeHtml(item.href)}"${item.href === hiddenHref ? ' hidden' : ''}>${escapeHtml(item.label[locale])}</a>`).join('');
 }
 
 export function renderFooter(footer, locale) {

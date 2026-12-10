@@ -445,6 +445,7 @@ const i18n = (() => {
     'Na primer, srpski ili instrumental': 'For example, Serbian or instrumental',
     'Audio fajl': 'Audio file',
     'Omot': 'Cover artwork',
+    'Preporučen je kvadratni omot od najmanje 1500 × 1500 px (1:1). Drži tekst i važne detalje blizu sredine jer široki okviri mogu odseći ivice.': 'For best results, use square artwork of at least 1500 × 1500 px (1:1). Keep text and important details near the center, as wide frames may crop the edges.',
     'Kako je pesma nastala': 'How the track was made',
     'Pesma je nastala uz pomoć AI i imam pravo da objavim audio i omot.': 'This track was made with AI and I have the right to publish the audio and artwork.',
     'Objavi pesmu': 'Publish track',

@@ -14,6 +14,15 @@ const legacyCatalogLink = location.hash === '#slusaj';
 const catalogView = !trackPage && !playlistView && !profileView && (publicParams.get('view') === 'catalog' || legacyCatalogLink);
 const homeView = !trackPage && !playlistView && !profileView && !catalogView;
 const catalogDemos = homeView ? [] : demo;
+const chartsMenuLinks = document.querySelectorAll('.topbar a[href="#top-liste"]');
+function showChartsMenuLink(visible) {
+  chartsMenuLinks.forEach(link => { link.hidden = !visible; });
+}
+function updateChartsMenuLink(state) {
+  const hasPublishedVotes = Object.values(state?.charts || {}).some(entries =>
+    entries.some(({track,count}) => count > 0 && !demo.some(item => item.id === track)));
+  showChartsMenuLink(hasPublishedVotes);
+}
 const catalogUrl = filters => i18n.homePath() + '?' + new URLSearchParams({view:'catalog', ...filters});
 if (catalogView) {
   document.documentElement.classList.add('public-catalog-view');
@@ -198,7 +207,7 @@ const heroFeatured = find('.hero-featured');
 const heroDefaultIntro = find('.hero-default-intro');
 const heroTrackIntro = find('.hero-track-intro');
 const heroTrackArt = find('.hero-track-art');
-const heroArtwork = find('.hero .feature > img');
+heroTrackArt?.addEventListener('error', () => { heroTrackArt.hidden = true; });
 const heroOptions = heroFeatured.querySelector('.hero-feature-list');
 const featuredArtwork = track => track.cover || '/synthune-icon-daylight.png';
 const demoPortraits = ['neon','kai','kai','kai','sara','neon'];
@@ -225,11 +234,13 @@ function selectFeatured(id) {
     button.setAttribute('aria-pressed', String(button.dataset.featured === selectedFeatured));
   }
   heroDefaultIntro.hidden = Boolean(track);
-  heroTrackIntro.hidden = heroTrackArt.hidden = !track;
-  heroArtwork.classList.toggle('hero-photo-muted',Boolean(track));
+  heroTrackIntro.hidden = !track;
+  if (heroTrackArt) {
+    heroTrackArt.hidden = !track?.cover;
+    if (track?.cover) heroTrackArt.src = track.cover;
+  }
   scheduleFeatured();
   if (!track) return;
-  heroTrackArt.src = featuredArtwork(track);
   const metadata = [catalogFacet('country',track.country).label, catalogFacet('genre',track.genre).label].filter(Boolean);
   heroTrackIntro.innerHTML = `<h2 class="hero-track-title">${safe(track.title)}</h2>
     <p class="hero-track-artist"><img src="${safe(portrait(track))}" width="40" height="40" alt="">
@@ -374,7 +385,8 @@ async function submitVote(button) {
     const restoreFocus = document.activeElement === button || document.activeElement === document.body;
     voteState = result;
     const slot = button.closest('[data-vote-slot]');
-    renderVotes();
+    if (homeView) renderVotes();
+    else updateChartsMenuLink(voteState);
     document.querySelectorAll('[data-vote-slot]').forEach(element => {
       const track = catalog.find(item => item.id === id) || detailTrack;
       if (element.dataset.voteSlot === id && track?.id === id) element.innerHTML = voteControl(track);
@@ -880,6 +892,7 @@ async function initializeCatalog() {
     : profileView ? '/api/authors/' + encodeURIComponent(requestedAuthor) : '/api/tracks';
   const voting = fetch('/api/votes', {signal:AbortSignal.timeout?.(6000)})
     .then(response => response.ok ? response.json() : null).catch(() => null);
+  if (!homeView) voting.then(updateChartsMenuLink);
   const listeningStats = loadListenCounts();
   const discoveryStats = homeView ? Promise.all([listeningStats, loadMonthlyAward()]) : null;
   listeningStats.then(() => {

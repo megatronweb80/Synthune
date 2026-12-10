@@ -1067,6 +1067,7 @@ function openTrackEditor(track) {
   const canReplaceAudio = editable && !track?.first_published;
   const field = key => escape(track?.[key] || '');
   const requestId = track ? '' : crypto.randomUUID().replaceAll('-', '');
+  const coverField = `<label>${t('Omot')}<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="cover-upload-hint"></label>`;
   openDialog(`<div class="heading"><h2>${t(track ? editable ? 'Uredi pesmu' : 'Pregled pesme' : 'Nova pesma')}</h2>${closeButton()}</div>
     ${track ? `<p>${t(trackStatuses[track.status])}${track.review_note ? ' · ' + escape(track.review_note) : ''}</p>` : ''}
     <p class="notice" data-track-quota ${authorQuota ? '' : 'hidden'}>${escape(quotaLabel())}</p>
@@ -1091,8 +1092,8 @@ function openTrackEditor(track) {
       <label class="check"><input type="checkbox" id="suggest-genre"> ${t('Predloži žanr')}</label>
       <p id="genre-hint" class="notice" hidden>${t('Moderator pregleda predloženi žanr zajedno sa pesmom.')}</p>
       ${canReplaceAudio ? `<div class="field-row"><label>${t('Audio fajl')}<input name="file" type="file" accept="audio/*" ${track ? '' : 'required'}></label>
-        <label>${t('Omot')}<input name="image" type="file" accept="image/*"></label></div>`
-        : `<label>${t('Omot')}<input name="image" type="file" accept="image/*"></label>`}
+        ${coverField}</div>` : coverField}
+      <p class="notice" id="cover-upload-hint">${t('Preporučen je kvadratni omot od najmanje 1500 × 1500 px (1:1). Drži tekst i važne detalje blizu sredine jer široki okviri mogu odseći ivice.')}</p>
       ` : ''}
       <audio id="track-preview" controls ${track ? `src="${escape(track.src)}"` : 'hidden'} preload="metadata" aria-label="${t('Preslušaj pesmu')}"></audio>
       ${editable ? `

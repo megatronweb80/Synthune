@@ -18,14 +18,14 @@ const planTerms = {
   fr: {month:'par mois', tracks:'Titres au total', storage:'Espace pour l’audio et les pochettes'},
 };
 
-export function renderHeader(header,locale) {
+export function renderHeader(header,locale,preview = false) {
   const t = key => escape(header[key][locale]);
   const artistLinks = header.links.filter(link => link.href === '#autori');
   const listenLinks = header.links.filter(link => link.href !== '#autori');
   return `<header class="header" data-cms-rendered>
     <div class="shell topbar">
       <a class="brand" href="${homePath(locale)}"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>${t('brand')}</a>
-      <nav aria-label="${navigation[locale]}">${renderLinks(listenLinks,locale)}</nav>
+      <nav aria-label="${navigation[locale]}">${renderLinks(listenLinks,locale,{hiddenHref:preview ? undefined : '#top-liste'})}</nav>
       <button class="home-menu-toggle" type="button" aria-controls="home-menu" aria-expanded="false">${menuLabel[locale]}</button>
       <div class="entry" id="home-menu">
         ${renderLinks(artistLinks,locale)}
