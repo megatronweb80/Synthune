@@ -1382,15 +1382,32 @@ html:not(.public-catalog-view,.track-view,.author-view,.shared-playlist-view) .h
 .access .account-form > .button { border-radius:12px; }
 
 @media (max-width: 1023px) {
-  .homepage .hero { grid-template-columns: minmax(0,1fr); height:auto; min-height: max(620px,88svh); padding-block: 115px clamp(72px,10svh,96px); gap: 36px; }
-  .homepage .hero h1 { font-size:clamp(2.5rem,7vw,3.75rem); }
-  .hero-featured h2 { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-  .hero-feature-list { display:flex; padding:0; overflow:visible; }
-  .hero-feature-option { display:block; flex:1; min-height:24px; border:0; border-radius:0; background:transparent; padding:0; }
-  .hero-feature-option:is(:hover,[aria-pressed=true]) { background:transparent; backdrop-filter:none; }
-  .hero-feature-option > :is(img,span) { position:absolute; padding:0; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-  .hero-feature-option::before,.hero-feature-option[aria-pressed=true]::after { content:""; position:absolute; height:4px; inset:10px 0 auto; border-radius:999px; }
-  .hero-feature-option::before { background:#ffffff36; }
+  .homepage .hero {
+    grid-template-columns: minmax(0,1fr);
+    align-content: start;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    padding-block: clamp(96px,11svh,108px) 18px;
+    gap: 16px;
+  }
+  .homepage .hero h1 { margin-block-start: 14px; font-size: clamp(2.5rem,7vw,3.75rem); }
+  .homepage .hero-description { margin-block-start: 14px; }
+  .homepage .hero .actions { margin-block-start: 18px; gap: 8px 12px; }
+  .hero-slide-controls { position: static; align-self: end; justify-self: end; }
+  .hero-featured > h2 { margin-bottom: 6px; color: var(--hero-copy); }
+  .hero-feature-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 4px; }
+  .hero-feature-option {
+    grid-template-columns: 52px minmax(0,1fr);
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    background: #111115b8;
+  }
+  .hero-feature-option :is(img,.hero-feature-art) { width: 52px; height: 32px; border-radius: 6px; }
+  .hero-feature-option strong { line-height: 1.1rem; }
+  .hero-feature-option small { line-height: .9rem; }
   .homepage .discovery-shelves .discovery-shelf .releases { grid-auto-columns: 31%; }
   .access .header { width:100%; }
   .access .access-layout { grid-template-columns:minmax(0,1fr); }
