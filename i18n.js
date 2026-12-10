@@ -12,6 +12,11 @@ const i18n = (() => {
   const language = supported.includes(pageLocale) ? pageLocale : preferred;
   const locale = language === 'sr' ? 'sr-Latn' : language;
   const english = new Map(Object.entries({
+    "Slajdovi u zaglavlju": "Hero slides",
+    "Prethodna slika": "Previous image",
+    "Sledeća slika": "Next image",
+    "Pauziraj smenu slika": "Pause slideshow",
+    "Pokreni smenu slika": "Play slideshow",
     "Još iz ovog žanra": "More from this genre",
     "Još pesama ovog autora": "More from this artist",
     "Pusti pesmu": "Play track",

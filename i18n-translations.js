@@ -1,5 +1,10 @@
 const synthuneTranslations = {
   "es": {
+    "Hero slides": "Diapositivas de portada",
+    "Previous image": "Imagen anterior",
+    "Next image": "Imagen siguiente",
+    "Pause slideshow": "Pausar presentación",
+    "Play slideshow": "Iniciar presentación",
     "All tracks": "Todas las canciones",
     "In review": "En revisión",
     "Drafts": "Borradores",
@@ -507,6 +512,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "La subida del archivo no se completó. Inténtalo de nuevo."
   },
   "de": {
+    "Hero slides": "Startseitenbilder",
+    "Previous image": "Vorheriges Bild",
+    "Next image": "Nächstes Bild",
+    "Pause slideshow": "Diashow pausieren",
+    "Play slideshow": "Diashow starten",
     "All tracks": "Alle Titel",
     "In review": "In Prüfung",
     "Drafts": "Entwürfe",
@@ -1014,6 +1024,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "Der Datei-Upload wurde nicht abgeschlossen. Versuch es erneut."
   },
   "pt": {
+    "Hero slides": "Imagens de destaque",
+    "Previous image": "Imagem anterior",
+    "Next image": "Imagem seguinte",
+    "Pause slideshow": "Pausar apresentação",
+    "Play slideshow": "Reproduzir apresentação",
     "All tracks": "Todas as faixas",
     "In review": "Em revisão",
     "Drafts": "Rascunhos",
@@ -1521,6 +1536,11 @@ const synthuneTranslations = {
     "The file upload did not finish. Try again.": "O carregamento do ficheiro não terminou. Tenta novamente."
   },
   "fr": {
+    "Hero slides": "Diapositives d’accueil",
+    "Previous image": "Image précédente",
+    "Next image": "Image suivante",
+    "Pause slideshow": "Mettre le diaporama en pause",
+    "Play slideshow": "Lancer le diaporama",
     "All tracks": "Tous les titres",
     "In review": "En cours de validation",
     "Drafts": "Brouillons",

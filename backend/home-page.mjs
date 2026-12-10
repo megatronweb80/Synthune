@@ -16,7 +16,7 @@ export function createHomePage({query, templates}) {
       const tracks = await listTracks(query,null,null,null,null,3);
       if (tracks.length) html = html.replace('<aside class="hero-featured" hidden>', '<aside class="hero-featured">');
       const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${escape(track.id)}" aria-pressed="false">
-        <img src="${escape(track.cover || '/synthune-icon-daylight.png')}" width="96" height="54" alt="">
+        ${track.cover ? `<img src="${escape(track.cover)}" width="96" height="54" alt="">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}
         <span><strong>${escape(track.artist)}</strong><small>${escape(track.title)}</small></span>
       </button>`).join('');
       const data = JSON.stringify(tracks).replaceAll('<','\\u003c');

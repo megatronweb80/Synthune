@@ -8,7 +8,7 @@ import {renderHeader,renderHomeCopy,renderPublicSection} from '../cms/home-secti
 
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
-const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|puls-[a-z-]+\.jpg|demo-[0-5]\.wav|hero-listeners(?:-ember|-mono|-daylight(?:-640|-1024)?)?\.jpg|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png)$/;
+const sourceFiles = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|cover-[0-5]\.jpg|puls-[a-z-]+\.jpg|hero-ai-(?:studio|dance-party|group)(?:-small)?\.webp|demo-[0-5]\.wav|hero-listeners(?:-ember|-mono|-daylight(?:-640|-1024)?)?\.jpg|(?:synthune-icon(?:-signal|-daylight|-cherry)?|google-signin)\.png)$/;
 const entry = JSON.parse(await readFile(new URL('site-content/home.json',root),'utf8'));
 const content = normalizeHome(entry.document,true);
 const origin = process.env.URL || 'https://synthune.netlify.app';

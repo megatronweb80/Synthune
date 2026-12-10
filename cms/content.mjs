@@ -254,7 +254,6 @@ export function renderHero(hero, locale, image = publicImage, featured) {
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
-      <img class="hero-track-art" alt="" hidden>
     </figure>
     <div class="hero-side">
       <aside class="hero-featured"${featured.preview ? '' : ' hidden'}>

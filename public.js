@@ -206,25 +206,90 @@ function trackCard(track, {caption = catalogFacet('genre', track.genre).label, f
 const heroFeatured = find('.hero-featured');
 const heroDefaultIntro = find('.hero-default-intro');
 const heroTrackIntro = find('.hero-track-intro');
-const heroTrackArt = find('.hero-track-art');
-heroTrackArt?.addEventListener('error', () => { heroTrackArt.hidden = true; });
 const heroOptions = heroFeatured.querySelector('.hero-feature-list');
-const featuredArtwork = track => track.cover || '/synthune-icon-daylight.png';
 const demoPortraits = ['neon','kai','kai','kai','sara','neon'];
 const portrait = track => track.demo ? '/puls-avatar-' + demoPortraits[track.id] + '.jpg' : artwork(track);
-let featuredTimer;
-function scheduleFeatured() {
-  clearTimeout(featuredTimer);
-  if (heroOptions.children.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  featuredTimer = setTimeout(() => {
-    if (!heroFeatured.closest('.hero').matches(':focus-within,:hover') && !document.hidden && audio.paused) {
-      const options = [...heroFeatured.querySelectorAll('[data-featured]')];
-      const index = options.findIndex(option => option.dataset.featured === selectedFeatured);
-      if (options.length > 1) selectFeatured(options[(index + 1) % options.length].dataset.featured);
-      else scheduleFeatured();
-    } else scheduleFeatured();
-  },7000);
+
+function startHeroSlideshow() {
+  const hero = heroFeatured.closest('.hero');
+  const frame = hero.querySelector('.feature');
+  const slides = [null, '/hero-ai-studio', '/hero-ai-dance-party', '/hero-ai-group'];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = document.createElement('div');
+  controls.className = 'hero-slide-controls';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', t('Slajdovi u zaglavlju'));
+  controls.innerHTML = `<button type="button" data-slide-step="-1" aria-label="${safe(t('Prethodna slika'))}">‹</button>
+    <button type="button" data-slide-toggle></button>
+    <button type="button" data-slide-step="1" aria-label="${safe(t('Sledeća slika'))}">›</button>`;
+  const toggle = controls.querySelector('[data-slide-toggle]');
+  let autoplay = !motion.matches;
+  let index = 0;
+  let revision = 0;
+  let activeImage;
+  let timer;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (autoplay) timer = setTimeout(() => {
+      if (!document.hidden && hero.getBoundingClientRect().bottom > 0) showSlide(1);
+      else schedule();
+    }, 7000);
+  }
+
+  function setAutoplay(enabled) {
+    autoplay = enabled;
+    toggle.setAttribute('aria-label', t(autoplay ? 'Pauziraj smenu slika' : 'Pokreni smenu slika'));
+    toggle.textContent = autoplay ? 'Ⅱ' : '▶';
+    schedule();
+  }
+
+  async function showSlide(step) {
+    clearTimeout(timer);
+    const request = ++revision;
+    index = (index + step + slides.length) % slides.length;
+    const path = slides[index];
+    let image;
+    if (path) {
+      image = new Image();
+      image.className = 'hero-slide-image';
+      image.alt = '';
+      image.sizes = '(max-width: 480px) 384px, 100vw';
+      image.srcset = `${path}-small.webp 768w, ${path}.webp 1672w`;
+      image.src = `${path}.webp`;
+      try {
+        await image.decode();
+      } catch {
+        if (request === revision) schedule();
+        return;
+      }
+    }
+    if (request !== revision) return;
+    const previous = activeImage;
+    activeImage = image;
+    if (image) frame.append(image);
+    const animated = image || previous;
+    if (animated && !motion.matches) {
+      const animation = animated.animate({opacity:image ? [0,1] : [1,0]}, {duration:500});
+      animation.onfinish = () => previous?.remove();
+    } else previous?.remove();
+    schedule();
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button === toggle) setAutoplay(!autoplay);
+    else {
+      setAutoplay(false);
+      showSlide(Number(button.dataset.slideStep));
+    }
+  });
+  motion.addEventListener('change', event => setAutoplay(!event.matches));
+  hero.append(controls);
+  setAutoplay(autoplay);
 }
+
 let selectedFeatured = '';
 
 function selectFeatured(id) {
@@ -235,16 +300,10 @@ function selectFeatured(id) {
   }
   heroDefaultIntro.hidden = Boolean(track);
   heroTrackIntro.hidden = !track;
-  if (heroTrackArt) {
-    heroTrackArt.hidden = !track?.cover;
-    if (track?.cover) heroTrackArt.src = track.cover;
-  }
-  scheduleFeatured();
   if (!track) return;
   const metadata = [catalogFacet('country',track.country).label, catalogFacet('genre',track.genre).label].filter(Boolean);
   heroTrackIntro.innerHTML = `<h2 class="hero-track-title">${safe(track.title)}</h2>
-    <p class="hero-track-artist"><img src="${safe(portrait(track))}" width="40" height="40" alt="">
-      <span>${authorLink(track)}${metadata.length ? `<small>${safe(metadata.join(' · '))}</small>` : ''}</span></p>
+    <p class="hero-track-artist"><span>${authorLink(track)}${metadata.length ? `<small>${safe(metadata.join(' · '))}</small>` : ''}</span></p>
     <div class="actions"><button class="button hero-track-play" type="button" data-sample="${safe(track.id)}" aria-pressed="false">▶ ${t('Pusti pesmu')}</button>
       <a class="quiet" href="${safe(trackUrl(track.id))}">${t('Javna stranica')}</a></div>`;
   updatePlayer();
@@ -260,7 +319,7 @@ function renderFeatured(newest) {
   featuredKey = key;
   const previous = document.activeElement?.closest('[data-featured]');
   const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${safe(track.id)}" aria-pressed="false">
-    <img src="${safe(featuredArtwork(track))}" width="96" height="54" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
+    ${track.cover ? `<img src="${safe(track.cover)}" width="96" height="54" alt="">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}<span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
   </button>`).join('');
   heroOptions.querySelectorAll('[data-featured]:not([data-featured=""])').forEach(option => option.remove());
   heroOptions.insertAdjacentHTML('beforeend',options);
@@ -926,7 +985,7 @@ async function initializeCatalog() {
     showHomeSection('top-liste',false);
     showHomeSection('pesma-meseca',false);
     renderDiscovery();
-    scheduleFeatured();
+    startHeroSlideshow();
   }
   try {
     const tracks = await fetch(path, {signal:AbortSignal.timeout?.(6000)});
