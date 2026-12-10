@@ -58,7 +58,7 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
       const playing = preview==='playing', paused=preview==='paused', loading=preview==='loading';
       const state = loading?'loading':playing?'pause':paused?'resume':'play';
       const station = value.disc || value.orbit || value.equalizer;
-      return `<section class="shell radio-section" id="radio" aria-labelledby="radio-heading" data-cms-rendered>
+      return `<section class="shell radio-section" id="radio" aria-labelledby="radio-heading" data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="radio-card">
           ${station?`<div class="radio-art" data-home-cue aria-hidden="true">
             ${value.orbit?'<div class="radio-orbit"></div>':''}${value.disc?'<div class="radio-disc"></div>':''}
@@ -85,14 +85,14 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
         return `<section class="discovery-shelf shelf-${field}"><div class="shelf-heading"><div><h3>${t(field)}</h3>
           ${field === 'weekly' ? `<p class="shelf-metric">${t('weeklyMetric')}</p>` : ''}</div></div>${items}</section>`;
       }).join('') : '';
-      return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered>
+      return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="section-head discovery-a11y-heading">${heading('discovery-title')}</div>
         ${value.record?'<div class="discovery-record" data-home-cue aria-hidden="true"></div>':''}
         <div class="discovery-shelves" id="discovery-shelves">${shelves}</div></section>`;
     }
     case 'award': {
       const winner = preview==='ready' ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases award-tracks">${demoCard(play,t('listeners').replaceAll('{count}','42'),'',true)}</div>` : '';
-      return `<section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title" data-cms-rendered>
+      return `<section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title" data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="award-panel"><div class="award-intro">${heading('monthly-award-title')}${block('description')}
           <details><summary>${t('rulesTitle')}</summary>${block('rules')}</details>
         </div><div class="award-result" id="monthly-award-result" aria-live="polite">${winner || `<div class="award-status"><p>${t(preview || 'loading')}</p></div>`}</div>
@@ -159,7 +159,7 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
     case 'charts': {
       const paragraph = preview === 'empty' || preview === 'unavailable' ? `<div class="chart-empty"><p>${t(preview)}</p>
         ${preview==='empty'?`<a class="vote-button cms-colored" href="${homePath(locale)}?view=catalog">${t('find')}</a>`:''}</div>` : '';
-      return `<section class="charts-info" id="top-liste" ${colors(value.colors)} data-cms-rendered>
+      return `<section class="charts-info" id="top-liste" ${colors(value.colors)} data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="shell charts-layout">
           <div class="charts-intro"><div class="section-head">${heading()}<p>${t('subtitle')}</p></div>
           ${block('description','chart-method')}

@@ -47,15 +47,16 @@ function renderTrack(template, track, url, locale, status) {
     <meta property="og:image" content="${escape(image)}">
     <meta name="twitter:card" content="summary_large_image">`;
   const seed = JSON.stringify(track).replaceAll('<', '\\u003c');
+  const playButton = `<button type="button" class="button track-page-play" data-sample="${escape(id)}" aria-label="${play}" aria-pressed="false">▶ ${play}</button>`;
   const body = `${back}<div class="puls-track-layout"><div class="track-page-hero">
     <div class="track-stage">
       <img class="track-page-art${cover || demo ? '' : ' track-page-placeholder'}" src="${escape(art)}" alt="" width="960" height="540" fetchpriority="high">
-      <button type="button" class="button track-page-play" data-sample="${escape(id)}" aria-label="${play}" aria-pressed="false">▶ ${play}</button>
+      ${cover ? '' : playButton}
     </div>
     <div class="track-page-copy"><h1>${escape(title)}</h1><p class="track-page-artist">${escape(artist)}</p>
       <p class="track-page-meta" id="track-page-meta">${escape([genre,country,language].filter(Boolean).join(' · '))}</p>
       <div class="track-page-actions">
-        <div id="track-page-controls"></div>
+        ${cover ? playButton : ''}<div id="track-page-controls"></div>
       </div>
       <p id="track-page-status" role="status"></p>
       ${note ? `<p class="track-page-note">${escape(note)}</p>` : ''}

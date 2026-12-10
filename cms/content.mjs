@@ -253,15 +253,17 @@ export function renderHero(hero, locale, image = publicImage, featured) {
     </div>
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
-      <img class="hero-track-art" alt="" width="512" height="512" hidden>
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
     </figure>
-    <aside class="hero-featured">
-      <h2>${escapeHtml(featured.heading)}</h2><div class="hero-feature-list">
-        <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="80" height="48"><span><strong>${escapeHtml(featured.radio)}</strong><small>${escapeHtml(featured.station)}</small></span></button>
-        <!-- hero:featured-tracks -->
-      </div>
-    </aside>
+    <div class="hero-side">
+      <img class="hero-track-art" alt="" width="512" height="512" hidden>
+      <aside class="hero-featured"${featured.preview ? '' : ' hidden'}>
+        <h2>${escapeHtml(featured.heading)}</h2><div class="hero-feature-list">
+          <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="96" height="54"><span><strong>${escapeHtml(featured.radio)}</strong><small>${escapeHtml(featured.station)}</small></span></button>
+          <!-- hero:featured-tracks -->
+        </div>
+      </aside>
+    </div>
     <!-- hero:featured-data -->
   </section>`;
 }

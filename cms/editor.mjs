@@ -363,7 +363,7 @@ function renderPreview() {
         <strong>${escape(socialTitle[locale] || name)}</strong><p>${escape(socialDescription[locale] || copy)}</p></div>`;
       return;
     }
-    const featured = {heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]};
+    const featured = {preview:true,heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]};
     const previews = {
       hero:renderHero(content.hero,locale,mediaUrl,featured),
       header:renderHeader(content.header,locale) + renderHero(content.hero,locale,mediaUrl,featured),

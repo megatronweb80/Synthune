@@ -12,6 +12,8 @@ const playlistView = requestedPlaylist !== null;
 const profileView = requestedAuthor !== null;
 const legacyCatalogLink = location.hash === '#slusaj';
 const catalogView = !trackPage && !playlistView && !profileView && (publicParams.get('view') === 'catalog' || legacyCatalogLink);
+const homeView = !trackPage && !playlistView && !profileView && !catalogView;
+const catalogDemos = homeView ? [] : demo;
 const catalogUrl = filters => i18n.homePath() + '?' + new URLSearchParams({view:'catalog', ...filters});
 if (catalogView) {
   document.documentElement.classList.add('public-catalog-view');
@@ -99,9 +101,9 @@ const radioStatus = find('#radio-status');
 mountWaveform(publicSeek);
 const dialog = find('#track-dialog');
 const initialFeatured = JSON.parse(find('#home-featured-data')?.textContent || '[]');
-let catalog = featuredTrack ? [featuredTrack] : demo.concat(initialFeatured);
+let catalog = featuredTrack ? [featuredTrack] : catalogDemos.concat(initialFeatured);
 let visibleTracks = catalog;
-let queue = demo;
+let queue = catalog;
 let current;
 let radio = null;
 let detailTrack;
@@ -114,7 +116,7 @@ let followState;
 let monthlyAward;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
-const artwork = track => track.cover || (track.demo ? '/cover-' + track.id + '.jpg' : '/cover-0.jpg');
+const artwork = track => track.cover || (track.demo ? '/cover-' + track.id + '.jpg' : '/synthune-icon-daylight.png');
 const authorLink = track => track.author_id && track.author_id !== requestedAuthor
   ? `<a class="author-link" href="${safe(authorUrl(track.author_id))}">${safe(track.artist)}</a>` : safe(track.artist);
 const metrics = track => ({
@@ -125,7 +127,7 @@ const metrics = track => ({
 const trackListening = watchListening(audio, trackId => {
   const count = dialog.querySelector('[data-listen-count]');
   if (count?.dataset.listenCount === trackId) count.textContent = listenCountLabel(trackId);
-  if (!trackPage && !playlistView && !profileView) renderDiscovery();
+  if (homeView) renderDiscovery();
   if (catalogView && order.value !== 'released') renderCatalog();
   else updatePlayer();
 });
@@ -147,24 +149,24 @@ function awardBadge(track) {
   return `<p class="monthly-award-badge">${safe(homeText('award','badge','Najslušanija pesma meseca'))} · ${safe(formatAwardMonth())}</p>`;
 }
 
+function showHomeSection(id, visible) {
+  document.getElementById(id).hidden = !visible;
+  document.querySelectorAll(`a[href="#${id}"]`).forEach(link => { link.hidden = !visible; });
+}
+
 function renderMonthlyAward() {
   const result = find('#monthly-award-result');
-  if (!monthlyAward) {
-    result.innerHTML = `<div class="award-status"><p>${safe(homeText('award','unavailable','Rezultat trenutno nije dostupan.'))}</p></div>`;
-    return;
-  }
   const number = new Intl.NumberFormat(i18n.locale);
-  const cards = monthlyAward.winners.flatMap(winner => {
+  const cards = (monthlyAward?.winners || []).flatMap(winner => {
     const track = catalog.find(item => item.id === winner.track);
     if (!track) return [];
     const caption = homeText('award','listeners','Jedinstveni slušaoci u ovom mesecu: {count}').replaceAll('{count}',number.format(winner.listeners));
     return [trackCard(track, {caption,featured:true,voting:false,showAward:false,pageLink:true})];
   });
-  const empty = monthlyAward.winners.length ? homeText('award','unavailable','Rezultat trenutno nije dostupan.')
-    : homeText('award','empty','Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.');
-  result.innerHTML = `<h3>${safe(formatAwardMonth())}</h3>${cards.length
-    ? `<div class="releases award-tracks">${cards.join('')}</div>`
-    : `<div class="award-status"><p>${safe(empty)}</p>${!monthlyAward.winners.length ? newTracksLink() : ''}</div>`}`;
+  showHomeSection('pesma-meseca',cards.length > 0);
+  result.innerHTML = cards.length
+    ? `<h3>${safe(formatAwardMonth())}</h3><div class="releases award-tracks">${cards.join('')}</div>`
+    : '';
 }
 
 async function loadMonthlyAward() {
@@ -190,10 +192,6 @@ function trackCard(track, {caption = catalogFacet('genre', track.genre).label, f
     <button class="play" data-sample="${track.id}" aria-label="${safe(homeText('player','play','Pusti'))} ${safe(track.title)}" aria-pressed="false">▶</button>
     ${voting ? voteSlot(track) : ''}
   </article>`;
-}
-
-function newTracksLink() {
-  return `<a class="discovery-link" href="#new-tracks">${safe(homeText('discovery','exploreNew','Otkrij nove pesme'))}</a>`;
 }
 
 const heroFeatured = find('.hero-featured');
@@ -243,14 +241,15 @@ function selectFeatured(id) {
 
 let featuredKey = initialFeatured.map(track => track.id).join(',');
 function renderFeatured(newest) {
-  if (catalogView) return;
-  const tracks = newest.filter(track => !track.demo).slice(0,3);
+  const tracks = newest.slice(0,3);
+  heroFeatured.hidden = tracks.length === 0;
+  showHomeSection('radio',tracks.length > 0);
   const key = tracks.map(track => track.id).join(',');
   if (featuredKey === key) return;
   featuredKey = key;
   const previous = document.activeElement?.closest('[data-featured]');
   const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${safe(track.id)}" aria-pressed="false">
-    <img src="${safe(featuredArtwork(track))}" width="80" height="48" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
+    <img src="${safe(featuredArtwork(track))}" width="96" height="54" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
   </button>`).join('');
   heroOptions.querySelectorAll('[data-featured]:not([data-featured=""])').forEach(option => option.remove());
   heroOptions.insertAdjacentHTML('beforeend',options);
@@ -267,26 +266,26 @@ function renderDiscovery() {
   const offset = weekNumber % Math.max(older.length, 1);
   const rediscovered = older.slice(offset).concat(older.slice(0, offset));
   const shelves = [
-    ['latest','Novo na platformi Synthune','Još nema novih pesama.', newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
-    ['weekly','Najslušanije ove nedelje','Još nema zabeleženih slušanja ove nedelje.', ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
-    ['rediscover','Otkrij ponovo','Još nema pesama za ponovno otkrivanje.', rediscovered, track => catalogFacet('genre', track.genre).label]
+    ['latest','Novo na platformi Synthune',newest, track => new Intl.DateTimeFormat(i18n.locale, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(metrics(track).released))],
+    ['weekly','Najslušanije ove nedelje',ranked(catalog.filter(track => metrics(track).weekly), 'weekly'), track => listenCountLabel(track.id, 'weekly')],
+    ['rediscover','Otkrij ponovo',rediscovered, track => catalogFacet('genre', track.genre).label]
   ];
   const arrows = `<div class="shelf-actions">
     <button type="button" data-shelf-scroll="-1" aria-label="${t('Prethodne pesme')}">‹</button>
     <button type="button" data-shelf-scroll="1" aria-label="${t('Naredne pesme')}">›</button></div>`;
-  const shelf = ([key,title,empty,tracks,caption]) =>
+  const shelf = ([key,title,tracks,caption]) => tracks.length ?
     `<section class="discovery-shelf shelf-${key}"${key === 'latest' ? ' id="new-tracks"' : ''}>
       <div class="shelf-heading"><div><h3>${safe(homeText('discovery',key,title))}</h3>
       ${key === 'weekly' ? `<p class="shelf-metric">${safe(homeText('discovery','weeklyMetric','Po broju jedinstvenih slušalaca'))}</p>` : ''}</div>
       <div class="shelf-tools"><a href="${safe(catalogUrl())}">${t('Katalog')}</a>${arrows}</div></div>
-      <div class="releases">${tracks.length ? tracks.slice(0,12).map(track => trackCard(track, {caption:caption(track),featured:true,voting:false,pageLink:true})).join('') : `<div class="shelf-empty"><p>${safe(homeText('discovery',key+'Empty',empty))}</p></div>`}</div>
-    </section>`;
+      <div class="releases">${tracks.slice(0,12).map(track => trackCard(track, {caption:caption(track),featured:true,voting:false,pageLink:true})).join('')}</div>
+    </section>` : '';
   const genres = new Map();
   const artists = new Map();
   for (const track of newest) {
     const {key, label} = catalogFacet('genre',track.genre);
     if (key) genres.set(key,{label,count:(genres.get(key)?.count || 0) + 1});
-    const authorKey = track.author_id || (track.demo ? track.artist : '');
+    const authorKey = track.author_id;
     if (authorKey && !artists.has(authorKey)) artists.set(authorKey,track);
   }
   const genreImages = ['music','gaming','art','talk'];
@@ -296,27 +295,39 @@ function renderDiscovery() {
   const artistCards = [...artists.values()].slice(0,12).map(track =>
     `<a class="puls-artist" href="${safe(track.author_id ? authorUrl(track.author_id) : catalogUrl({q:track.artist}))}"><img src="${safe(portrait(track))}" width="112" height="112" alt="" loading="lazy">
       <strong>${safe(track.artist)}</strong><small>${safe(catalogFacet('country',track.country).label)}</small></a>`).join('');
+  showHomeSection('otkrij',newest.length > 0);
   find('#discovery-shelves').innerHTML = shelf(shelves[0])
-    + (genreCards ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','genres','Istraži žanrove'))}</h3></div><div class="puls-genres">${genreCards}</div></section>` : '')
-    + (artistCards ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','artists','Autori za otkrivanje'))}</h3>${arrows}</div><div class="releases puls-artists">${artistCards}</div></section>` : '')
+    + (genres.size >= 2 ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','genres','Istraži žanrove'))}</h3></div><div class="puls-genres">${genreCards}</div></section>` : '')
+    + (artists.size >= 2 ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','artists','Autori za otkrivanje'))}</h3>${arrows}</div><div class="releases puls-artists">${artistCards}</div></section>` : '')
     + shelf(shelves[1]) + shelf(shelves[2]);
 }
 
 function renderVotes() {
-  document.querySelectorAll('[data-period]').forEach(button => {
+  const buttons = document.querySelectorAll('[data-period]');
+  const rankedEntries = Object.fromEntries([...buttons].map(button => {
+    const key = button.dataset.period;
+    const entries = (voteState?.charts?.[key] || []).flatMap(({track,count}) => {
+      const song = catalog.find(item => item.id === track);
+      return song && count > 0 ? [{song,count}] : [];
+    });
+    return [key,entries];
+  }));
+  const available = Object.keys(rankedEntries).filter(key => rankedEntries[key].length > 0);
+  showHomeSection('top-liste',available.length > 0);
+  if (!available.length) {
+    find('#vote-list').replaceChildren();
+    return;
+  }
+  if (!available.includes(period)) period = available[0];
+  for (const button of buttons) {
+    button.hidden = !available.includes(button.dataset.period);
     button.setAttribute('aria-pressed', String(button.dataset.period === period));
-  });
-  const entries = voteState?.charts[period] || [];
+  }
   const number = new Intl.NumberFormat(i18n.locale);
-  const cards = entries.flatMap(({track, count}, index) => {
-    const song = catalog.find(item => item.id === track);
+  find('#vote-list').innerHTML = rankedEntries[period].map(({song,count},index) => {
     const unit = count === 1 ? homeText('charts','one','glas') : homeText('charts','many','glasova');
-    return song ? [trackCard(song, {caption:number.format(count) + ' ' + unit, rank:index + 1})] : [];
-  });
-  const message = voteState ? homeText('charts','empty','Još nema glasova za ovaj period.') : homeText('charts','unavailable','Top-liste trenutno nisu dostupne.');
-  find('#vote-list').innerHTML = cards.length ? cards.join('') :
-    `<div class="chart-empty"><p class="result-count">${safe(message)}</p>
-      ${voteState ? `<a class="vote-button" href="${safe(catalogUrl())}">${safe(homeText('charts','find','Pronađi pesmu za glasanje'))}</a>` : ''}</div>`;
+    return trackCard(song,{caption:number.format(count) + ' ' + unit,rank:index+1});
+  }).join('');
   updatePlayer();
 }
 
@@ -606,7 +617,7 @@ async function nextRadioTrack() {
     updateRadioControls();
     try {
       const response = await fetch('/api/tracks', {signal:AbortSignal.timeout?.(5000)});
-      if (response.ok) station.pool = demo.concat((await response.json()).tracks);
+      if (response.ok) station.pool = catalogDemos.concat((await response.json()).tracks);
     } catch { /* Keep the last available catalog if the refresh fails. */ }
     if (radio !== station) return;
     station.upcoming = makeRadioRound(station.pool, station.last, station.failed);
@@ -870,8 +881,7 @@ async function initializeCatalog() {
   const voting = fetch('/api/votes', {signal:AbortSignal.timeout?.(6000)})
     .then(response => response.ok ? response.json() : null).catch(() => null);
   const listeningStats = loadListenCounts();
-  const discoveryStats = !trackPage && !playlistView && !profileView
-    ? Promise.all([listeningStats, loadMonthlyAward()]) : null;
+  const discoveryStats = homeView ? Promise.all([listeningStats, loadMonthlyAward()]) : null;
   listeningStats.then(() => {
     const count = dialog.querySelector('[data-listen-count]');
     if (count) count.textContent = listenCountLabel(count.dataset.listenCount);
@@ -899,7 +909,12 @@ async function initializeCatalog() {
     } catch {}
     return;
   }
-  if (!catalogView && !playlistView && !profileView) scheduleFeatured();
+  if (homeView) {
+    showHomeSection('top-liste',false);
+    showHomeSection('pesma-meseca',false);
+    renderDiscovery();
+    scheduleFeatured();
+  }
   try {
     const tracks = await fetch(path, {signal:AbortSignal.timeout?.(6000)});
     if (playlistView) {
@@ -923,7 +938,7 @@ async function initializeCatalog() {
       followState = data.follow;
       renderAuthorProfile(data.profile);
     } else if (tracks.ok) {
-      catalog = demo.concat((await tracks.json()).tracks);
+      catalog = catalogDemos.concat((await tracks.json()).tracks);
       if (radio) {
         const known = new Set(radio.pool.map(track => track.id));
         radio.upcoming.push(...catalog.filter(track => !known.has(track.id)));
@@ -946,17 +961,20 @@ async function initializeCatalog() {
       fillFilters();
       renderCatalog();
     }
-    renderDiscovery();
-    discoveryStats.then(() => {
+    if (homeView) {
       renderDiscovery();
-      renderMonthlyAward();
-      if (catalogView) renderCatalog();
-      else updatePlayer();
-    });
+      discoveryStats.then(() => {
+        renderDiscovery();
+        renderMonthlyAward();
+        updatePlayer();
+      });
+    } else if (catalogView) {
+      listeningStats.then(renderCatalog);
+    }
   }
   voting.then(state => {
     voteState = state;
-    if (discoveryStats) renderVotes();
+    if (homeView) renderVotes();
     document.querySelectorAll('[data-vote-slot]').forEach(slot => {
       const track = catalog.find(item => item.id === slot.dataset.voteSlot);
       if (track) slot.innerHTML = voteControl(track);
