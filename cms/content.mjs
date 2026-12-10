@@ -5,6 +5,7 @@ export {homePath, locales} from './locales.mjs';
 export const builtInImages = {
   'puls-hero.jpg': 'Puls · naslovna fotografija',
   'puls-music.jpg': 'Puls · muzička scena',
+  'puls-access.jpg': 'Puls · muzička produkcija',
   'puls-gaming.jpg': 'Puls · igračka oprema',
   'puls-art.jpg': 'Puls · umetnički studio',
   'puls-talk.jpg': 'Puls · radni prostor',
@@ -233,7 +234,7 @@ function renderButton(button, locale, isPrimary) {
   return `<a class="${isPrimary ? 'button' : 'quiet'} cms-hero-cta" ${button.href ? `href="${escapeHtml(button.href)}"` : ''}${isPrimary && button.href === '#radio' ? ' data-start-radio' : ''} style="--cms-button-fg:${color}${background}">${escapeHtml(button.label[locale])}</a>`;
 }
 
-export function renderHero(hero, locale, image = publicImage, featuredPreview) {
+export function renderHero(hero, locale, image = publicImage, featured) {
   const second = [escapeHtml(hero.secondLine[locale]),hero.accent[locale] && `<em>${escapeHtml(hero.accent[locale])}</em>`].filter(Boolean).join(' ');
   const responsive = hero.image.file === 'puls-hero.jpg'
     ? ' srcset="/puls-hero-small.jpg 768w, /puls-hero.jpg 1920w" sizes="100vw"'
@@ -244,21 +245,24 @@ export function renderHero(hero, locale, image = publicImage, featuredPreview) {
     <div class="intro">
       <p class="hero-track-genre">Synthune</p>
       <h1>${escapeHtml(hero.headline[locale])}${second ? ' ' + second : ''}</h1>
-      <div class="hero-description">${renderRichText(hero.description[locale])}</div>
-      <div class="actions">${renderButton(hero.primary,locale,true)}${renderButton(hero.secondary,locale,false)}</div>
+      <div class="hero-default-intro">
+        <div class="hero-description">${renderRichText(hero.description[locale])}</div>
+        <div class="actions">${renderButton(hero.primary,locale,true)}${renderButton(hero.secondary,locale,false)}</div>
+      </div>
+      <div class="hero-track-intro" hidden></div>
     </div>
     <figure class="feature">
       <img class="cms-hero-image" src="${escapeHtml(image(hero.image.file))}"${responsive} alt="${escapeHtml(hero.image.alt[locale])}" width="1536" height="1024" style="object-position:${hero.image.x}% ${hero.image.y}%" fetchpriority="high">
       <img class="hero-track-art" alt="" width="512" height="512" hidden>
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
     </figure>
-    <div class="intro hero-track-intro" hidden></div>
-    <aside class="hero-featured"${featuredPreview ? '' : ' hidden'}>
-      ${featuredPreview ? `<h2>${escapeHtml(featuredPreview)}</h2><div class="hero-feature-list">
-        <button type="button" class="hero-feature-option" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="80" height="48"><span><strong>Synthune Radio</strong><small>Global Mix</small></span></button>
-        <button type="button" class="hero-feature-option" aria-pressed="false"><img src="/cover-0.jpg" alt="" width="80" height="48"><span><strong>Neon posle kiše</strong><small>Luma Circuit</small></span></button>
-      </div>` : ''}
+    <aside class="hero-featured">
+      <h2>${escapeHtml(featured.heading)}</h2><div class="hero-feature-list">
+        <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="80" height="48"><span><strong>${escapeHtml(featured.radio)}</strong><small>${escapeHtml(featured.station)}</small></span></button>
+        <!-- hero:featured-tracks -->
+      </div>
     </aside>
+    <!-- hero:featured-data -->
   </section>`;
 }
 

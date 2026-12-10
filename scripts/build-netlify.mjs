@@ -48,10 +48,11 @@ await Promise.all(usedImages(content).map(file =>
 
 const home = await readFile(new URL('index.html',root),'utf8');
 const trackTemplates = {};
+const homeTemplates = {};
 for (const locale of locales) {
   let html = home.replace('<html lang="sr-Latn">',`<html lang="${languageTag(locale)}" data-cms-locale="${locale}">`);
   html = section(html,'header',renderHeader(content.header,locale));
-  html = section(html,'hero',renderHero(content.hero,locale));
+  html = section(html,'hero',renderHero(content.hero,locale,undefined,{heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]}));
   for (const key of ['radio','discovery','award','catalog','authors','plans','charts','player']) {
     html = section(html,key,renderPublicSection(key,content[key],locale));
   }
@@ -59,7 +60,8 @@ for (const locale of locales) {
   html = section(html,'footer',renderFooter(content.footer,locale));
   html = section(html,'home-copy',renderHomeCopy(content,locale));
   const homePage = section(html,'seo',renderSeo(content.seo,locale,origin));
-  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),versionAssets(homePage));
+  homeTemplates[locale] = versionAssets(homePage);
+  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),homeTemplates[locale]);
   const trackPage = section(html,'seo','<!-- track:head -->')
     .replace('<html ', '<html class="track-view" ')
     .replace('id="public-track-page" hidden', 'id="public-track-page"')
@@ -69,7 +71,10 @@ for (const locale of locales) {
 }
 const generated = new URL('.build/', root);
 await mkdir(generated, {recursive:true});
-await writeFile(new URL('track-templates.json', generated), JSON.stringify(trackTemplates));
+await Promise.all([
+  writeFile(new URL('track-templates.json', generated), JSON.stringify(trackTemplates)),
+  writeFile(new URL('home-templates.json', generated), JSON.stringify(homeTemplates))
+]);
 for (const file of files.filter(file => file.name.endsWith('.html') && file.name !== 'index.html')) {
   const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));
   await writeFile(new URL(file.name,output),html);

@@ -10,12 +10,22 @@ const requestedPlaylist = trackPage ? null : publicParams.get('plejlista');
 const requestedAuthor = !trackPage && requestedPlaylist === null ? publicParams.get('autor') : null;
 const playlistView = requestedPlaylist !== null;
 const profileView = requestedAuthor !== null;
-const catalogView = !trackPage && !playlistView && !profileView && publicParams.get('view') === 'catalog';
+const legacyCatalogLink = location.hash === '#slusaj';
+const catalogView = !trackPage && !playlistView && !profileView && (publicParams.get('view') === 'catalog' || legacyCatalogLink);
 const catalogUrl = filters => i18n.homePath() + '?' + new URLSearchParams({view:'catalog', ...filters});
-if (catalogView) document.documentElement.classList.add('public-catalog-view');
-document.querySelectorAll('.topbar nav a[href="#slusaj"], .footer a[href="#slusaj"]').forEach(link => {
+if (catalogView) {
+  document.documentElement.classList.add('public-catalog-view');
+  find('#slusaj').hidden = false;
+  if (legacyCatalogLink) {
+    const url = new URL(location.href);
+    url.searchParams.set('view', 'catalog');
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+  }
+}
+document.querySelectorAll('a[href="#slusaj"], .author-back[href$="#slusaj"]').forEach(link => {
   link.href = catalogUrl();
-  if (catalogView) link.setAttribute('aria-current','page');
+  if (catalogView && link.closest('.topbar nav,.footer nav')) link.setAttribute('aria-current','page');
 });
 if (catalogView) {
   document.querySelectorAll('.topbar nav a[href^="#"], #home-menu a[href^="#"], .footer a[href^="#"]').forEach(link => {
@@ -88,7 +98,8 @@ const radioAuthor = find('#radio-author');
 const radioStatus = find('#radio-status');
 mountWaveform(publicSeek);
 const dialog = find('#track-dialog');
-let catalog = featuredTrack ? [featuredTrack] : demo.slice();
+const initialFeatured = JSON.parse(find('#home-featured-data')?.textContent || '[]');
+let catalog = featuredTrack ? [featuredTrack] : demo.concat(initialFeatured);
 let visibleTracks = catalog;
 let queue = demo;
 let current;
@@ -115,7 +126,7 @@ const trackListening = watchListening(audio, trackId => {
   const count = dialog.querySelector('[data-listen-count]');
   if (count?.dataset.listenCount === trackId) count.textContent = listenCountLabel(trackId);
   if (!trackPage && !playlistView && !profileView) renderDiscovery();
-  if (!trackPage && !playlistView && !profileView && order.value !== 'released') renderCatalog();
+  if (catalogView && order.value !== 'released') renderCatalog();
   else updatePlayer();
 });
 function ranked(tracks, field) {
@@ -186,15 +197,18 @@ function newTracksLink() {
 }
 
 const heroFeatured = find('.hero-featured');
+const heroDefaultIntro = find('.hero-default-intro');
 const heroTrackIntro = find('.hero-track-intro');
 const heroTrackArt = find('.hero-track-art');
 const heroArtwork = find('.hero .feature > img');
+const heroOptions = heroFeatured.querySelector('.hero-feature-list');
+const featuredArtwork = track => track.cover || '/synthune-icon-daylight.png';
 const demoPortraits = ['neon','kai','kai','kai','sara','neon'];
 const portrait = track => track.demo ? '/puls-avatar-' + demoPortraits[track.id] + '.jpg' : artwork(track);
 let featuredTimer;
 function scheduleFeatured() {
   clearTimeout(featuredTimer);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (heroOptions.children.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   featuredTimer = setTimeout(() => {
     if (!heroFeatured.closest('.hero').matches(':focus-within,:hover') && !document.hidden && audio.paused) {
       const options = [...heroFeatured.querySelectorAll('[data-featured]')];
@@ -212,34 +226,37 @@ function selectFeatured(id) {
   for (const button of heroFeatured.querySelectorAll('[data-featured]')) {
     button.setAttribute('aria-pressed', String(button.dataset.featured === selectedFeatured));
   }
-  find('.hero > .intro:first-child').hidden = Boolean(track);
+  heroDefaultIntro.hidden = Boolean(track);
   heroTrackIntro.hidden = heroTrackArt.hidden = !track;
   heroArtwork.classList.toggle('hero-photo-muted',Boolean(track));
   scheduleFeatured();
   if (!track) return;
-  heroTrackArt.src = artwork(track);
-  heroTrackIntro.innerHTML = `<p class="hero-track-genre">${safe(catalogFacet('genre',track.genre).label)}</p>
-    <h1>${safe(track.title)}</h1><p class="hero-track-artist"><img src="${safe(portrait(track))}" width="40" height="40" alt=""><span>${authorLink(track)}<small>${safe(catalogFacet('country',track.country).label)}</small></span></p>
+  heroTrackArt.src = featuredArtwork(track);
+  const metadata = [catalogFacet('country',track.country).label, catalogFacet('genre',track.genre).label].filter(Boolean);
+  heroTrackIntro.innerHTML = `<h2 class="hero-track-title">${safe(track.title)}</h2>
+    <p class="hero-track-artist"><img src="${safe(portrait(track))}" width="40" height="40" alt="">
+      <span>${authorLink(track)}${metadata.length ? `<small>${safe(metadata.join(' · '))}</small>` : ''}</span></p>
     <div class="actions"><button class="button hero-track-play" type="button" data-sample="${safe(track.id)}" aria-pressed="false">▶ ${t('Pusti pesmu')}</button>
       <a class="quiet" href="${safe(trackUrl(track.id))}">${t('Javna stranica')}</a></div>`;
   updatePlayer();
 }
 
+let featuredKey = initialFeatured.map(track => track.id).join(',');
 function renderFeatured(newest) {
-  const tracks = newest.slice(0, 3);
+  if (catalogView) return;
+  const tracks = newest.filter(track => !track.demo).slice(0,3);
   const key = tracks.map(track => track.id).join(',');
-  if (!heroFeatured || catalogView || heroFeatured.dataset.tracks === key) return;
-  heroFeatured.dataset.tracks = key;
+  if (featuredKey === key) return;
+  featuredKey = key;
   const previous = document.activeElement?.closest('[data-featured]');
   const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${safe(track.id)}" aria-pressed="false">
-    <img src="${safe(artwork(track))}" width="80" height="48" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
+    <img src="${safe(featuredArtwork(track))}" width="80" height="48" alt=""><span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
   </button>`).join('');
-  heroFeatured.innerHTML = `<h2>${safe(homeText('discovery','featured','Izdvojeno'))}</h2><div class="hero-feature-list">
-    <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${safe(find('.hero .feature > img').getAttribute('src'))}" alt="" width="80" height="48">
-    <span><strong>${safe(homeText('radio','heading','Synthune Radio'))}</strong><small>${safe(homeText('radio','station','Global Mix'))}</small></span></button>${options}</div>`;
-  heroFeatured.hidden = false;
+  heroOptions.querySelectorAll('[data-featured]:not([data-featured=""])').forEach(option => option.remove());
+  heroOptions.insertAdjacentHTML('beforeend',options);
   selectFeatured(tracks.some(track => track.id === selectedFeatured) ? selectedFeatured : '');
-  if (previous) [...heroFeatured.querySelectorAll('[data-featured]')].find(button => button.dataset.featured === previous.dataset.featured)?.focus({preventScroll:true});
+  if (previous && !previous.isConnected) [...heroOptions.querySelectorAll('[data-featured]')]
+    .find(button => button.dataset.featured === previous.dataset.featured)?.focus({preventScroll:true});
 }
 
 function renderDiscovery() {
@@ -299,7 +316,7 @@ function renderVotes() {
   const message = voteState ? homeText('charts','empty','Još nema glasova za ovaj period.') : homeText('charts','unavailable','Top-liste trenutno nisu dostupne.');
   find('#vote-list').innerHTML = cards.length ? cards.join('') :
     `<div class="chart-empty"><p class="result-count">${safe(message)}</p>
-      ${voteState ? `<a class="vote-button" href="#slusaj">${safe(homeText('charts','find','Pronađi pesmu za glasanje'))}</a>` : ''}</div>`;
+      ${voteState ? `<a class="vote-button" href="${safe(catalogUrl())}">${safe(homeText('charts','find','Pronađi pesmu za glasanje'))}</a>` : ''}</div>`;
   updatePlayer();
 }
 
@@ -708,7 +725,7 @@ document.addEventListener('click', async event => {
       else audio.pause();
     } else if (track) {
       stopRadio();
-      queue = visibleTracks.includes(track) ? visibleTracks : catalog;
+      queue = catalogView && visibleTracks.includes(track) ? visibleTracks : catalog;
       play(track);
     }
   }
@@ -882,9 +899,7 @@ async function initializeCatalog() {
     } catch {}
     return;
   }
-  if (discoveryStats) {
-    renderDiscovery();
-  }
+  if (!catalogView && !playlistView && !profileView) scheduleFeatured();
   try {
     const tracks = await fetch(path, {signal:AbortSignal.timeout?.(6000)});
     if (playlistView) {
@@ -927,13 +942,16 @@ async function initializeCatalog() {
     status.textContent = homeText('catalog','unavailable','Javni katalog trenutno nije dostupan.');
   }
   if (!playlistView && !profileView) {
-    fillFilters();
+    if (catalogView) {
+      fillFilters();
+      renderCatalog();
+    }
     renderDiscovery();
-    renderCatalog();
     discoveryStats.then(() => {
       renderDiscovery();
       renderMonthlyAward();
-      renderCatalog();
+      if (catalogView) renderCatalog();
+      else updatePlayer();
     });
   }
   voting.then(state => {

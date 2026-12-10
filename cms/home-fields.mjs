@@ -95,7 +95,7 @@ export const homeSections = {
       text('audioError','Reprodukcija nije dostupna','Zvuk nije dostupan. Pokušaj ponovo.','Audio is unavailable. Try again.',180))
   ],states:{ready:'Primer kataloga',empty:'Bez rezultata',unavailable:'Greška'}},
   authors:{title:'Za autore',groups:[
-    group('Poziv za autore',h3('bannerTitle','Naslov poziva','Objavi svoju muziku','Release your music'),image('bannerImage','Pozadinska fotografija','puls-music.jpg')),
+    group('Poziv za autore',text('bannerTitle','Naslov poziva','Objavi svoju muziku','Release your music',110,'H2'),image('bannerImage','Pozadinska fotografija','puls-music.jpg')),
     group('Naslov i opis',h2('Od ideje do objave','From idea to release'),
       body('description','Uvod','Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.',
         'Upload your audio, artwork, and the story behind the track. Listeners can find your music by your country or by the language of the song.')),
@@ -113,6 +113,7 @@ export const homeSections = {
     group('Naslov sekcije',h2('Paketi za autore','Plans for artists')),
     group('Besplatni paket',h3('free','Naziv paketa','Besplatni','Free')),
     group('Pro paket',h3('pro','Naziv paketa','Synthune Pro','Synthune Pro'),
+      image('proImage','Fotografija Pro paketa','puls-access.jpg'),
       body('proStatus','Status naplate','Pro pretplata je u pripremi.','Pro subscriptions are coming later.')),
     group('Pravila paketa',body('rules','Tekst ispod paketa','Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa.',
       'Drafts, tracks under review, and published tracks take up space while their files are stored. Voting and moderation follow the same rules on both plans.'))

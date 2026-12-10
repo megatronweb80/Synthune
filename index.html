@@ -54,16 +54,24 @@
     <div class="intro">
       <p class="hero-track-genre">Synthune</p>
       <h1>AI muzika iz celog <em>sveta.</em></h1>
-      <p>Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI.</p>
-      <div class="actions"><a class="button" href="#radio" data-start-radio>Pusti Synthune Radio</a><a class="quiet" href="#otkrij">Otkrij nove pesme</a></div>
+      <div class="hero-default-intro">
+        <p>Otkrij pesme iz različitih zemalja ili predstavi svetu muziku koju si napravio uz pomoć AI.</p>
+        <div class="actions"><a class="button" href="#radio" data-start-radio>Pusti Synthune Radio</a><a class="quiet" href="#otkrij">Otkrij nove pesme</a></div>
+      </div>
+      <div class="hero-track-intro" hidden></div>
     </div>
     <figure class="feature">
       <img src="puls-hero.jpg" srcset="puls-hero-small.jpg 768w, puls-hero.jpg 1920w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high">
       <img class="hero-track-art" alt="" width="512" height="512" hidden>
       <div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>
     </figure>
-    <div class="intro hero-track-intro" hidden></div>
-    <aside class="hero-featured" hidden></aside>
+    <aside class="hero-featured">
+      <h2>Izdvojeno</h2><div class="hero-feature-list">
+        <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="/puls-hero.jpg" alt="" width="80" height="48"><span><strong>Synthune Radio</strong><small>Global Mix</small></span></button>
+        <!-- hero:featured-tracks -->
+      </div>
+    </aside>
+    <!-- hero:featured-data -->
   </section>
   <!-- /cms:hero -->
 <!-- cms:radio -->
@@ -126,7 +134,7 @@
   </section>
 <!-- /cms:award -->
 <!-- cms:catalog -->
-  <section class="listen" id="slusaj">
+  <section class="listen" id="slusaj" aria-labelledby="catalog-title" hidden>
     <div class="shell">
       <div class="catalog-heading"><div><h2 id="catalog-title">Istraži katalog</h2><p>Slušanje bez naloga</p></div>
         <label class="catalog-search"><span class="visually-hidden">Pretraga</span><input id="catalog-search" type="search" placeholder="Pesma, autor, zemlja ili jezik"></label>
@@ -153,23 +161,36 @@
 <!-- /cms:catalog -->
 <!-- cms:authors -->
   <section class="shell authors" id="autori">
-    <div><h2>Od ideje do objave</h2><p>Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.</p>
-      <a class="button" href="pristup.html?mode=register" data-guest-account hidden>Napravi nalog za autore</a>
-      <a class="button" href="studio.html?view=mine" data-signed-in-account hidden>Moje pesme</a>
+    <div class="author-cta"><img src="puls-music.jpg" loading="lazy" alt="">
+      <div class="author-cta-copy"><h2 class="author-cta-title">Objavi svoju muziku</h2><p>Prostor za autore okuplja audio, omot i priču iza pesme. Zemlja autora i jezik pesme vode se odvojeno, pa tvoja muzika može da se pronađe po oba kriterijuma.</p></div>
+      <div class="author-cta-actions">
+        <a class="button" href="pristup.html?mode=register" data-guest-account hidden>Napravi nalog za autore</a>
+        <a class="button" href="studio.html?view=mine" data-signed-in-account hidden>Moje pesme</a>
+      </div>
     </div>
-    <ol class="steps" data-home-cue>
-      <li><span class="step-number" aria-hidden="true">1</span><strong>Dodaj pesmu i omot</strong><span>Koristi fajlove za koje imaš pravo objavljivanja.</span></li>
-      <li><span class="step-number" aria-hidden="true">2</span><strong>Unesi podatke za katalog</strong><span>Dodaj naslov, autorsko ime, zemlju, jezik i žanr.</span></li>
-      <li><span class="step-number" aria-hidden="true">3</span><strong>Pošalji na pregled</strong><span>Opiši svoj doprinos i kako si koristio AI. Pesma je javna tek posle odobrenja.</span></li>
-    </ol>
+    <div class="author-process"><h2>Od ideje do objave</h2>
+      <ol class="steps" data-home-cue>
+        <li><span class="step-number" aria-hidden="true">01</span><h3>Dodaj pesmu i omot</h3><p>Koristi fajlove za koje imaš pravo objavljivanja.</p></li>
+        <li><span class="step-number" aria-hidden="true">02</span><h3>Unesi podatke za katalog</h3><p>Dodaj naslov, autorsko ime, zemlju, jezik i žanr.</p></li>
+        <li><span class="step-number" aria-hidden="true">03</span><h3>Pošalji na pregled</h3><p>Opiši svoj doprinos i kako si koristio AI. Pesma je javna tek posle odobrenja.</p></li>
+      </ol>
+    </div>
   </section>
 <!-- /cms:authors -->
 <!-- cms:plans -->
   <section class="shell plans" id="paketi" aria-labelledby="plans-title">
     <div class="section-head"><h2 id="plans-title">Paketi za autore</h2></div>
-    <div class="plans-grid">
-      <article><h3>Besplatni</h3><p class="plan-price">0 €</p><p>Do 3 pesme ukupno i 150 MB za audio i omote.</p></article>
-      <article><h3>Synthune Pro</h3><p class="plan-price">7 € mesečno</p><p>Do 20 pesama ukupno i 1 GB za audio i omote.</p><p>Pro pretplata je u pripremi.</p></article>
+    <div class="plan-lineup">
+      <article class="plan-offer">
+        <h3>Besplatni</h3><p class="plan-rate"><strong>0 €</strong></p>
+        <dl class="plan-limits"><div><dt>Pesme ukupno</dt><dd>3</dd></div><div><dt>Prostor za audio i omote</dt><dd>150 MB</dd></div></dl>
+      </article>
+      <article class="plan-offer plan-offer-pro">
+        <img class="plan-artwork" src="puls-access.jpg" loading="lazy" alt="">
+        <h3>Synthune Pro</h3><p class="plan-rate"><strong>7 €</strong><span>mesečno</span></p>
+        <dl class="plan-limits"><div><dt>Pesme ukupno</dt><dd>20</dd></div><div><dt>Prostor za audio i omote</dt><dd>1 GB</dd></div></dl>
+        <p class="plan-status">Pro pretplata je u pripremi.</p>
+      </article>
     </div>
     <p class="plan-rules">Nacrti, pesme na pregledu i objavljene pesme zauzimaju prostor dok se fajlovi čuvaju. Glasanje i moderacija imaju ista pravila za oba paketa.</p>
   </section>

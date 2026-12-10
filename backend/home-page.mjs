@@ -1,0 +1,29 @@
+import {listTracks} from './accounts.mjs';
+import {escapeHtml as escape} from '../cms/content.mjs';
+
+export function createHomePage({query, templates}) {
+  return async request => {
+    const url = new URL(request.url);
+    const locale = /^\/index-(en|es|de|pt|fr)\.html$/.exec(url.pathname)?.[1] || 'sr';
+    let html = templates[locale];
+    const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Netlify-CDN-Cache-Control':'no-store'};
+    if (request.method === 'HEAD') return new Response(null,{headers});
+    if (url.searchParams.get('view') === 'catalog' || url.searchParams.has('autor') || url.searchParams.has('plejlista')) {
+      return new Response(html,{headers});
+    }
+
+    try {
+      const tracks = await listTracks(query,null,null,null,null,3);
+      const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${escape(track.id)}" aria-pressed="false">
+        <img src="${escape(track.cover || '/synthune-icon-daylight.png')}" width="80" height="48" alt="">
+        <span><strong>${escape(track.artist)}</strong><small>${escape(track.title)}</small></span>
+      </button>`).join('');
+      const data = JSON.stringify(tracks).replaceAll('<','\\u003c');
+      html = html.replace('<!-- hero:featured-tracks -->',() => options)
+        .replace('<!-- hero:featured-data -->',() => `<script type="application/json" id="home-featured-data">${data}</script>`);
+    } catch (error) {
+      console.error('Synthune featured tracks unavailable', {code:error.code || 'internal'});
+    }
+    return new Response(html,{headers});
+  };
+}

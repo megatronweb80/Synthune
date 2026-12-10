@@ -176,7 +176,7 @@ export function trackRecord({has_cover, review_note, first_published, released, 
   };
 }
 
-export async function listTracks(query, owner, trackId = null, publicAuthor = null, playlist = null) {
+export async function listTracks(query, owner, trackId = null, publicAuthor = null, playlist = null, limit = null) {
   const rows = await query(`
     SELECT t.id, t.owner AS author_id, u.name AS artist, t.title, t.country, t.region, t.language,
            t.genre, t.note, t.status, COALESCE(t.first_published,t.created_at) AS released,
@@ -187,7 +187,8 @@ export async function listTracks(query, owner, trackId = null, publicAuthor = nu
       AND ($3::text IS NULL OR t.owner=$3)
       AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM playlist_items WHERE playlist=$4 AND track=t.id))
     ORDER BY released DESC,t.id
-  `, [owner, trackId, publicAuthor, playlist]);
+    LIMIT $5::integer
+  `, [owner, trackId, publicAuthor, playlist, limit]);
   return rows.map(track => trackRecord(track, Boolean(owner)));
 }
 
