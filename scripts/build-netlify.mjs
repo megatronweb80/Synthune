@@ -63,7 +63,7 @@ for (const locale of locales) {
   html = section(html,'home-copy',renderHomeCopy(content,locale));
   const homePage = section(html,'seo',renderSeo(content.seo,locale,origin));
   homeTemplates[locale] = versionAssets(homePage);
-  await writeFile(new URL(locale === 'sr' ? 'index.html' : `index-${locale}.html`,output),homeTemplates[locale]);
+  if (locale === 'en') await writeFile(new URL('index.html',output),homeTemplates[locale]);
   const trackPage = section(html,'seo','<!-- track:head -->')
     .replace('<html ', '<html class="track-view" ')
     .replace('id="public-track-page" hidden', 'id="public-track-page"')

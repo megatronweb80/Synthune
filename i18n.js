@@ -2,12 +2,9 @@ const i18n = (() => {
   const storageKey = 'frekvencija-language';
   const names = {sr:'Srpski', en:'English', es:'Español', de:'Deutsch', pt:'Português', fr:'Français'};
   const supported = Object.keys(names);
-  const languageOf = tag => tag.toLowerCase().split('-')[0];
   let preference;
   try { preference = localStorage.getItem(storageKey); } catch {}
-  const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
-  const preferred = supported.includes(preference) ? preference
-    : browserLanguages.map(languageOf).find(code => supported.includes(code)) || 'en';
+  const preferred = supported.includes(preference) ? preference : 'en';
   const pageLocale = document.documentElement.dataset.cmsLocale;
   const language = supported.includes(pageLocale) ? pageLocale : preferred;
   const locale = language === 'sr' ? 'sr-Latn' : language;
@@ -520,7 +517,7 @@ const i18n = (() => {
     const fallback = english.get(source) ?? source;
     return dictionary && Object.hasOwn(dictionary, fallback) ? dictionary[fallback] : fallback;
   }
-  const homePath = (code = language) => code === 'sr' ? '/' : `/index-${code}.html`;
+  const homePath = (code = language) => code === 'en' ? '/' : `/${code}`;
   function error(message) {
     const limit = typeof message === 'string' && /^(Audio fajl|Omot|Profilna slika) može imati do (\d+) MB\.$/.exec(message);
     if (language !== 'sr' && limit) {
@@ -568,13 +565,6 @@ const i18n = (() => {
     location.replace(homePath(code) + location.search + location.hash);
   }
   function setup() {
-    if (pageLocale === 'sr' && preferred !== 'sr' && !document.documentElement.classList.contains('track-view')) {
-      goToLanguage(preferred);
-      return;
-    }
-    if (pageLocale && pageLocale !== 'sr') {
-      try { localStorage.setItem(storageKey, language); } catch {}
-    }
     document.documentElement.lang = locale;
     localize(document);
     document.querySelectorAll('[data-language-picker]').forEach(select => {
@@ -586,10 +576,14 @@ const i18n = (() => {
       select.value = language;
       select.setAttribute('aria-label', text('Jezik'));
       select.addEventListener('change', () => {
-        try { localStorage.setItem(storageKey, select.value); }
-        catch { select.value = language; return; }
+        let saved = false;
+        try {
+          localStorage.setItem(storageKey, select.value);
+          saved = true;
+        } catch {}
         if (pageLocale) goToLanguage(select.value);
-        else location.reload();
+        else if (saved) location.reload();
+        else select.value = language;
       });
     });
   }

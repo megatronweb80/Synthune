@@ -317,7 +317,7 @@ export function renderSeo(seo, locale, origin) {
 <meta name="robots" content="${seo.indexable ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${escapeHtml(canonical(locale))}">
 ${locales.map(language => `<link rel="alternate" hreflang="${language}" href="${escapeHtml(canonical(language))}">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical('sr'))}">
+<link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical('en'))}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${escapeHtml(canonical(locale))}">
 <meta property="og:title" content="${escapeHtml(seo.socialTitle[locale]) || title}">

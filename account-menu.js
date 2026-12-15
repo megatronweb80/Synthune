@@ -106,7 +106,7 @@ const accountMenu = (() => {
       const response = await fetch('/api/logout', {method:'POST'});
       if (!response.ok) throw new Error();
       show(null);
-      if (container.hasAttribute('data-account-protected')) location.replace('index.html');
+      if (container.hasAttribute('data-account-protected')) location.replace('/');
       else location.reload();
     } catch {
       feedback.textContent = t('Odjava nije uspela. Pokušaj ponovo.');

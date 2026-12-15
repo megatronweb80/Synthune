@@ -1,5 +1,5 @@
 const demoReleaseDates = ['2026-11-20', '2026-09-14', '2026-11-22', '2026-07-03', '2026-10-02', '2026-08-21'];
-const authorUrl = id => '/index.html?autor=' + encodeURIComponent(id);
+const authorUrl = id => i18n.homePath() + '?autor=' + encodeURIComponent(id);
 const trackUrl = id => '/pesma/' + encodeURIComponent(id) + '?lang=' + i18n.locale.split('-')[0];
 
 const catalogFields = ['region', 'genre', 'country', 'language'];

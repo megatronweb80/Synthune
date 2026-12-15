@@ -679,7 +679,7 @@ function renderFollowing() {
     content = `<p class="empty" role="status">${t('Učitavanje…')}</p>`;
   } else if (!followedAuthors.length) {
     content = `<p class="empty">${t('Još ne pratiš nijednog autora.')}</p>
-      <a class="studio-author-link" href="index.html#slusaj">${t('Istraži katalog')}</a>`;
+      <a class="studio-author-link" href="${i18n.homePath()}#slusaj">${t('Istraži katalog')}</a>`;
   } else {
     content = `<ul class="following-list">${followedAuthors.map(author => `<li class="my-track">
       <div class="following-avatar">${author.avatar ? `<img src="${escape(author.avatar)}" alt="" width="49" height="49">`
@@ -1073,7 +1073,7 @@ function openTrackEditor(track) {
     <p class="notice" data-track-quota ${authorQuota ? '' : 'hidden'}>${escape(quotaLabel())}</p>
     ${editable ? `<section class="upload-guidelines"><h3>${t('Smernice pre slanja')}</h3>
       <ul>${guidelines.map(line => `<li>${t(line)}</li>`).join('')}</ul>
-      <a href="index.html#pravila" target="_blank" rel="noopener">${t('Pravila zajednice')}</a></section>` : ''}
+      <a href="${i18n.homePath()}#pravila" target="_blank" rel="noopener">${t('Pravila zajednice')}</a></section>` : ''}
     ${track ? '' : `<p class="notice" id="track-limit-message" role="status" hidden>${t('Sva mesta za pesme su zauzeta. Možeš da doradiš postojeću pesmu ili da ukloniš jednu i oslobodiš mesto za novu.')}</p>`}
     <form id="uploadForm" ${track ? '' : 'data-new'}>
       ${editable ? `

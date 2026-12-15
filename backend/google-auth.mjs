@@ -54,9 +54,9 @@ function returnTarget(params) {
   if (/^(?:[0-5]|[a-f0-9]{32})$/.test(track)) {
     const next = new URLSearchParams({pesma:track});
     if (['week', 'month', 'year'].includes(period)) next.set('period', period);
-    return '/index.html?' + next + '#top-liste';
+    return '/?' + next + '#top-liste';
   }
-  if (/^[a-f0-9]{32}$/.test(artist)) return '/index.html?' + new URLSearchParams({autor:artist});
+  if (/^[a-f0-9]{32}$/.test(artist)) return '/?' + new URLSearchParams({autor:artist});
   return '/studio.html';
 }
 

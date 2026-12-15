@@ -1,13 +1,20 @@
 import {listTracks} from './accounts.mjs';
 import {featuredLimit} from './featured-covers.mjs';
 import {escapeHtml as escape} from '../cms/content.mjs';
+import {homePath} from '../cms/locales.mjs';
 
 export function createHomePage({query, templates, readFeaturedCover = async () => ''}) {
   return async request => {
     const url = new URL(request.url);
-    const locale = /^\/index-(en|es|de|pt|fr)\.html$/.exec(url.pathname)?.[1] || 'sr';
+    const legacy = /^\/index(?:-(en|es|de|pt|fr))?\.html$/.exec(url.pathname);
+    const locale = legacy?.[1] || /^\/(sr|en|es|de|pt|fr)\/?$/.exec(url.pathname)?.[1] || 'en';
+    const path = homePath(locale);
+    if (path !== url.pathname) {
+      return new Response(null,{status:301,headers:{Location:path + url.search}});
+    }
     let html = templates[locale];
-    const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Netlify-CDN-Cache-Control':'no-store'};
+    const headers = {'Content-Type':'text/html; charset=utf-8','Content-Language':locale,
+      'Cache-Control':'no-store','Netlify-CDN-Cache-Control':'no-store'};
     if (request.method === 'HEAD') return new Response(null,{headers});
     if (url.searchParams.get('view') === 'catalog' || url.searchParams.has('autor') || url.searchParams.has('plejlista')) {
       return new Response(html,{headers});

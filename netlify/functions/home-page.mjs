@@ -7,7 +7,11 @@ import featuredCovers from '../../.build/featured-covers.json' with {type:'json'
 const origin = process.env.SYNTHUNE_PUBLIC_ORIGIN || process.env.URL || 'https://synthune.netlify.app';
 
 export const config = {
-  path: ['/', '/index.html', '/index-en.html', '/index-es.html', '/index-de.html', '/index-pt.html', '/index-fr.html'],
+  path: [
+    '/', '/sr', '/en', '/es', '/de', '/pt', '/fr',
+    '/sr/', '/en/', '/es/', '/de/', '/pt/', '/fr/',
+    '/index.html', '/index-en.html', '/index-es.html', '/index-de.html', '/index-pt.html', '/index-fr.html'
+  ],
   method: ['GET','HEAD']
 };
 

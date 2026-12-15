@@ -1,5 +1,5 @@
 const playlistId = () => crypto.randomUUID().replaceAll('-', '');
-const sharedPlaylistUrl = token => 'index.html?plejlista=' + encodeURIComponent(token);
+const sharedPlaylistUrl = token => i18n.homePath() + '?plejlista=' + encodeURIComponent(token);
 
 async function playlistRequest(payload) {
   const response = await fetch('/api/playlists', payload ? {

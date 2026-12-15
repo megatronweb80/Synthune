@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="experience.css">
 </head>
 <body class="access">
-<header class="header"><div class="shell topbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a><div class="entry"><select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select><a class="quiet" href="index.html">Početna</a><div data-account-menu hidden></div></div></div></header>
+<header class="header"><div class="shell topbar"><a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Synthune</a><div class="entry"><select class="language-picker" data-language-picker aria-label="Jezik"><option value="sr" lang="sr-Latn">Srpski</option><option value="en" lang="en">English</option></select><a class="quiet" href="/">Početna</a><div data-account-menu hidden></div></div></div></header>
 <main class="shell access-layout">
   <section class="access-panel" hidden>
     <nav class="access-tabs" aria-label="Pristup nalogu"><a id="login" href="?mode=login">Prijava</a><a id="register" href="?mode=register">Registracija</a></nav>
@@ -63,9 +63,9 @@
     if (validReturnTrack) {
       const target = new URLSearchParams({pesma:returnTrack});
       if (['week','month','year'].includes(returnPeriod)) target.set('period', returnPeriod);
-      return 'index.html?' + target + '#top-liste';
+      return i18n.homePath() + '?' + target + '#top-liste';
     }
-    if (validReturnAuthor) return 'index.html?' + new URLSearchParams({autor:returnAuthor});
+    if (validReturnAuthor) return i18n.homePath() + '?' + new URLSearchParams({autor:returnAuthor});
     return 'studio.html';
   }
   accountMenu.ready.then(user => {
