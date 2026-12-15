@@ -272,6 +272,22 @@ export function renderLinks(links, locale, {hiddenHref} = {}) {
     .map(item => `<a href="${escapeHtml(item.href)}"${item.href === hiddenHref ? ' hidden' : ''}>${escapeHtml(item.label[locale])}</a>`).join('');
 }
 
+export const policyLabels = {
+  sr: {terms:'Uslovi korišćenja',privacy:'Politika privatnosti',refunds:'Politika povraćaja novca'},
+  en: {terms:'Terms and Conditions',privacy:'Privacy Policy',refunds:'Refund Policy'},
+  es: {terms:'Términos y condiciones',privacy:'Política de privacidad',refunds:'Política de reembolsos'},
+  de: {terms:'Nutzungsbedingungen',privacy:'Datenschutzerklärung',refunds:'Erstattungsrichtlinie'},
+  pt: {terms:'Termos e condições',privacy:'Política de privacidade',refunds:'Política de reembolso'},
+  fr: {terms:'Conditions d’utilisation',privacy:'Politique de confidentialité',refunds:'Politique de remboursement'}
+};
+
+export function renderPolicyLinks(locale) {
+  const suffix = locale === 'sr' ? '-sr' : '';
+  const language = locale === 'sr' ? 'sr-Latn' : 'en';
+  return Object.entries(policyLabels[locale]).map(([page,label]) =>
+    `<a href="/${page}${suffix}.html" hreflang="${language}">${escapeHtml(label)}</a>`).join('');
+}
+
 export function renderFooter(footer, locale) {
   const brand = escapeHtml(footer.brand[locale]);
   const description = escapeHtml(footer.description[locale]);
@@ -279,7 +295,7 @@ export function renderFooter(footer, locale) {
     <div class="footer-identity"><a class="brand" href="${homePath(locale)}">
       <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
       ${description ? `<p>${description}</p>` : ''}</div>
-    <nav>${renderLinks(footer.links,locale)}</nav>
+    <nav>${renderLinks(footer.links,locale)}${renderPolicyLinks(locale)}</nav>
   </div>`;
 }
 

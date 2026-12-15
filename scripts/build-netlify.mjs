@@ -3,6 +3,7 @@ import {cp, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {locales, normalizeHome, renderFaq, renderFooter, renderHero, renderSeo, usedImages} from '../cms/content.mjs';
+import {renderPolicies} from '../site-content/legal.mjs';
 import {languageTag} from '../cms/locales.mjs';
 import {renderHeader,renderHomeCopy,renderPublicSection} from '../cms/home-sections.mjs';
 
@@ -79,5 +80,8 @@ for (const file of files.filter(file => file.name.endsWith('.html') && file.name
   const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));
   await writeFile(new URL(file.name,output),html);
   if (file.name === 'cms.html') await writeFile(new URL('administracija.html',output),html);
+}
+for (const [filename,html] of Object.entries(renderPolicies())) {
+  await writeFile(new URL(filename,output),versionAssets(html));
 }
 await writeFile(new URL('cms-release.json',output),JSON.stringify({release:entry.release,commit:process.env.COMMIT_REF || null}));
