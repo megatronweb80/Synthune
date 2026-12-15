@@ -64,14 +64,19 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
             ${value.orbit?'<div class="radio-orbit"></div>':''}${value.disc?'<div class="radio-disc"></div>':''}
             ${value.equalizer?`<div class="radio-meter">${cue}</div>`:''}</div>`:''}
           <div class="radio-copy">
-            <p class="station-name">${t('station')}</p>${heading('radio-heading')}${block('description')}
+            <p class="station-name" id="radio-station">${t('station')}</p>${heading('radio-heading')}${block('description')}
             <div class="radio-current">
               <button class="radio-track" id="radio-track" type="button" ${playing||paused?'':'hidden'}>${preview?'Neon posle kiše':''}</button>
               <span id="radio-author" hidden></span>
             </div><p id="radio-status" role="status">${['empty','blocked'].includes(preview)?t(preview):''}</p>
           </div>
           <div class="radio-actions">
-            <button class="button cms-colored" ${colors(value.colors)} id="radio-toggle" type="button" aria-pressed="${playing}" ${loading?'disabled':''}>${t(state)}</button>
+            <div class="radio-station-controls">
+              <label class="radio-genre"><span>${t('genreLabel')}</span>
+                <select id="radio-genre"><option value="">${t('station')}</option></select>
+              </label>
+              <button class="button cms-colored" ${colors(value.colors)} id="radio-toggle" type="button" aria-pressed="${playing}" ${loading?'disabled':''}>${t(state)}</button>
+            </div>
             <button type="button" id="radio-playlist" class="playlist-add" ${playing||paused?'':'hidden'}>${t('playlist')}</button>
           </div>
         </div></section>`;

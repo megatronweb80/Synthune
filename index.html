@@ -2,7 +2,7 @@
 <html lang="sr-Latn">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/png" href="synthune-icon-daylight.png">
+<link rel="icon" type="image/png" href="/synthune-icon-coral.png">
 <link rel="stylesheet" href="fonts/typography.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- cms:seo -->
@@ -83,14 +83,19 @@
         <div class="radio-meter"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="radio-copy">
-        <p class="station-name">Global Mix</p>
+        <p class="station-name" id="radio-station">Global Mix</p>
         <h2 id="radio-heading">Synthune Radio</h2>
         <p>AI muzika iz celog kataloga, pesma za pesmom. Pokreni radio i nastavi da istražuješ.</p>
         <div class="radio-current"><button class="radio-track" id="radio-track" type="button" hidden></button><span id="radio-author" hidden></span></div>
         <p id="radio-status" role="status"></p>
       </div>
       <div class="radio-actions">
-        <button class="button" id="radio-toggle" type="button" aria-pressed="false">Pusti radio</button>
+        <div class="radio-station-controls">
+          <label class="radio-genre"><span>Žanr</span>
+            <select id="radio-genre"><option value="">Global Mix</option></select>
+          </label>
+          <button class="button" id="radio-toggle" type="button" aria-pressed="false">Pusti radio</button>
+        </div>
         <button type="button" id="radio-playlist" class="playlist-add" hidden>Dodaj u plejlistu</button>
       </div>
     </div>

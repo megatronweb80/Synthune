@@ -14,6 +14,7 @@ const state = $('#save-state');
 const notice = $('#cms-message');
 const frame = $('#preview-frame');
 const stage = $('#preview-stage');
+const sectionPicker = $('#section-picker');
 const sections = {...Object.fromEntries(Object.entries(homeSections).map(([key,schema])=>[key,schema.title])),
   hero:'Hero',faq:'FAQ',footer:'Footer',seo:'SEO',history:'Istorija objava'};
 const extensions = [StarterKit.configure({
@@ -198,8 +199,8 @@ function heroFields() {
     group('Slika u Hero sekciji',imageField('hero.image.file','Trenutna Hero slika') +
       localized('hero.image.alt','Alt tekst za sliku',{max:180}) +
       `<div class="field-row">${range('x','Kadar levo / desno')}${range('y','Kadar gore / dole')}</div>`) +
-    group('Ostale slike u rotaciji',draft.hero.slides.map((_,index) =>
-      '<h3>Slika '+(index+2)+'</h3>'+imageField('hero.slides.'+index,'Slika '+(index+2))).join('')) +
+    group('Ostale slike u rotaciji','<div class="slide-grid">'+draft.hero.slides.map((_,index) =>
+      '<div class="slide-card"><h3>Slika '+(index+2)+'</h3>'+imageField('hero.slides.'+index,'Slika '+(index+2))+'</div>').join('')+'</div>') +
     group('Izdvojeno',localized('discovery.featured','Naslov liste',{max:80}) +
       '<p class="editor-note">Lista automatski prikazuje do tri najnovije objavljene pesme.</p>') +
     buttonFields('hero.primary','Glavno dugme') + buttonFields('hero.secondary','Pomoćno dugme') +
@@ -306,6 +307,7 @@ function renderEditor() {
   for (const editor of richEditors.values()) editor.destroy();
   richEditors.clear();
   $('#section-title').textContent = sections[section];
+  sectionPicker.value = section;
   document.querySelectorAll('[data-section]').forEach(button => {
     if (button.dataset.section === section) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
@@ -327,12 +329,20 @@ function renderEditor() {
 }
 
 function resizePreview() {
+  if (!stage.clientWidth) return;
   const scale = Math.min(1,stage.clientWidth/displayWidth);
   frame.style.width = displayWidth+'px';
   frame.style.transform = `scale(${scale})`;
   frame.style.marginLeft = Math.max(0,(stage.clientWidth-displayWidth)/2)+'px';
   stage.style.height = Math.max(190,590*scale)+'px';
 }
+
+const previewExpand = $('#preview-expand');
+previewExpand.addEventListener('click', () => {
+  const expanded = $('#workspace').toggleAttribute('data-wide-preview');
+  previewExpand.setAttribute('aria-pressed',String(expanded));
+  resizePreview();
+});
 
 function renderPreview() {
   clearTimeout(previewTimer);
@@ -585,6 +595,14 @@ fields.addEventListener('change',event => {
 
 });
 
+function selectSection(next) {
+  section = next;
+  previewMode = 'ready';
+  renderEditor();
+}
+
+sectionPicker.addEventListener('change', () => selectSection(sectionPicker.value));
+
 document.addEventListener('click',event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -592,10 +610,15 @@ document.addEventListener('click',event => {
     if (button.dataset.cmsView !== cmsView) showCmsView(button.dataset.cmsView,true);
     return;
   }
+  if (button.dataset.cmsPane) {
+    $('#workspace').dataset.mobilePane = button.dataset.cmsPane;
+    document.querySelectorAll('[data-cms-pane]').forEach(control =>
+      control.setAttribute('aria-pressed',String(control === button)));
+    resizePreview();
+    return;
+  }
   if (button.dataset.section) {
-    section = button.dataset.section;
-    previewMode = 'ready';
-    renderEditor();
+    selectSection(button.dataset.section);
     $('#section-title').focus({preventScroll:true});
   }
   if (button.dataset.locale) {
@@ -715,6 +738,8 @@ try {
   $('#cms-workspace-switch').hidden = false;
   $('#cms-areas').hidden = role !== 'publisher';
   $('#editor-history').hidden = role === 'publisher';
+  sectionPicker.replaceChildren(...Array.from(document.querySelectorAll('.cms-navigation [data-section]:not([hidden])'),
+    button => new Option(sections[button.dataset.section],button.dataset.section)));
   $('#cms-actions').hidden = false;
   updateActions();
   showCmsView(new URLSearchParams(location.search).get('view'));

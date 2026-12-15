@@ -103,6 +103,8 @@ const player = find('#public-player');
 const queueDialog = find('#public-queue-dialog');
 const publicSeek = find('#public-seek');
 const radioToggle = find('#radio-toggle');
+const radioGenre = find('#radio-genre');
+const radioStation = find('#radio-station');
 const radioTrack = find('#radio-track');
 const radioPlaylist = find('#radio-playlist');
 const radioAuthor = find('#radio-author');
@@ -125,7 +127,7 @@ let followState;
 let monthlyAward;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
-const artwork = track => track.cover || (track.demo ? '/cover-' + track.id + '.jpg' : '/synthune-icon-daylight.png');
+const artwork = track => track.cover || (track.demo ? '/cover-' + track.id + '.jpg' : '/synthune-icon-coral.png');
 const coverSource = (track,size) => track.cover_sizes?.[size];
 const coverSrcset = (track,size) => {
   const source = coverSource(track,size);
@@ -590,6 +592,27 @@ function makeRadioRound(tracks, previous, failed) {
   return result;
 }
 
+function radioTracks(tracks, key) {
+  return tracks.filter(track => track.src && (!key || catalogFacet('genre',track.genre).key === key));
+}
+
+function renderRadioGenres() {
+  const selected = radioGenre.value;
+  const genres = new Map();
+  for (const track of radioTracks(catalog,'')) {
+    const {key,label} = catalogFacet('genre',track.genre);
+    if (key && !genres.has(key)) genres.set(key,label);
+  }
+  const options = [...genres].sort(([,first],[,second]) => first.localeCompare(second,i18n.locale));
+  const global = homeText('radio','station','Global Mix');
+  if (selected && radio?.genre === selected && !genres.has(selected)) {
+    options.push([selected,radioGenre.selectedOptions[0].textContent]);
+  }
+  radioGenre.replaceChildren(new Option(global,''),...options.map(([key,label]) => new Option(label,key)));
+  if (options.some(([key]) => key === selected)) radioGenre.value = selected;
+  radioStation.textContent = radioGenre.selectedOptions[0].textContent;
+}
+
 function updateRadioControls() {
   const playing = Boolean(radio && !audio.paused && !audio.ended);
   document.body.classList.toggle('is-radio', Boolean(radio));
@@ -628,11 +651,14 @@ async function nextRadioTrack() {
   if (!station || station.loading) return;
   if (!station.upcoming.length) {
     station.loading = true;
-    station.pauseRequested = false;
     updateRadioControls();
     try {
       const response = await fetch('/api/tracks', {signal:AbortSignal.timeout?.(5000)});
-      if (response.ok) station.pool = catalogDemos.concat((await response.json()).tracks);
+      if (response.ok) {
+        const {tracks} = await response.json();
+        if (radio !== station) return;
+        station.pool = radioTracks(catalogDemos.concat(tracks),station.genre);
+      }
     } catch { /* Keep the last available catalog if the refresh fails. */ }
     if (radio !== station) return;
     station.upcoming = makeRadioRound(station.pool, station.last, station.failed);
@@ -684,11 +710,27 @@ function startRadio(toggle = false) {
     } else if (toggle) audio.pause();
     return;
   }
-  radio = {pool:catalog, upcoming:[], failed:new Set(), history:[], last:null, loading:false};
-  radio.upcoming = makeRadioRound(radio.pool, current, radio.failed);
+  tuneRadio(true);
+}
+
+function tuneRadio(autoplay) {
+  const selected = radioGenre.value;
+  const pool = radioTracks(catalog,selected);
+  const failed = new Set();
+  radio = {genre:selected, pool, upcoming:makeRadioRound(pool,current,failed),
+    failed, history:[], last:null, loading:false, pauseRequested:!autoplay};
   nextRadioTrack();
 }
+
 radioToggle.addEventListener('click', () => startRadio(true));
+radioGenre.addEventListener('change', () => {
+  radioStation.textContent = radioGenre.selectedOptions[0].textContent;
+  radioStatus.textContent = '';
+  if (!radio) return;
+  const autoplay = !radio.pauseRequested && (!audio.paused || audio.ended);
+  audio.pause();
+  tuneRadio(autoplay);
+});
 find('[data-start-radio]')?.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -929,6 +971,7 @@ async function initializeCatalog() {
     showHomeSection('top-liste',false);
     showHomeSection('pesma-meseca',false);
     renderDiscovery();
+    renderRadioGenres();
     startHeroSlideshow(heroFeatured.closest('.hero'), t);
   }
   try {
@@ -955,10 +998,15 @@ async function initializeCatalog() {
       renderAuthorProfile(data.profile);
     } else if (tracks.ok) {
       catalog = catalogDemos.concat((await tracks.json()).tracks);
+      if (homeView) renderRadioGenres();
       if (radio) {
         const known = new Set(radio.pool.map(track => track.id));
-        radio.upcoming.push(...catalog.filter(track => !known.has(track.id)));
-        radio.pool = catalog;
+        const pool = radioTracks(catalog,radio.genre);
+        const available = new Set(pool.map(track => track.id));
+        radio.upcoming = radio.upcoming.filter(track => available.has(track.id));
+        radio.history = radio.history.filter(track => available.has(track.id));
+        radio.upcoming.push(...pool.filter(track => !known.has(track.id) && !radio.failed.has(track.id)));
+        radio.pool = pool;
       }
     }
   } catch {

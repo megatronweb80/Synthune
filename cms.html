@@ -5,26 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Administracija sajta — Synthune</title>
-<link rel="icon" href="/synthune-icon-daylight.png" type="image/png">
+<link rel="icon" href="/synthune-icon-coral.png" type="image/png">
 <link rel="stylesheet" href="/fonts/typography.css">
-<link rel="stylesheet" href="/cms.css">
 <link rel="stylesheet" href="/workspace-switch.css">
 <link rel="stylesheet" href="/form-layout.css">
-<link rel="stylesheet" href="/experience.css">
+<link rel="stylesheet" href="/cms.css">
 </head>
 <body class="site-admin">
 <header class="cms-topbar">
   <div class="cms-brand">
-    <img src="/synthune-icon-daylight.png" width="34" height="34" alt="">
+    <img src="/synthune-icon-coral.png" width="32" height="32" alt="">
     <div><strong>Synthune</strong></div>
     <a href="/">Nazad na sajt</a>
   </div>
-  <nav class="workspace-switch" id="cms-workspace-switch" aria-label="Radni prostori" hidden>
+  <nav class="workspace-switch cms-workspace-switch" id="cms-workspace-switch" aria-label="Radni prostori" hidden>
     <a href="/studio.html">Studio</a>
     <a href="/administracija.html" aria-current="page">Administracija sajta</a>
   </nav>
   <div class="cms-top-actions" id="cms-actions" hidden>
-    <span class="save-state" id="save-state"></span>
+    <span class="save-state" id="save-state" role="status"></span>
     <button class="control" type="button" id="save-draft">Sačuvaj izmene</button>
     <button class="control primary" type="button" id="publish">Objavi</button>
   </div>
@@ -34,7 +33,16 @@
   <button type="button" data-cms-view="publishing">Objave</button>
 </nav>
 <div class="cms-message" id="cms-message" role="status"><p>Učitavanje CMS-a…</p></div>
-<main class="cms-workspace" id="workspace" hidden>
+<main class="cms-workspace" id="workspace" data-mobile-pane="editor" hidden>
+  <div class="cms-compact-bar">
+    <label class="field" for="section-picker">Sekcija
+      <select id="section-picker"></select>
+    </label>
+    <div class="segmented cms-pane-switch" role="group" aria-label="Prikaz radnog prostora">
+      <button type="button" data-cms-pane="editor" aria-pressed="true" aria-controls="cms-editor-pane">Uredi</button>
+      <button type="button" data-cms-pane="preview" aria-pressed="false" aria-controls="cms-preview-pane">Pregled nacrta</button>
+    </div>
+  </div>
   <nav class="cms-navigation" aria-label="Sekcije CMS-a">
     <p>Početna</p>
     <button type="button" data-section="header"><span aria-hidden="true">≡</span> Glavni meni</button>
@@ -52,7 +60,7 @@
     <button type="button" data-section="seo"><span aria-hidden="true">⌕</span> SEO</button>
     <button type="button" data-section="history" id="editor-history"><span aria-hidden="true">↶</span> Istorija objava</button>
   </nav>
-  <section class="cms-editor" aria-labelledby="section-title">
+  <section class="cms-editor" id="cms-editor-pane" aria-labelledby="section-title">
     <div class="editor-heading">
       <h1 id="section-title" tabindex="-1">Hero</h1>
       <div class="segmented" role="group" aria-label="Jezik sadržaja">
@@ -66,8 +74,9 @@
     </div>
     <div id="fields"></div>
   </section>
-  <aside class="preview" aria-labelledby="preview-title">
+  <aside class="preview" id="cms-preview-pane" aria-labelledby="preview-title">
     <div class="preview-heading"><h2 id="preview-title">Pregled nacrta</h2>
+      <button type="button" class="control subtle" id="preview-expand" aria-pressed="false" aria-controls="preview-stage">Širi pregled</button>
       <div class="segmented" role="group" aria-label="Širina pregleda" id="preview-sizes">
         <button type="button" data-width="1120" aria-pressed="true">Računar</button>
         <button type="button" data-width="768" aria-pressed="false">Tablet</button>

@@ -24,6 +24,9 @@ export const homeSections = {
   radio:{title:'Synthune Radio',groups:[
     group('Naslov stanice i opis',h2('Synthune Radio','Synthune Radio'),
       h3('station','Naziv stanice','Global Mix','Global Mix'),
+      {...text('genreLabel','Oznaka izbora žanra','Žanr','Genre',55), initial:{
+        sr:'Žanr',en:'Genre',es:'Género',de:'Genre',pt:'Gênero',fr:'Genre'
+      }},
       body('description','Opis','AI muzika iz celog kataloga, pesma za pesmom. Pokreni radio i nastavi da istražuješ.',
         'AI music from across the catalog, one track after another. Start the radio and keep exploring.')),
     group('Kontrole reprodukcije',

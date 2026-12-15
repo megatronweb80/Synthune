@@ -31,7 +31,7 @@ function renderTrack(template, track, url, locale, status) {
     .replace('<!-- track:body -->', () => `${back}<div class="track-page-empty"><h1>${unavailable}</h1>${status === 503 ? `<p>${retry}</p>` : ''}</div>`);
 
   const {id,title,artist,genre,language,country,note,src,cover,demo} = track;
-  const art = cover || (demo ? `/cover-${id}.jpg` : '/synthune-icon-daylight.png');
+  const art = cover || (demo ? `/cover-${id}.jpg` : '/synthune-icon-coral.png');
   const optimizedCover = track.cover_sizes?.large;
   const canonical = new URL(`/pesma/${id}`, url.origin).href;
   const image = new URL(art, url.origin).href;

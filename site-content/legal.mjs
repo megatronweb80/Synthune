@@ -67,7 +67,7 @@ export function renderPolicies() {
         <p>${copy.support}<br>${contact}</p>`;
       pages[`${key}${suffix}.html`] = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escape(title)} — Synthune</title><link rel="icon" href="/synthune-icon-daylight.png">
+<title>${escape(title)} — Synthune</title><link rel="icon" href="/synthune-icon-coral.png">
 <link rel="stylesheet" href="/fonts/typography.css"><link rel="stylesheet" href="/policies.css">
 <link rel="alternate" href="/${key}.html" hreflang="en"><link rel="alternate" href="/${key}-sr.html" hreflang="sr-Latn">
 </head><body><header><a href="${homePath(locale)}">← ${copy.home}</a><a href="/${key}${suffix ? '' : '-sr'}.html" lang="${suffix ? 'en' : 'sr-Latn'}">${suffix ? 'English' : 'Srpski'}</a></header>

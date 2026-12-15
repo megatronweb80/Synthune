@@ -71,7 +71,7 @@ function catalogFacet(field, value) {
   const label = !entry ? raw
     : field === 'country' || field === 'language'
       ? entry.labels[localIndex] ?? entry.labels[0]
-      : t(entry.labels[1]);
+      : field === 'genre' && i18n.locale !== 'sr-Latn' ? t(entry.labels[0]) : t(entry.labels[1]);
   const facet = {
     key: entry ? 'known:' + entry.key : normalized && 'name:' + normalized,
     label: entry ? label.charAt(0).toLocaleUpperCase(i18n.locale) + label.slice(1) : label,
