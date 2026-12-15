@@ -481,13 +481,11 @@ function renderMyTracks() {
       <div><p>${escape(name)}</p><h1>${t('Moje pesme')}</h1></div>
       <button type="button" data-page="profile">${t('Moj profil')} ↗</button>
     </div>
-    <div class="puls-studio-publish"><figure><img src="/puls-music.jpg" alt=""><div class="puls-studio-avatar">${avatar}</div></figure>
-      <div><h2>${t('Nova pesma')}</h2><p>${t('Pesma će biti vidljiva u katalogu kada je moderator odobri.')}</p>
-        <button class="primary" data-new-track>＋ ${t('Nova pesma')}</button></div>
-    </div>
-    <div class="puls-studio-metrics">${summary.map(([label,count])=>`<div><p>${t(label)}</p><strong>${number.format(count)}</strong></div>`).join('')}</div>
-    <div class="puls-studio-recent">${planUsagePanel(true)}<div><h2>${t('Moje pesme')}</h2>
-      ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</div></div></section>`;
+    <p class="studio-review-note">${t('Pesma će biti vidljiva u katalogu kada je moderator odobri.')}</p>
+    <dl class="puls-studio-metrics">${summary.map(([label,count])=>`<div><dt>${t(label)}</dt><dd>${number.format(count)}</dd></div>`).join('')}</dl>
+    <div class="puls-studio-recent"><div class="studio-track-list">
+      ${items || `<p class="empty">${t('Tvoje pesme i nacrti će se pojaviti ovde.')}</p>`}</div>
+      ${planUsagePanel(true)}</div></section>`;
 }
 
 function sharePublishedTrack(track) {
@@ -1446,7 +1444,6 @@ document.addEventListener('click',event=>{
     const track = moderationTracks.find(item => item.id === button.dataset.reviewTrack);
     if (track) openTrackReview(track);
   }
-  if (button.hasAttribute('data-new-track')) openTrackEditor();
   if (button.dataset.shareTrack) {
     const track = myTracks.find(item => item.id === button.dataset.shareTrack);
     if (track?.status === 'published') sharePublishedTrack(track);

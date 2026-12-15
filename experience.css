@@ -1507,27 +1507,18 @@ html:not(.public-catalog-view,.track-view,.author-view,.shared-playlist-view) .h
 .puls-dashboard-heading button { margin-inline-start:auto; padding:8px 16px; border:1px solid var(--theme-border); border-radius:999px; }
 .puls-studio-avatar { display:grid; place-items:center; flex-shrink:0; width:56px; height:56px; border-radius:50%; background:var(--theme-signal); color:#111; font-weight:700; overflow:hidden; }
 .puls-studio-avatar img { width:100%; height:100%; object-fit: cover; }
-.puls-studio-publish { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:center; margin-top:28px; overflow:hidden; border:1px solid var(--theme-border); border-radius:16px; background:var(--theme-surface); }
-.puls-studio-publish figure { position:relative; isolation:isolate; display:grid; place-items:center; margin:0; aspect-ratio:16/9; background:#141417; }
-.puls-studio-publish figure > img { position:absolute; z-index:-1; width:100%; height:100%; object-fit: cover; filter:brightness(.5); }
-.puls-studio-publish figure .puls-studio-avatar { width:104px; height:104px; font-size:2rem; }
-.puls-studio-publish > div { padding: clamp(18px,4vw,38px); }
-.puls-studio-publish h2 { font-size:1.5rem; font-weight:600; }
-.puls-studio-publish p { margin:8px 0 16px; color:var(--muted); }
-.puls-studio-publish button { border-radius:999px; background:var(--theme-signal); color:#141414; }
 .puls-studio-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; margin-block:32px; overflow:hidden; border:1px solid var(--theme-border); border-radius:16px; background:var(--theme-border); }
 .puls-studio-metrics div { padding:clamp(10px,2vw,24px); background:var(--theme-bg); }
-.puls-studio-metrics p { font-size:.875rem; color:var(--muted); }
-.puls-studio-metrics strong { display:block; margin-top:4px; font-size:1.875rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.puls-studio-metrics dt { font-size:.875rem; color:var(--muted); }
+.puls-studio-metrics dd { display:block; margin:4px 0 0; font-size:1.875rem; font-weight:600; font-variant-numeric:tabular-nums; }
 .puls-studio-recent { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:24px; }
-.puls-studio-recent > div > h2 { margin-bottom:12px; font-size:1.125rem; }
 @media (max-width: 760px) {
   .studio .side { grid-template-columns:1fr auto; gap:10px; }
   .studio .side nav { display:none; grid-column:1/-1; }
   .studio .side.studio-menu-open nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .studio .side nav button { white-space:normal; }
   .studio .side .studio-menu-toggle { display:flex; }
-  .puls-studio-publish,.puls-studio-recent { grid-template-columns:minmax(0,1fr); }
+  .puls-studio-recent { grid-template-columns:minmax(0,1fr); }
   .puls-studio-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
