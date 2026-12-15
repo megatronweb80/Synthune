@@ -5,6 +5,7 @@ import {build} from 'esbuild';
 import {locales, normalizeHome, renderFaq, renderFooter, renderHero, renderSeo, usedImages} from '../cms/content.mjs';
 import {renderPolicies} from '../site-content/legal.mjs';
 import {languageTag} from '../cms/locales.mjs';
+import {prebuildFeaturedCovers} from '../backend/featured-covers.mjs';
 import {renderHeader,renderHomeCopy,renderPublicSection} from '../cms/home-sections.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -72,9 +73,15 @@ for (const locale of locales) {
 }
 const generated = new URL('.build/', root);
 await mkdir(generated, {recursive:true});
+const featuredCovers = process.env.NETLIFY === 'true'
+  ? await prebuildFeaturedCovers(process.env.SYNTHUNE_PUBLIC_ORIGIN || origin).catch(error => {
+    console.warn('Featured covers will be fetched on demand:',error.message);
+    return {};
+  }) : {};
 await Promise.all([
   writeFile(new URL('track-templates.json', generated), JSON.stringify(trackTemplates)),
-  writeFile(new URL('home-templates.json', generated), JSON.stringify(homeTemplates))
+  writeFile(new URL('home-templates.json', generated), JSON.stringify(homeTemplates)),
+  writeFile(new URL('featured-covers.json', generated), JSON.stringify(featuredCovers))
 ]);
 for (const file of files.filter(file => file.name.endsWith('.html') && file.name !== 'index.html')) {
   const html = versionAssets(await readFile(new URL(file.name,root),'utf8'));
