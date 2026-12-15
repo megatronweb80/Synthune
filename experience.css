@@ -364,7 +364,7 @@
   padding: clamp(12px,2.4vw,26px);
   border-color: var(--theme-border);
   border-radius: 12px;
-  background: var(--theme-surface);
+  background: var(--theme-navy);
 }
 .homepage .chart-board .vote-periods {
   display: grid;
@@ -585,13 +585,13 @@
 .homepage .footer .shell { min-height: 100px; }
 .homepage .footer strong { font: 820 clamp(1.3rem,2.6vw,2rem)/1 var(--font-display); letter-spacing: -.05em; }
 
-.homepage #track-dialog, .homepage #vote-feedback:not(:empty) { background: var(--theme-surface); border-color: var(--theme-strong-border); }
+.homepage #track-dialog, .homepage #vote-feedback:not(:empty) { background: var(--theme-navy); border-color: var(--theme-strong-border); }
 .homepage .report-panel, .homepage .report-panel :is(textarea,select) { border-color: var(--theme-strong-border); }
 .homepage .report-panel :is(textarea,select) { background: var(--theme-raised); }
-.homepage .author-header, .homepage .shared-playlist-header { background: var(--theme-surface); border-color: var(--theme-border); }
+.homepage .author-header, .homepage .shared-playlist-header { background: var(--theme-navy); border-color: var(--theme-border); }
 .homepage .author-avatar { background: var(--theme-raised); color: var(--accent); }
 .homepage .author-country { color: var(--accent); }
-.homepage .release-row { background: var(--theme-surface); border-color: var(--theme-border); }
+.homepage .release-row { background: var(--theme-navy); border-color: var(--theme-border); }
 .homepage .release-row:hover { background: var(--theme-raised); }
 
 .access .access-layout {
@@ -629,7 +629,7 @@
 .account-menu-group-label, .account-menu-panel .account-menu-label { color: var(--muted); }
 .account-menu-panel :is(.account-menu-label,.account-menu-group) { border-color: var(--theme-border); }
 :is(.playlist-add,.vote-button) { color: var(--theme-text); background: var(--theme-raised); border-color: var(--theme-strong-border); }
-.vote-button:hover { border-color: var(--accent); background: var(--theme-surface); }
+.vote-button:hover { border-color: var(--accent); background: var(--theme-accent); color: var(--theme-on-accent); }
 .playlist-add:is(:hover,:focus-visible) {
   border-color: var(--theme-accent);
   background: var(--theme-accent);
@@ -637,6 +637,8 @@
 }
 .vote-button[aria-pressed=true], .homepage #top-liste .vote-button[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--theme-on-accent); }
 #playlist-picker, #playlist-picker :is(select,input,button) { background: var(--theme-surface); border-color: var(--theme-strong-border); }
+.homepage #playlist-picker { background: var(--theme-navy); }
+.homepage #playlist-picker :is(select,input,button) { background: var(--theme-raised); }
 
 @media (max-width: 850px) {
   .homepage .catalog-controls { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -814,7 +816,7 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
   }
 }
 .homepage .topbar .account-menu-trigger { background: #222226; color: #fafafa; border-color: #46464e; }
-.homepage .topbar .account-menu-panel { color: var(--theme-text); }
+.homepage .topbar .account-menu-panel { background: var(--theme-navy); color: var(--theme-text); }
 .home-menu-toggle { display: none; }
 .homepage .topbar nav a[href="#radio"]::before {
   content: '';
@@ -1201,7 +1203,7 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
 .homepage .shelf-latest .release-cover > img { aspect-ratio: 16/9; height: auto; border: 1px solid var(--theme-border); border-radius: 12px; }
 .homepage .shelf-latest .release-cover > div { padding: 10px 1px; }
 .homepage .shelf-latest .release-cover h3 { font-size: 1rem; }
-.homepage .shelf-weekly { background: var(--theme-surface); border-radius: 12px; }
+.homepage .shelf-weekly { border-radius: 12px; }
 .homepage .shelf-rediscover .releases { grid-template-columns: minmax(0,1fr); }
 .homepage #slusaj { background: var(--theme-bg); }
 .homepage .catalog-controls { background: transparent; border: 0; border-bottom: 1px solid var(--theme-border); border-radius: 0; padding-inline: 0; }
@@ -1466,7 +1468,7 @@ html:not(.public-catalog-view,.track-view,.author-view,.shared-playlist-view) .h
 .homepage .track-stage .track-page-play:hover { background:white; color:#101014; }
 .track-page-copy { padding:24px clamp(16px,2.5vw,32px); }
 .track-page-copy h1 { font-size:clamp(1.5rem,3vw,1.75rem); font-weight:600; }
-.track-page-copy .track-page-note { padding:18px; border-radius:16px; background:var(--theme-surface); }
+.track-page-copy .track-page-note { padding:18px; border-radius:16px; background:var(--theme-navy); }
 #track-page-related { padding:0 clamp(16px,2.5vw,24px) 16px; border-left:1px solid var(--theme-border); }
 #track-page-related:empty { display:none; }
 .puls-track-layout:not(:has(#track-page-related > *)) { grid-template-columns:minmax(0,1fr); }
