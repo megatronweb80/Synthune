@@ -37,7 +37,6 @@
 .brand-icon i:nth-child(n) { background: var(--theme-on-accent); }
 .topbar nav a { padding-block: 8px; }
 .topbar nav a:hover { color: var(--theme-text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
-:is(.homepage,.access) .language-picker { border-color: var(--theme-border); background: var(--theme-surface); }
 :is(.homepage,.access) .button {
   border-radius: 999px;
   min-height: 46px;
@@ -791,7 +790,7 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
 .homepage .topbar :is(nav a,.entry > a,.guest-account > a:not(.button)):hover { color: #fff; }
 .homepage .topbar a[aria-current="location"] { border-block-end: 2px solid #fa6e52; color: #fff; }
 .homepage .topbar :focus-visible { outline-color: #fafafa; }
-.homepage .topbar .language-picker {
+:is(.homepage,.access) .topbar .language-picker {
   appearance: none;
   padding-inline: 12px 34px;
   background: linear-gradient(45deg, transparent 50%, #c9c9d0 50%) right 17px center / 5px 5px no-repeat,
@@ -800,8 +799,19 @@ html:has(body.homepage) { scroll-padding-block-start: var(--home-header-height, 
   border-color: #46464e;
   color-scheme: dark;
 }
+.access .topbar .language-picker {
+  min-height: 40px;
+  border-radius: 99px;
+  background-color: var(--theme-raised);
+}
 @media (forced-colors: active) {
-  .homepage .topbar .language-picker { appearance: auto; background: Canvas; padding-inline-end: 12px; }
+  :is(.homepage,.access) .topbar .language-picker {
+    appearance: auto;
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonText;
+    padding-inline-end: 12px;
+  }
 }
 .homepage .topbar .account-menu-trigger { background: #222226; color: #fafafa; border-color: #46464e; }
 .homepage .topbar .account-menu-panel { color: var(--theme-text); }

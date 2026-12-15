@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {ApiError,currentUser,json,readJson} from './accounts.mjs';
+import {ApiError,currentUser,json,readJson,sessionHash} from './accounts.mjs';
 import {cmsRole} from './cms-roles.mjs';
+import {guardCmsMfa} from './cms-mfa.mjs';
 import {builtInImages,imagePattern,normalizeHome,usedImages} from '../cms/content.mjs';
 import baseline from '../site-content/home.json' with {type:'json'};
 
@@ -143,7 +144,7 @@ async function publishDraft(query, publisher, actor, revision) {
   }
 }
 
-export function createCmsApi(query, {publish, origin, role = cmsRole, fetcher = fetch}) {
+export function createCmsApi(query, {publish, origin, role = cmsRole, fetcher = fetch, mfaKey, requireMfa = true}) {
   return async request => {
     const url = new URL(request.url);
     try {
@@ -154,6 +155,10 @@ export function createCmsApi(query, {publish, origin, role = cmsRole, fetcher = 
       const access = role(user.id);
       if (!access) throw new ApiError(403,'Ovaj nalog nema pristup CMS-u.');
       const path = url.pathname;
+      if (requireMfa || path.startsWith('/api/cms/mfa/')) {
+        const challenge = await guardCmsMfa(query,{request,user,session:sessionHash(request),keyValue:mfaKey,path});
+        if (challenge) return challenge;
+      }
       if (request.method === 'GET') {
         if (path === '/api/cms/status') {
           const latest = await refreshRelease(query,origin,fetcher);
@@ -166,7 +171,7 @@ export function createCmsApi(query, {publish, origin, role = cmsRole, fetcher = 
             getDraft(query),query('SELECT name,original_name FROM site_cms_images ORDER BY added_at DESC,name',[]),getReleases(query)
           ]);
           return json({draft,published:baseline.document,images:[...Object.entries(builtInImages).map(([name,original_name])=>({name,original_name})),...images],
-            history,role:access,publishEnabled:Boolean(publish)});
+            history,role:access,publishEnabled:Boolean(publish),mfaEnabled:requireMfa});
         }
         if (path.startsWith('/api/cms/media/')) return await readImage(query,path.split('/').at(-1));
       } else {

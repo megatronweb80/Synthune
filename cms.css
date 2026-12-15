@@ -213,3 +213,27 @@ dialog p { color:var(--muted); margin-block:8px; }
 @media (max-width:720px) {
   #preview-expand { display:none; }
 }
+
+.cms-security {
+  width: min(560px, calc(100% - 28px));
+  margin: clamp(22px, 6vw, 72px) auto;
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.cms-security h1 { font-size: clamp(1.45rem, 4vw, 2rem); }
+#cms-mfa-instructions { color:var(--muted); margin-block:10px 18px; line-height:1.55; }
+#cms-mfa-qr { margin-block:0 18px; }
+#cms-mfa-qr img { display:block; max-width:100%; height:auto; margin-block-end:12px; border-radius:8px; }
+#cms-mfa-qr summary { cursor:pointer; color:var(--accent); width:fit-content; }
+#cms-mfa-key { display:block; margin-block-start:8px; overflow-wrap:anywhere; }
+#cms-mfa-form .field { max-width:340px; }
+#cms-mfa-form .control { margin-block-end:8px; }
+.cms-mfa-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.cms-mfa-actions:not(:has(button:not([hidden]))) { display:none; }
+.cms-mfa-codes { display:grid; gap:8px; margin:0 0 12px; padding:0; list-style:none; }
+.cms-mfa-codes li { padding:8px 10px; border-radius:8px; background:var(--control); overflow-wrap:anywhere; }
+#cms-mfa-recovery { margin-block-end:12px; }
+#cms-mfa-error { color:var(--error); margin-block-start:10px; }
+#cms-mfa-error:empty { display:none; }

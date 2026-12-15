@@ -48,6 +48,7 @@ function accessPage(params) {
 }
 
 function returnTarget(params) {
+  if (params.get('return') === 'cms') return '/administracija.html';
   const track = params.get('returnTrack');
   const artist = params.get('returnAuthor');
   const period = params.get('period');
@@ -68,6 +69,7 @@ async function start(query, request, url, settings) {
   const linking = url.searchParams.get('intent') === 'link';
   const previousSession = sessionHash(request);
   const returnParams = {};
+  if (url.searchParams.get('return') === 'cms') returnParams.return = 'cms';
   for (const key of ['returnTrack', 'returnAuthor', 'period']) {
     const value = url.searchParams.get(key);
     if (value && value.length <= 32) returnParams[key] = value;

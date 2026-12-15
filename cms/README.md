@@ -13,3 +13,14 @@
 `site-content/home.json` contains the published homepage snapshot. A publish adds referenced optimized images to `site-content/media/` in the same commit. The build renders the Serbian and English pages with their metadata, copies referenced images, versions CSS and JS URLs and serves a release marker. Restoring a release creates a draft. Publish again to make the restored version public.
 
 After a CMS publish has deployed, pull the current `main` before pushing code changes from a local checkout.
+
+## Two-factor protection for CMS
+
+1. Run `db/cms-mfa.sql` on the same production Neon database as `db/site-cms.sql`. The migration is additive and can run again. Sessions issued before the migration must sign in again to enroll.
+2. After the migration, set `SYNTHUNE_CMS_MFA_KEY` as a secret and `SYNTHUNE_CMS_MFA_ENABLED=true` in Netlify's production Functions environment. Generate a 32-byte key with `openssl rand -hex 32` and store its 64-character hex output securely. Keep the same key across deployments because it encrypts the enrolled authenticator secrets.
+3. Deploy the CMS functions and sign in to an authorized Synthune account. Open `/administracija.html`, scan the QR code in a TOTP authenticator, and confirm setup. Keep the eight one-time recovery codes somewhere separate from the phone.
+4. Use a recovery code to open the CMS if the authenticator is unavailable. During that flow, choose **Poveži novi telefon** to register a replacement. Confirming the replacement invalidates the old codes and previously verified CMS sessions.
+
+From the CMS, use **Rezervni kodovi** and a fresh authenticator code to replace the current set.
+
+Before activation, existing CMS role checks protect access. Configure both variables together. A key also activates the check, and leaving the activation flag set while the key is missing blocks CMS access. Once activated, both CMS roles require verification tied to the current Synthune session for up to eight hours.

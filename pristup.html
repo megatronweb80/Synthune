@@ -54,12 +54,14 @@
   const registration = mode === 'register';
   const recovery = mode === 'forgot' || mode === 'reset';
   const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  const returnToCms = params.get('return') === 'cms';
   const returnTrack = params.get('returnTrack') || '';
   const returnAuthor = params.get('returnAuthor') || '';
   const returnPeriod = params.get('period');
   const validReturnTrack = /^(?:[0-5]|[a-f0-9]{32})$/.test(returnTrack);
   const validReturnAuthor = /^[a-f0-9]{32}$/.test(returnAuthor);
   function afterSignIn() {
+    if (returnToCms) return '/administracija.html';
     if (validReturnTrack) {
       const target = new URLSearchParams({pesma:returnTrack});
       if (['week','month','year'].includes(returnPeriod)) target.set('period', returnPeriod);
@@ -105,7 +107,8 @@
   if (!recovery) {
     const googleForm = document.getElementById('google-signin');
     const googleParams = new URLSearchParams({mode});
-    if (validReturnTrack) {
+    if (returnToCms) googleParams.set('return','cms');
+    else if (validReturnTrack) {
       googleParams.set('returnTrack', returnTrack);
       if (['week','month','year'].includes(returnPeriod)) googleParams.set('period', returnPeriod);
     } else if (validReturnAuthor) googleParams.set('returnAuthor', returnAuthor);

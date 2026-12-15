@@ -1,6 +1,7 @@
 import {Editor} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {homeSections} from './home-fields.mjs';
+import {cmsSignInUrl,mountCmsMfa} from './mfa-ui.mjs';
 import {renderHeader,renderPublicSection} from './home-sections.mjs';
 import {
   buttonContrast,builtInImages,emptyRichText,escapeHtml as escape,normalizeHome,renderFaq,
@@ -40,6 +41,7 @@ async function api(path = '', options) {
   if (!response.ok) {
     const error = new Error(payload.error || 'CMS trenutno nije dostupan.');
     error.status = response.status;
+    error.mfa = payload.mfa;
     throw error;
   }
   return payload;
@@ -499,7 +501,10 @@ function asyncAction(action) {
     message('');
     updateActions();
     try { await action(...args); }
-    catch (error) { message(error.message,true); }
+    catch (error) {
+      if (error.mfa) showMfa(error.mfa);
+      else message(error.message,true);
+    }
     finally { busy = false; updateActions(); }
   };
 }
@@ -726,32 +731,56 @@ addEventListener('beforeunload',event => {
   event.returnValue = true;
 });
 addEventListener('popstate',() => {
-  if (role) showCmsView(new URLSearchParams(location.search).get('view'));
+  if (role && $('#cms-mfa').hidden) showCmsView(new URLSearchParams(location.search).get('view'));
 });
 new ResizeObserver(resizePreview).observe(stage);
 
-try {
-  const data = await api();
-  setDraft(data.draft);
-  published = normalizeHome(data.published);
-  ({images,history,role,publishEnabled} = data);
-  $('#cms-workspace-switch').hidden = false;
-  $('#cms-areas').hidden = role !== 'publisher';
-  $('#editor-history').hidden = role === 'publisher';
-  sectionPicker.replaceChildren(...Array.from(document.querySelectorAll('.cms-navigation [data-section]:not([hidden])'),
-    button => new Option(sections[button.dataset.section],button.dataset.section)));
-  $('#cms-actions').hidden = false;
-  updateActions();
-  showCmsView(new URLSearchParams(location.search).get('view'));
-  pollDeploy(history[0]);
-  loadPreviewTracks();
-  message(role === 'publisher' && !publishEnabled ? 'Za objavu je potrebno povezati GitHub App. Čuvanje nacrta je dostupno.' : '');
-} catch (error) {
-  message(error.message,true);
-  if (error.status === 401) {
-    const signIn = document.createElement('a');
-    signIn.href = '/pristup.html?mode=login';
-    signIn.textContent = 'Otvori prijavu';
-    notice.append(document.createElement('br'),signIn);
+const mfa = mountCmsMfa(post,loadCms);
+$('#cms-mfa-manage').addEventListener('click',() => showMfa('rotate'));
+
+function showMfa(mode) {
+  $('#workspace').hidden = true;
+  $('#cms-publishing').hidden = true;
+  $('#cms-actions').hidden = true;
+  $('#cms-areas').hidden = true;
+  $('#cms-workspace-switch').hidden = true;
+  message('');
+  mfa.open(mode);
+}
+
+async function loadCms() {
+  try {
+    const data = await api();
+    if (!dirty) setDraft(data.draft);
+    published = normalizeHome(data.published);
+    ({images,history,role,publishEnabled} = data);
+    mfa.close();
+    $('#cms-workspace-switch').hidden = false;
+    $('#cms-areas').hidden = role !== 'publisher';
+    $('#editor-history').hidden = role === 'publisher';
+    sectionPicker.replaceChildren(...Array.from(document.querySelectorAll('.cms-navigation [data-section]:not([hidden])'),
+      button => new Option(sections[button.dataset.section],button.dataset.section)));
+    $('#cms-actions').hidden = false;
+    $('#cms-mfa-manage').hidden = data.mfaEnabled !== true;
+    updateActions();
+    showCmsView(new URLSearchParams(location.search).get('view'));
+    pollDeploy(history[0]);
+    loadPreviewTracks();
+    message(role === 'publisher' && !publishEnabled ? 'Za objavu je potrebno povezati GitHub App. Čuvanje nacrta je dostupno.' : '');
+  } catch (error) {
+    if (error.mfa) {
+      showMfa(error.mfa);
+      return;
+    }
+    mfa.close();
+    message(error.message,true);
+    if (error.status === 401) {
+      const signIn = document.createElement('a');
+      signIn.href = cmsSignInUrl;
+      signIn.textContent = 'Otvori prijavu';
+      notice.append(document.createElement('br'),signIn);
+    }
   }
 }
+
+await loadCms();
