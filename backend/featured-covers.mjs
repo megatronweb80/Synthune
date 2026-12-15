@@ -1,5 +1,6 @@
+import {featuredLimit} from '../cms/content.mjs';
+
 const maxThumbnailBytes = 48 * 1024;
-export const featuredLimit = 3;
 
 async function readThumbnail(origin, path) {
   if (!path?.startsWith('/.netlify/images?')) return '';

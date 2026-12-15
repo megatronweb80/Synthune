@@ -1,6 +1,5 @@
 import {listTracks} from './accounts.mjs';
-import {featuredLimit} from './featured-covers.mjs';
-import {escapeHtml as escape} from '../cms/content.mjs';
+import {escapeHtml as escape,featuredLimit,renderFeaturedCards} from '../cms/content.mjs';
 import {homePath} from '../cms/locales.mjs';
 
 export function createHomePage({query, templates, readFeaturedCover = async () => ''}) {
@@ -27,10 +26,7 @@ export function createHomePage({query, templates, readFeaturedCover = async () =
         .map(src => `<link rel="preload" as="image" href="${escape(src)}" fetchpriority="high">`).join('');
       if (preloads) html = html.replace('</head>',() => preloads + '</head>');
       if (tracks.length) html = html.replace('<aside class="hero-featured" hidden>', '<aside class="hero-featured">');
-      const options = tracks.map((track,index) => `<button type="button" class="hero-feature-option" data-featured="${escape(track.id)}" aria-pressed="false">
-        ${track.cover ? `<img src="${escape(thumbnails[index] || track.cover)}"${!thumbnails[index] && track.cover_sizes ? ` srcset="${escape(track.cover_sizes.thumbnail)}"` : ''} width="96" height="54" alt="" fetchpriority="high">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}
-        <span><strong>${escape(track.artist)}</strong><small>${escape(track.title)}</small></span>
-      </button>`).join('');
+      const options = renderFeaturedCards(tracks,thumbnails);
       const data = JSON.stringify(tracks).replaceAll('<','\\u003c');
       html = html.replace('<!-- hero:featured-tracks -->',() => options)
         .replace('<!-- hero:featured-data -->',() => `<script type="application/json" id="home-featured-data">${data}</script>`);

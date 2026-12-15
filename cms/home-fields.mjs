@@ -41,21 +41,17 @@ export const homeSections = {
   ],states:{ready:'Spreman',playing:'Reprodukcija',paused:'Pauza',loading:'Učitavanje',empty:'Bez pesama',blocked:'Traži klik'}},
   discovery:{title:'Otkrij muziku',groups:[
     group('Naslov sekcije',h2('Otkrij muziku','Discover music'),
-      text('featured','Naslov izbora u Hero sekciji','Izdvojeno','Featured',80),toggle('record','Prikaži animirani vinil')),
+      text('featured','Naslov izbora u Hero sekciji','Izdvojeno','Featured',80)),
     group('Nedeljna polica',h3('weekly','Naslov police','Najslušanije ove nedelje','Most listened to this week'),
-      text('weeklyMetric','Oznaka metrike','Po broju jedinstvenih slušalaca','Ranked by unique listeners',100),
-      text('weeklyEmpty','Poruka bez slušanja','Još nema zabeleženih slušanja ove nedelje.','No listens have been recorded this week yet.',180)),
-    group('Nove pesme',h3('latest','Naslov police','Novo na platformi Synthune','New on Synthune'),
-      text('exploreNew','Link ka novim pesmama','Otkrij nove pesme','Discover new tracks',60),
-      text('latestEmpty','Poruka bez novih pesama','Još nema novih pesama.','No new tracks yet.',180)),
+      text('weeklyMetric','Oznaka metrike','Po broju jedinstvenih slušalaca','Ranked by unique listeners',100)),
+    group('Nove pesme',h3('latest','Naslov police','Novo na platformi Synthune','New on Synthune')),
     group('Žanrovi i autori',h3('genres','Naslov žanrova','Istraži žanrove','Browse by genre'),
       h3('artists','Naslov za autore','Autori za otkrivanje','Discover artists')),
     group('Slike kartica žanrova',image('genreImage1','Prva kartica','puls-music.jpg'),
       image('genreImage2','Druga kartica','puls-gaming.jpg'),image('genreImage3','Treća kartica','puls-art.jpg'),
       image('genreImage4','Četvrta kartica','puls-talk.jpg')),
-    group('Starije pesme',h3('rediscover','Naslov police','Otkrij ponovo','Rediscover'),
-      text('rediscoverEmpty','Poruka bez pesama','Još nema pesama za ponovno otkrivanje.','There are no tracks to rediscover yet.',180))
-  ],states:{ready:'Primer kartica',empty:'Prazne police'}},
+    group('Starije pesme',h3('rediscover','Naslov police','Otkrij ponovo','Rediscover'))
+  ]},
   award:{title:'Pesma meseca',groups:[
     group('Naslov i opis',h2('Najslušanija pesma meseca','Most listened to track of the month'),
       body('description','Uvod','Priznanje za najviše jedinstvenih slušalaca u završenom kalendarskom mesecu. Svaki slušalac računa se jednom po pesmi.',
@@ -66,11 +62,8 @@ export const homeSections = {
         'Published tracks by artists are eligible. Plays from the artist’s own account do not count toward their track. Tied tracks share the award. The calendar month follows Belgrade time. The same rules apply to all plans.')),
     group('Oznake i poruke',
       text('badge','Oznaka na pesmi','Najslušanija pesma meseca','Most listened to track of the month'),
-      text('listeners','Broj slušalaca · zadrži {count}','Jedinstveni slušaoci u ovom mesecu: {count}','Unique listeners this month: {count}',150),
-      text('loading','Učitavanje','Učitavanje rezultata…','Loading results…',180),
-      text('empty','Nema pobednika','Za ovaj mesec nema zabeleženih slušanja pesama koje mogu da osvoje priznanje.','No eligible tracks recorded any listens for this month.',220),
-      text('unavailable','Greška','Rezultat trenutno nije dostupan.','The result is temporarily unavailable.',180))
-  ],states:{ready:'Primer pobednika',loading:'Učitavanje',empty:'Bez pobednika',unavailable:'Greška'}},
+      text('listeners','Broj slušalaca · zadrži {count}','Jedinstveni slušaoci u ovom mesecu: {count}','Unique listeners this month: {count}',150))
+  ]},
   catalog:{title:'Katalog',groups:[
     group('Naslov i uvod',h2('Istraži katalog','Browse the catalog'),
       body('description','Uvod','Slušanje bez naloga','Listen without an account')),
@@ -128,18 +121,15 @@ export const homeSections = {
       text('period','Oznaka grupe perioda','Period top-liste','Chart period',70),
       text('week','Nedeljna lista','Nedeljna','Weekly',45),text('month','Mesečna lista','Mesečna','Monthly',45),
       text('year','Godišnja lista','Godišnja','Yearly',45),
-      text('find','Dugme za pronalazak pesme','Pronađi pesmu za glasanje','Find a track to vote for',80),
       text('vote','Daj glas','Glasaj','Vote',45),text('withdraw','Povuci glas','Povuci glas','Remove vote',45),
       text('signIn','Prijava za glasanje','Prijavi se za glasanje','Sign in to vote',60),
       style('colors','Boje dugmadi za glasanje','#edf0fd','#1835a8')),
     group('Rezultati i poruke',text('one','Jedan glas','glas','vote',45),text('many','Više glasova','glasova','votes',45),
-      text('empty','Nema glasova','Još nema glasova za ovaj period.','There are no votes for this period yet.',180),
-      text('unavailable','Top-liste nedostupne','Top-liste trenutno nisu dostupne.','Charts are currently unavailable.',180),
       text('ownTrack','Sopstvena pesma','Sopstvena pesma · glasanje nedostupno','Your track · voting unavailable',180),
       text('voteUnavailable','Glasanje nedostupno','Glasanje trenutno nije dostupno.','Voting is currently unavailable.',180),
       text('voteSaved','Glas je sačuvan','Glas je sačuvan.','Vote saved.',100),
       text('voteRemoved','Glas je povučen','Glas je povučen.','Vote removed.',100))
-  ],states:{ready:'Primer top-liste',empty:'Bez glasova',unavailable:'Greška'}},
+  ]},
   player:{title:'Javni plejer',groups:[
     group('Oznake i pristupačnost',
       text('label','Naziv muzičkog plejera','Muzički plejer','Music player',80),

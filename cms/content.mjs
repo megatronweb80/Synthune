@@ -12,8 +12,13 @@ export const builtInImages = {
   'hero-listeners-daylight.jpg': 'Synthune · Fotografija na dnevnom svetlu',
   'hero-listeners-mono.jpg': 'Synthune · Crno-bela Hero slika',
   'hero-listeners-ember.jpg': 'Synthune · Hero sa toplim svetlom',
-  'hero-listeners.jpg': 'Synthune · originalna Hero slika'
+  'hero-listeners.jpg': 'Synthune · originalna Hero slika',
+  'hero-ai-studio.webp': 'Synthune · producentkinja u studiju',
+  'hero-ai-dance-party.webp': 'Synthune · ples sa slušalicama',
+  'hero-ai-group.webp': 'Synthune · muzičari u studiju'
 };
+const defaultHeroSlides = ['hero-ai-studio.webp','hero-ai-dance-party.webp','hero-ai-group.webp'];
+export const featuredLimit = 3;
 export const imagePattern = /^[a-f0-9]{64}\.webp$/;
 const tags = {paragraph:'p', bulletList:'ul', orderedList:'ol', listItem:'li'};
 export const emptyRichText = () => ({type:'doc', content:[{type:'paragraph'}]});
@@ -180,6 +185,7 @@ export function normalizeHome(input, ready = false) {
       description:rich(hero.description),
       image:{file:imageFile(hero.image?.file),alt:translated(hero.image?.alt,180,'Alt tekst slike',ready),
         x:position(hero.image?.x,62),y:position(hero.image?.y,48)},
+      slides:defaultHeroSlides.map((file,index) => imageFile(hero.slides?.[index] ?? file)),
       equalizer:hero.equalizer !== false,
       primary:button(hero.primary,'Glavno dugme',false,ready),
       secondary:button(hero.secondary,'Pomoćno dugme',true,ready)
@@ -234,6 +240,13 @@ function renderButton(button, locale, isPrimary) {
   return `<a class="${isPrimary ? 'button' : 'quiet'} cms-hero-cta" ${button.href ? `href="${escapeHtml(button.href)}"` : ''}${isPrimary && button.href === '#radio' ? ' data-start-radio' : ''} style="--cms-button-fg:${color}${background}">${escapeHtml(button.label[locale])}</a>`;
 }
 
+export function renderFeaturedCards(tracks, thumbnails = []) {
+  return tracks.map((track,index) => `<button type="button" class="hero-feature-option" data-featured="${escapeHtml(track.id)}" aria-pressed="false">
+    ${track.cover ? `<img src="${escapeHtml(thumbnails[index] || track.cover)}"${!thumbnails[index] && track.cover_sizes?.thumbnail ? ` srcset="${escapeHtml(track.cover_sizes.thumbnail)}"` : ''} width="96" height="54" alt="" fetchpriority="high">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}
+    <span><strong>${escapeHtml(track.artist)}</strong><small>${escapeHtml(track.title)}</small></span>
+  </button>`).join('');
+}
+
 export function renderHero(hero, locale, image = publicImage, featured) {
   const second = [escapeHtml(hero.secondLine[locale]),hero.accent[locale] && `<em>${escapeHtml(hero.accent[locale])}</em>`].filter(Boolean).join(' ');
   const responsive = hero.image.file === 'puls-hero.jpg'
@@ -241,7 +254,11 @@ export function renderHero(hero, locale, image = publicImage, featured) {
     : hero.image.file === 'hero-listeners-daylight.jpg'
     ? ' srcset="/hero-listeners-daylight-640.jpg 640w, /hero-listeners-daylight-1024.jpg 1024w, /hero-listeners-daylight.jpg 1536w" sizes="100vw"'
     : '';
-  return `<section class="hero shell" data-cms-rendered>
+  const slides = hero.slides.map(file => ({
+    src:image(file),
+    srcset:defaultHeroSlides.includes(file) ? `/${file.replace('.webp','-small.webp')} 768w, /${file} 1672w` : ''
+  }));
+  return `<section class="hero shell" data-cms-rendered data-hero-slides="${escapeHtml(JSON.stringify(slides))}">
     <div class="intro">
       <p class="hero-track-genre">Synthune</p>
       <h1>${escapeHtml(hero.headline[locale])}${second ? ' ' + second : ''}</h1>
@@ -256,10 +273,10 @@ export function renderHero(hero, locale, image = publicImage, featured) {
       ${hero.equalizer ? '<div class="home-signal hero-signal" data-home-signal="hero" data-home-cue aria-hidden="true"></div>' : ''}
     </figure>
     <div class="hero-side">
-      <aside class="hero-featured"${featured.preview ? '' : ' hidden'}>
+      <aside class="hero-featured"${featured.tracks?.length ? '' : ' hidden'}>
         <h2>${escapeHtml(featured.heading)}</h2><div class="hero-feature-list">
           <button type="button" class="hero-feature-option" data-featured="" aria-pressed="true"><img src="${escapeHtml(image(hero.image.file))}" alt="" width="96" height="54"><span><strong>${escapeHtml(featured.radio)}</strong><small>${escapeHtml(featured.station)}</small></span></button>
-          <!-- hero:featured-tracks -->
+          ${featured.tracks ? renderFeaturedCards(featured.tracks) : '<!-- hero:featured-tracks -->'}
         </div>
       </aside>
     </div>
@@ -329,5 +346,5 @@ ${locales.map(language => `<link rel="alternate" hreflang="${language}" href="${
 export function usedImages(document) {
   const sectionImages = Object.entries(homeSections).flatMap(([key,schema]) => schema.groups.flatMap(group =>
     group.fields.filter(field => field.kind === 'image').map(field => document[key][field.key])));
-  return [...new Set([document.hero.image.file,document.seo.socialImage,...sectionImages])].filter(file => imagePattern.test(file));
+  return [...new Set([document.hero.image.file,...document.hero.slides,document.seo.socialImage,...sectionImages])].filter(file => imagePattern.test(file));
 }

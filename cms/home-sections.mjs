@@ -81,21 +81,20 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
         const items = field === 'genres' ? `<div class="puls-genres">${['Synthwave','Ambient','Rap','Pop'].map((genre,index) =>
           `<div class="puls-genre"><img src="${escape(image(value['genreImage'+(index+1)]))}" alt=""><span><strong>${genre}</strong></span></div>`).join('')}</div>`
           : field === 'artists' ? '<div class="releases puls-artists"><div class="puls-artist"><img src="/puls-avatar-neon.jpg" alt=""><strong>Luma Circuit</strong></div></div>'
-          : `<div class="releases">${preview === 'empty' ? `<p>${t(field+'Empty')}</p>` : demoCard(play,'','',true)}</div>`;
+          : `<div class="releases">${demoCard(play,'','',true)}</div>`;
         return `<section class="discovery-shelf shelf-${field}"><div class="shelf-heading"><div><h3>${t(field)}</h3>
           ${field === 'weekly' ? `<p class="shelf-metric">${t('weeklyMetric')}</p>` : ''}</div></div>${items}</section>`;
       }).join('') : '';
       return `<section class="shell discovery" id="otkrij" aria-labelledby="discovery-title" data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="section-head discovery-a11y-heading">${heading('discovery-title')}</div>
-        ${value.record?'<div class="discovery-record" data-home-cue aria-hidden="true"></div>':''}
         <div class="discovery-shelves" id="discovery-shelves">${shelves}</div></section>`;
     }
     case 'award': {
-      const winner = preview==='ready' ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases award-tracks">${demoCard(play,t('listeners').replaceAll('{count}','42'),'',true)}</div>` : '';
+      const winner = preview ? `<h3>${new Intl.DateTimeFormat(languageTag(locale),{month:'long',timeZone:'UTC'}).format(Date.UTC(2026,10,1))}</h3><div class="releases award-tracks">${demoCard(play,t('listeners').replaceAll('{count}','42'),'',true)}</div>` : '';
       return `<section class="shell monthly-award" id="pesma-meseca" aria-labelledby="monthly-award-title" data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="award-panel"><div class="award-intro">${heading('monthly-award-title')}${block('description')}
           <details><summary>${t('rulesTitle')}</summary>${block('rules')}</details>
-        </div><div class="award-result" id="monthly-award-result" aria-live="polite">${winner || `<div class="award-status"><p>${t(preview || 'loading')}</p></div>`}</div>
+        </div><div class="award-result" id="monthly-award-result" aria-live="polite">${winner}</div>
         </div></section>`;
     }
     case 'catalog': {
@@ -157,8 +156,6 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
         </div>${block('rules','plan-rules')}</section>`;
     }
     case 'charts': {
-      const paragraph = preview === 'empty' || preview === 'unavailable' ? `<div class="chart-empty"><p>${t(preview)}</p>
-        ${preview==='empty'?`<a class="vote-button cms-colored" href="${homePath(locale)}?view=catalog">${t('find')}</a>`:''}</div>` : '';
       return `<section class="charts-info" id="top-liste" ${colors(value.colors)} data-cms-rendered ${preview ? '' : 'hidden'}>
         <div class="shell charts-layout">
           <div class="charts-intro"><div class="section-head">${heading()}<p>${t('subtitle')}</p></div>
@@ -166,7 +163,7 @@ export function renderPublicSection(key,value,locale,preview = null,image = publ
           ${value.equalizer?'<div class="home-signal chart-signal" data-home-signal="chart" data-home-cue aria-hidden="true"></div>':''}</div>
           <div class="chart-board"><div class="vote-periods" aria-label="${t('period')}">
             ${['week','month','year'].map(field=>`<button type="button" data-period="${field}" aria-pressed="${field==='week'}">${t(field)}</button>`).join('')}
-          </div><div class="releases" id="vote-list">${paragraph || (preview ? demoCard(play,'42 '+t('many'),t('vote'),false,1) : '')}</div></div>
+          </div><div class="releases" id="vote-list">${preview ? demoCard(play,'42 '+t('many'),t('vote'),false,1) : ''}</div></div>
         </div></section>`;
     }
     case 'player':

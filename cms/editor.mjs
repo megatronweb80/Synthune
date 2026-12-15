@@ -4,7 +4,7 @@ import {homeSections} from './home-fields.mjs';
 import {renderHeader,renderPublicSection} from './home-sections.mjs';
 import {
   buttonContrast,builtInImages,emptyRichText,escapeHtml as escape,normalizeHome,renderFaq,
-  homePath,renderFooter,renderHero,safeLink
+  featuredLimit,homePath,renderFooter,renderHero,safeLink
 } from './content.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -28,6 +28,7 @@ let displayWidth = 1120;
 let previewMode = 'ready';
 let draft, revision, published, role, publishEnabled;
 let images = [], history = [];
+let previewTracks = [], trackPreviewError = false;
 let dirty = false, busy = false, dragging, mediaDestination, linkEditor, previewTimer, pollTimer;
 const mediaUrl = file => Object.hasOwn(builtInImages,file) ? '/' + file : '/api/cms/media/' + encodeURIComponent(file);
 const changedSections = () => Object.keys(draft).filter(key => JSON.stringify(draft[key]) !== JSON.stringify(published[key]));
@@ -197,6 +198,10 @@ function heroFields() {
     group('Slika u Hero sekciji',imageField('hero.image.file','Trenutna Hero slika') +
       localized('hero.image.alt','Alt tekst za sliku',{max:180}) +
       `<div class="field-row">${range('x','Kadar levo / desno')}${range('y','Kadar gore / dole')}</div>`) +
+    group('Ostale slike u rotaciji',draft.hero.slides.map((_,index) =>
+      '<h3>Slika '+(index+2)+'</h3>'+imageField('hero.slides.'+index,'Slika '+(index+2))).join('')) +
+    group('Izdvojeno',localized('discovery.featured','Naslov liste',{max:80}) +
+      '<p class="editor-note">Lista automatski prikazuje do tri najnovije objavljene pesme.</p>') +
     buttonFields('hero.primary','Glavno dugme') + buttonFields('hero.secondary','Pomoćno dugme') +
     group('Efekat na slici',check('hero.equalizer','Prikaži ekvilajzer preko slike'));
 }
@@ -284,7 +289,7 @@ function showCmsView(requested, updateUrl = false) {
 }
 
 function sectionFields(key) {
-  return homeSections[key].groups.map(({title,fields:definitions})=>group(title,definitions.map(field=>{
+  return homeSections[key].groups.map(({title,fields:definitions})=>group(title,definitions.filter(field=>key !== 'discovery' || field.key !== 'featured').map(field=>{
     const path = `${key}.${field.key}`;
     if (field.kind === 'image') return imageField(path,field.label);
     if (field.kind === 'rich') return rte(`${path}.${locale}`,field.label);
@@ -330,6 +335,7 @@ function resizePreview() {
 }
 
 function renderPreview() {
+  clearTimeout(previewTimer);
   const seo = $('#seo-preview');
   const error = $('#preview-error');
   const isSeo = section === 'seo';
@@ -363,7 +369,11 @@ function renderPreview() {
         <strong>${escape(socialTitle[locale] || name)}</strong><p>${escape(socialDescription[locale] || copy)}</p></div>`;
       return;
     }
-    const featured = {preview:true,heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]};
+    const featured = {tracks:previewTracks,heading:content.discovery.featured[locale],radio:content.radio.heading[locale],station:content.radio.station[locale]};
+    if (trackPreviewError && (section === 'hero' || section === 'header')) {
+      error.textContent = 'Objavljene pesme trenutno nisu dostupne za pregled.';
+      error.hidden = false;
+    }
     const previews = {
       hero:renderHero(content.hero,locale,mediaUrl,featured),
       header:renderHeader(content.header,locale,true) + renderHero(content.hero,locale,mediaUrl,featured),
@@ -372,13 +382,52 @@ function renderPreview() {
     };
     frame.srcdoc = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
       <link rel="stylesheet" href="/fonts/typography.css"><link rel="stylesheet" href="/public.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/account-menu.css"><link rel="stylesheet" href="/experience.css">
-      <style>body{padding-top:12px}a,button{pointer-events:none}.help{padding-top:25px}.hero-signal::after{content:'▂▅▃▆▇▄▃▅';letter-spacing:.12em}.guest-account[hidden]{display:flex}.public-player{position:relative;margin-top:20px}</style>
+      <style>body{padding-top:12px}a,button{pointer-events:none}.hero-slide-controls button,.hero-feature-option{pointer-events:auto}.help{padding-top:25px}.hero-signal::after{content:'▂▅▃▆▇▄▃▅';letter-spacing:.12em}.guest-account[hidden]{display:flex}.public-player{position:relative;margin-top:20px}</style>
       </head><body class="homepage">${previews[section] ?? renderPublicSection(section,content[section],locale,previewMode,mediaUrl)}</body></html>`;
     resizePreview();
   } catch (failure) {
     error.textContent = failure.message;
     error.hidden = false;
   }
+}
+
+frame.addEventListener('load', () => {
+  const hero = frame.contentDocument?.querySelector('.hero[data-hero-slides]');
+  if (!hero) return;
+  const translate = (serbian,english) => locale === 'sr' ? serbian : synthuneTranslations[locale]?.[english] ?? english;
+  startHeroSlideshow(hero,translate);
+  const defaultIntro = hero.querySelector('.hero-default-intro');
+  const trackIntro = hero.querySelector('.hero-track-intro');
+  const genre = hero.querySelector('.hero-track-genre');
+  hero.querySelector('.hero-feature-list').addEventListener('click', event => {
+    const button = event.target.closest('[data-featured]');
+    if (!button) return;
+    const track = previewTracks.find(item => item.id === button.dataset.featured);
+    for (const option of hero.querySelectorAll('[data-featured]')) {
+      option.setAttribute('aria-pressed',String(option === button));
+    }
+    defaultIntro.hidden = Boolean(track);
+    trackIntro.hidden = !track;
+    genre.textContent = track?.genre || 'Synthune';
+    if (!track) return;
+    const metadata = [track.country,track.genre].filter(Boolean).join(' · ');
+    trackIntro.innerHTML = '<h2 class="hero-track-title">'+escape(track.title)+'</h2>'
+      + '<p class="hero-track-artist"><span>'+escape(track.artist)+(metadata ? '<small>'+escape(metadata)+'</small>' : '')+'</span></p>'
+      + '<div class="actions"><button class="button hero-track-play" type="button">▶ '+escape(translate('Pusti pesmu','Play track'))+'</button>'
+      + '<a class="quiet">'+escape(translate('Javna stranica','Public page'))+'</a></div>';
+  });
+});
+
+async function loadPreviewTracks() {
+  try {
+    const response = await fetch('/api/tracks',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if (!response.ok) throw new Error();
+    const {tracks} = await response.json();
+    previewTracks = tracks.filter(track => track.status === 'published').slice(0,featuredLimit);
+  } catch {
+    trackPreviewError = true;
+  }
+  if (cmsView === 'content' && (section === 'hero' || section === 'header')) renderPreview();
 }
 
 function schedulePreview() {
@@ -670,6 +719,7 @@ try {
   updateActions();
   showCmsView(new URLSearchParams(location.search).get('view'));
   pollDeploy(history[0]);
+  loadPreviewTracks();
   message(role === 'publisher' && !publishEnabled ? 'Za objavu je potrebno povezati GitHub App. Čuvanje nacrta je dostupno.' : '');
 } catch (error) {
   message(error.message,true);

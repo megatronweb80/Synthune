@@ -1258,7 +1258,7 @@ html:not(.public-catalog-view,.track-view,.author-view,.shared-playlist-view) .h
 .homepage .hero-description { max-width: 52ch; margin: 24px 0 0; }
 .homepage .hero .actions { margin-top: 32px; }
 .homepage .hero .quiet,
-.homepage .hero .quiet.cms-hero-cta[style*="--cms-button-bg"] { background: #ffffff13; backdrop-filter: blur(12px); }
+.homepage .hero .quiet.cms-hero-cta[style*="--cms-button-bg"] { background: color-mix(in srgb, var(--cms-button-bg) 78%, transparent); backdrop-filter: blur(12px); }
 .homepage .hero .feature > .hero-slide-image { object-position: center; }
 .hero-slide-controls {
   position: absolute;
