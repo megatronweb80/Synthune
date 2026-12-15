@@ -126,6 +126,20 @@ let monthlyAward;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
 const artwork = track => track.cover || (track.demo ? '/cover-' + track.id + '.jpg' : '/synthune-icon-daylight.png');
+const coverSource = (track,size) => track.cover_sizes?.[size];
+const coverSrcset = (track,size) => {
+  const source = coverSource(track,size);
+  return source ? ` srcset="${safe(source)}"` : '';
+};
+function recoverCover(image) {
+  if (image instanceof HTMLImageElement && image.getAttribute('srcset')?.includes('/.netlify/images?')) {
+    image.removeAttribute('srcset');
+  }
+}
+document.addEventListener('error', event => recoverCover(event.target), true);
+document.querySelectorAll('img[srcset]').forEach(image => {
+  if (image.complete && !image.naturalWidth) recoverCover(image);
+});
 const authorLink = track => track.author_id && track.author_id !== requestedAuthor
   ? `<a class="author-link" href="${safe(authorUrl(track.author_id))}">${safe(track.artist)}</a>` : safe(track.artist);
 const metrics = track => ({
@@ -190,7 +204,7 @@ async function loadMonthlyAward() {
 function trackCard(track, {caption = catalogFacet('genre', track.genre).label, featured = false, voting = true, showAward = true, rank = null, pageLink = false} = {}) {
   return `<article class="${featured ? 'release-cover' : 'release-row'}${rank === null ? '' : ' ranked-release'}">
     ${rank === null ? '' : `<span class="chart-rank">${rank}</span>`}
-    <img src="${safe(artwork(track))}" width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
+    <img src="${safe(artwork(track))}"${coverSrcset(track,featured || catalogView ? 'card' : 'thumbnail')} width="${featured ? 512 : 52}" height="${featured ? 512 : 52}" alt="" loading="lazy">
     <div>
       <h3>${pageLink ? `<a class="track-link" href="${safe(trackUrl(track.id))}">${safe(track.title)}</a>` : `<button class="track-link" data-track="${track.id}">${safe(track.title)}</button>`}</h3>
       <p>${authorLink(track)}${track.country ? ' · ' + safe(catalogFacet('country', track.country).label) : ''}</p>
@@ -309,17 +323,18 @@ function selectFeatured(id) {
   updatePlayer();
 }
 
-let featuredKey = initialFeatured.map(track => track.id).join(',');
+const featuredTracksKey = tracks => JSON.stringify(tracks.map(track => [track.id,track.title,track.artist,track.cover,coverSource(track,'thumbnail')]));
+let featuredKey = featuredTracksKey(initialFeatured);
 function renderFeatured(newest) {
   const tracks = newest.slice(0,3);
   heroFeatured.hidden = tracks.length === 0;
   showHomeSection('radio',tracks.length > 0);
-  const key = tracks.map(track => track.id).join(',');
+  const key = featuredTracksKey(tracks);
   if (featuredKey === key) return;
   featuredKey = key;
   const previous = document.activeElement?.closest('[data-featured]');
   const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${safe(track.id)}" aria-pressed="false">
-    ${track.cover ? `<img src="${safe(track.cover)}" width="96" height="54" alt="">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}<span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
+    ${track.cover ? `<img src="${safe(track.cover)}"${coverSrcset(track,'thumbnail')} width="96" height="54" alt="" fetchpriority="high">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}<span><strong>${safe(track.artist)}</strong><small>${safe(track.title)}</small></span>
   </button>`).join('');
   heroOptions.querySelectorAll('[data-featured]:not([data-featured=""])').forEach(option => option.remove());
   heroOptions.insertAdjacentHTML('beforeend',options);
@@ -328,6 +343,7 @@ function renderFeatured(newest) {
     .find(button => button.dataset.featured === previous.dataset.featured)?.focus({preventScroll:true});
 }
 
+let discoveryMarkup;
 function renderDiscovery() {
   const newest = ranked(catalog, 'released');
   renderFeatured(newest);
@@ -363,13 +379,17 @@ function renderDiscovery() {
     `<a class="puls-genre" href="${safe(catalogUrl({genre:key}))}"><img src="${safe(homeText('discovery','genreImage'+(index+1),'/puls-'+genreImages[index]+'.jpg'))}" alt="" loading="lazy">
       <span><strong>${safe(item.label)}</strong><small>${safe(item.count === 1 ? homeText('catalog','one','1 rezultat') : homeText('catalog','many','{count} rezultata').replaceAll('{count}',item.count))}</small></span><b aria-hidden="true">↗</b></a>`).join('');
   const artistCards = [...artists.values()].slice(0,12).map(track =>
-    `<a class="puls-artist" href="${safe(track.author_id ? authorUrl(track.author_id) : catalogUrl({q:track.artist}))}"><img src="${safe(portrait(track))}" width="112" height="112" alt="" loading="lazy">
+    `<a class="puls-artist" href="${safe(track.author_id ? authorUrl(track.author_id) : catalogUrl({q:track.artist}))}"><img src="${safe(portrait(track))}"${coverSrcset(track,'thumbnail')} width="112" height="112" alt="" loading="lazy">
       <strong>${safe(track.artist)}</strong><small>${safe(catalogFacet('country',track.country).label)}</small></a>`).join('');
   showHomeSection('otkrij',newest.length > 0);
-  find('#discovery-shelves').innerHTML = shelf(shelves[0])
+  const markup = shelf(shelves[0])
     + (genres.size >= 2 ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','genres','Istraži žanrove'))}</h3></div><div class="puls-genres">${genreCards}</div></section>` : '')
     + (artists.size >= 2 ? `<section class="discovery-shelf"><div class="shelf-heading"><h3>${safe(homeText('discovery','artists','Autori za otkrivanje'))}</h3>${arrows}</div><div class="releases puls-artists">${artistCards}</div></section>` : '')
     + shelf(shelves[1]) + shelf(shelves[2]);
+  if (markup !== discoveryMarkup) {
+    discoveryMarkup = markup;
+    find('#discovery-shelves').innerHTML = markup;
+  }
 }
 
 function renderVotes() {
@@ -583,7 +603,11 @@ async function play(track, autoplay = true) {
     current = track;
     trackListening(track.id);
     audio.src = track.src;
-    find('#now-cover').src = artwork(track);
+    const cover = find('#now-cover');
+    const source = coverSource(track,'thumbnail');
+    if (source) cover.srcset = source;
+    else cover.removeAttribute('srcset');
+    cover.src = artwork(track);
     const title = find('#now-title');
     title.textContent = track.title;
     title.setAttribute('aria-label', homeText('player','open','Otvori pesmu') + ' ' + track.title);
@@ -759,7 +783,7 @@ function showTrack(track, writeHistory = true) {
   dialog.innerHTML = `
     <div class="track-dialog-head"><h2 id="track-title">${safe(track.title)}</h2><button class="dialog-close" data-close-track aria-label="${t('Zatvori')}">✕</button></div>
     ${awardBadge(track)}
-    <img class="detail-art" src="${safe(artwork(track))}" width="512" height="512" alt="">
+    <img class="detail-art" src="${safe(artwork(track))}"${coverSrcset(track,'card')} width="512" height="512" alt="">
     <p>${authorLink(track)}${track.country ? ' · ' + safe(catalogFacet('country', track.country).label) : ''}</p>
     <p>${safe(catalogFacet('genre', track.genre).label)} · ${safe(catalogFacet('language', track.language).label)}${track.demo ? ' · ' + t('Demo instrumental') : ''}</p>${track.note ? '<p>'+safe(track.note)+'</p>' : ''}
     <div class="actions"><button class="play" data-sample="${track.id}" aria-label="${t('Pusti')} ${safe(track.title)}" aria-pressed="false">▶</button>${voteSlot(track)}${playlistAddButton(track)}<a class="quiet" href="${safe(trackUrl(track.id))}">${t('Javna stranica')}</a><button class="button" data-copy-track="${safe(track.id)}">${t('Kopiraj link')}</button><span id="copy-status" data-track-copy-feedback role="status"></span></div>

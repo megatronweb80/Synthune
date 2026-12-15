@@ -152,8 +152,9 @@ export function createTrackStorage(env = process.env) {
       if (!Number.isSafeInteger(metadata.ContentLength) || metadata.ContentLength < 0) throw new Error('Missing object size');
       return metadata.ContentLength;
     },
-    read(key, method) {
-      const command = method === 'HEAD' ? new HeadObjectCommand(object(key)) : new GetObjectCommand(object(key));
+    read(key, method, responseCacheControl) {
+      const command = method === 'HEAD' ? new HeadObjectCommand(object(key))
+        : new GetObjectCommand({...object(key),ResponseCacheControl:responseCacheControl});
       return getSignedUrl(client, command, {expiresIn:300});
     }
   };

@@ -247,6 +247,16 @@ async function trackMedia(db, storage, request, id, kind) {
   return new Response(null,{status:307,headers:{Location:location,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 }
 
+async function publicCover(db, storage, request, id, revision) {
+  const [row] = await db.query(`
+    SELECT cover_key AS key FROM tracks WHERE id=$1 AND status='published' AND md5(cover_key)=$2
+  `, [id,revision]);
+  if (!row?.key) throw new ApiError(404, 'Pesma nije pronađena.');
+  if (!storage) throw new ApiError(503, 'Server trenutno nije dostupan.');
+  const location = await storage.read(row.key, request.method, 'public, max-age=60, must-revalidate');
+  return new Response(null,{status:307,headers:{Location:location,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
+}
+
 export function createTrackApi(db, storage) {
   return async request => {
     const url = new URL(request.url);
@@ -257,6 +267,12 @@ export function createTrackApi(db, storage) {
       }
       const media = /^\/media\/([a-f0-9]{32})\/(audio|cover)$/.exec(url.pathname);
       if (media && ['GET','HEAD'].includes(method)) return await trackMedia(db,storage,request,media[1],media[2]);
+      const preview = /^\/media\/([a-f0-9]{32})\/public-cover$/.exec(url.pathname);
+      if (preview && ['GET','HEAD'].includes(method)) {
+        const revision = url.searchParams.get('v');
+        if (!revision || !/^[a-f0-9]{32}$/.test(revision)) throw new ApiError(404, 'Pesma nije pronađena.');
+        return await publicCover(db,storage,request,preview[1],revision);
+      }
       if (url.pathname === '/api/track-upload') {
         if (method === 'GET' && !url.searchParams.has('quota')) return json({enabled:Boolean(storage)});
         if (method === 'GET' && url.searchParams.has('quota')) {

@@ -14,9 +14,12 @@ export function createHomePage({query, templates}) {
 
     try {
       const tracks = await listTracks(query,null,null,null,null,3);
+      const preloads = tracks.map(track => track.cover_sizes?.thumbnail).filter(Boolean)
+        .map(src => `<link rel="preload" as="image" href="${escape(src)}" fetchpriority="high">`).join('');
+      if (preloads) html = html.replace('</head>',() => preloads + '</head>');
       if (tracks.length) html = html.replace('<aside class="hero-featured" hidden>', '<aside class="hero-featured">');
       const options = tracks.map(track => `<button type="button" class="hero-feature-option" data-featured="${escape(track.id)}" aria-pressed="false">
-        ${track.cover ? `<img src="${escape(track.cover)}" width="96" height="54" alt="">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}
+        ${track.cover ? `<img src="${escape(track.cover)}"${track.cover_sizes ? ` srcset="${escape(track.cover_sizes.thumbnail)}"` : ''} width="96" height="54" alt="" fetchpriority="high">` : '<span class="hero-feature-art" aria-hidden="true"></span>'}
         <span><strong>${escape(track.artist)}</strong><small>${escape(track.title)}</small></span>
       </button>`).join('');
       const data = JSON.stringify(tracks).replaceAll('<','\\u003c');

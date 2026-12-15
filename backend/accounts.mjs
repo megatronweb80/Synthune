@@ -166,11 +166,15 @@ async function authenticate(query, request, register) {
   return json({user}, 200, {'Set-Cookie': sessionCookie(token, sessionAge)});
 }
 
-export function trackRecord({has_cover, review_note, first_published, released, ...track}, privateFields = false) {
+export function trackRecord({has_cover, cover_revision, review_note, first_published, released, ...track}, privateFields = false) {
+  const coverSource = has_cover && cover_revision && track.status === 'published'
+    ? encodeURIComponent(`/media/${track.id}/public-cover?v=${cover_revision}`) : '';
+  const imageUrl = width => `/.netlify/images?url=${coverSource}&w=${width}&fm=webp`;
   return {
     ...track, released: new Date(released).toISOString(),
     src: '/media/' + track.id + '/audio',
     cover: has_cover ? '/media/' + track.id + '/cover' : '',
+    ...(coverSource ? {cover_sizes:{thumbnail:imageUrl(256),card:imageUrl(768),large:imageUrl(1280)}} : {}),
     a: '8088d8', b: 'dd95df',
     ...(privateFields ? {review_note, first_published: first_published && new Date(first_published).toISOString()} : {})
   };
@@ -180,7 +184,7 @@ export async function listTracks(query, owner, trackId = null, publicAuthor = nu
   const rows = await query(`
     SELECT t.id, t.owner AS author_id, u.name AS artist, t.title, t.country, t.region, t.language,
            t.genre, t.note, t.status, COALESCE(t.first_published,t.created_at) AS released,
-           t.cover_key IS NOT NULL AS has_cover, t.review_note, t.first_published
+           t.cover_key IS NOT NULL AS has_cover, md5(t.cover_key) AS cover_revision, t.review_note, t.first_published
     FROM tracks AS t JOIN users AS u ON u.id=t.owner
     WHERE (CASE WHEN $1::text IS NULL THEN t.status='published' ELSE t.owner=$1 END)
       AND ($2::text IS NULL OR t.id=$2)

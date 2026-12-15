@@ -32,6 +32,7 @@ function renderTrack(template, track, url, locale, status) {
 
   const {id,title,artist,genre,language,country,note,src,cover,demo} = track;
   const art = cover || (demo ? `/cover-${id}.jpg` : '/synthune-icon-daylight.png');
+  const optimizedCover = track.cover_sizes?.large;
   const canonical = new URL(`/pesma/${id}`, url.origin).href;
   const image = new URL(art, url.origin).href;
   const description = [artist,genre,country,note].filter(Boolean).join(' · ').slice(0, 200);
@@ -50,7 +51,7 @@ function renderTrack(template, track, url, locale, status) {
   const playButton = `<button type="button" class="button track-page-play" data-sample="${escape(id)}" aria-label="${play}" aria-pressed="false">▶ ${play}</button>`;
   const body = `${back}<div class="puls-track-layout"><div class="track-page-hero">
     <div class="track-stage">
-      <img class="track-page-art${cover || demo ? '' : ' track-page-placeholder'}" src="${escape(art)}" alt="" width="960" height="540" fetchpriority="high">
+      <img class="track-page-art${cover || demo ? '' : ' track-page-placeholder'}" src="${escape(art)}"${optimizedCover ? ` srcset="${escape(optimizedCover)}"` : ''} alt="" width="960" height="540" fetchpriority="high">
       ${cover ? '' : playButton}
     </div>
     <div class="track-page-copy"><h1>${escape(title)}</h1><p class="track-page-artist">${escape(artist)}</p>
